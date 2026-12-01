@@ -70,7 +70,17 @@ function sha256(s) {
   });
 }
 
+// the database is world-writable, so only follow real tunnel links (never an arbitrary address)
+function safeUrl(u) {
+  try {
+    var x = new URL(u);
+    var ok = ['.lhr.life', '.serveousercontent.com', '.serveo.net', '.trycloudflare.com'].some(function (d) { return x.hostname.endsWith(d); });
+    return x.protocol === 'https:' && ok ? x.href : null;
+  } catch (e) { return null; }
+}
+
 function render() {
+  if (srv.url && !safeUrl(srv.url)) { srv = { state: 'error', at: srv.at }; }
   var s = srv.state, at = +srv.at || 0;
   if (srv.url && s === 'online') { openEl.style.display = 'block'; openEl.dataset.url = srv.url; }
   if (waitingAfter !== null) {
