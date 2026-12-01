@@ -2,102 +2,199 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Telephone · Server চালু করুন</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Telephone</title>
 <style>
-  :root { --bg:#0f1115; --card:#1a1d24; --fg:#eef0f4; --muted:#8b93a5; --accent:#4cc38a; --warn:#f0b429; --bad:#ef5350; }
-  @media (prefers-color-scheme: light) { :root { --bg:#f4f6fa; --card:#fff; --fg:#14171f; --muted:#5d667a; } }
-  * { box-sizing: border-box; }
-  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;
-         background:var(--bg); color:var(--fg); font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif; }
-  .box { width:100%; max-width:420px; background:var(--card); border-radius:18px; padding:24px; box-shadow:0 6px 24px rgba(0,0,0,.25); }
-  h1 { margin:0 0 4px; font-size:22px; }
-  p.sub { margin:0 0 18px; color:var(--muted); font-size:14px; }
-  input { width:100%; padding:13px 14px; border-radius:12px; border:1px solid #3a4150; background:transparent; color:var(--fg); font-size:16px; }
-  button { width:100%; margin-top:12px; padding:14px; border:0; border-radius:12px; font-size:16px; font-weight:600; cursor:pointer; background:var(--accent); color:#06210f; }
+  :root { --bg:#12292b; --panel:#183437; --line:#2a4a4d; --text:#eef3f1; --muted:#8fb0ae;
+          --mine:#e8dcc0; --mine-text:#1c2a2a; --other:#21474a; --accent:#f2b84b;
+          --ok:#5fd68a; --warn:#f0b429; --bad:#ef5350; }
+  * { box-sizing:border-box; }
+  html, body { height:100%; margin:0; }
+  body { background:var(--bg); color:var(--text); display:flex; flex-direction:column;
+         font:16px/1.45 system-ui, "Noto Sans Bengali", "Kalpurush", sans-serif;
+         padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); }
+  /* status bar (always on top) */
+  #bar { display:flex; align-items:center; gap:10px; padding:10px 16px; background:var(--panel); border-bottom:1px solid var(--line); }
+  #dot { width:10px; height:10px; border-radius:50%; background:var(--warn); flex:none; }
+  #dot.on { background:var(--ok); } #dot.off { background:var(--bad); }
+  #stxt { flex:1; font-size:14px; font-weight:600; }
+  #online { color:var(--muted); font-size:13px; }
+  /* start panel (only when the server is off) */
+  #start { display:none; flex:1; overflow-y:auto; align-items:center; justify-content:center; padding:20px; }
+  #start .box { width:100%; max-width:380px; }
+  #start p { color:var(--muted); font-size:14px; margin:0 0 14px; }
+  #start input { width:100%; padding:13px 14px; border-radius:12px; border:1px solid var(--line); background:var(--panel); color:var(--text); font:inherit; }
+  #start button { width:100%; margin-top:12px; padding:14px; }
+  #msgline { margin-top:14px; font-size:14px; color:var(--muted); min-height:20px; }
+  /* chat */
+  #chat { display:none; flex:1; min-height:0; flex-direction:column; }
+  #list { flex:1; overflow-y:auto; padding:14px 12px; display:flex; flex-direction:column; gap:8px; }
+  .empty { margin:auto; color:var(--muted); text-align:center; }
+  .msg { max-width:82%; padding:8px 12px; border-radius:14px; background:var(--other); align-self:flex-start; overflow-wrap:anywhere; }
+  .msg.mine { align-self:flex-end; background:var(--mine); color:var(--mine-text); }
+  .who { font-size:13px; font-weight:650; }
+  .txt { white-space:pre-wrap; }
+  .time { font-size:11px; opacity:.6; text-align:right; margin-top:2px; }
+  form { display:flex; gap:8px; padding:10px 12px; background:var(--panel); border-top:1px solid var(--line); }
+  textarea { flex:1; resize:none; max-height:120px; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:var(--bg); color:var(--text); font:inherit; }
+  textarea:focus, button:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  button { border:0; border-radius:12px; padding:0 18px; background:var(--accent); color:#1d1a10; font:inherit; font-weight:650; cursor:pointer; }
   button:disabled { opacity:.5; cursor:default; }
-  button.alt { background:transparent; color:var(--fg); border:1px solid #3a4150; }
-  #st { margin-top:16px; padding:12px 14px; border-radius:12px; background:rgba(127,127,127,.12); font-size:15px; line-height:1.5; word-break:break-all; }
-  .ok { color:var(--accent); } .wait { color:var(--warn); } .bad { color:var(--bad); }
+  #attach { background:transparent; color:var(--text); border:1px solid var(--line); padding:0 12px; font-size:20px; }
+  #pend { display:none; align-items:center; gap:10px; padding:8px 12px; background:var(--panel); border-top:1px solid var(--line); font-size:14px; }
+  #pend img { width:44px; height:44px; object-fit:cover; border-radius:8px; }
+  #pend .pn { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #pend .px { background:transparent; color:var(--muted); font-size:20px; padding:0 8px; }
+  .msg img.pic { display:block; max-width:100%; max-height:320px; border-radius:10px; margin:2px 0 4px; background:rgba(0,0,0,.15); }
+  .fcard { display:flex; align-items:center; gap:10px; padding:8px 10px; margin:2px 0 4px; border-radius:10px; background:rgba(0,0,0,.14); color:inherit; text-decoration:none; }
+  .fcard .ic { font-size:24px; } .fcard .fn { font-size:14px; font-weight:600; word-break:break-all; } .fcard .fs { font-size:12px; opacity:.65; }
+  #nameBox { display:none; position:fixed; inset:0; z-index:9; background:var(--bg); flex-direction:column; justify-content:center; gap:12px; padding:28px; }
+  #nameBox h2 { margin:0; font-size:22px; }
+  #nameBox input { padding:12px; border-radius:12px; border:1px solid var(--line); background:var(--panel); color:var(--text); font:inherit; }
+  #nameBox button { padding:12px; }
+  @media (prefers-reduced-motion:no-preference) { .msg { animation:pop .15s ease-out; } }
+  @keyframes pop { from { transform:translateY(6px); opacity:0; } }
 </style>
 </head>
 <body>
-<div class="box">
-  <h1>📞 Telephone</h1>
-  <p class="sub">ফোনের সার্ভার চালু করে নতুন লিংকে চলে যান।</p>
-  <input id="pin" type="password" placeholder="PIN" autocomplete="current-password">
-  <button id="go">সার্ভার চালু করুন / নতুন লিংক</button>
-  <button id="open" class="alt" style="display:none">সর্বশেষ লিংক খুলুন</button>
-  <div id="st">সংযোগ হচ্ছে…</div>
+<div id="bar"><span id="dot"></span><span id="stxt">সংযোগ হচ্ছে…</span><span id="online"></span></div>
+
+<div id="start">
+  <div class="box">
+    <p>ফোনের সার্ভার বন্ধ আছে। PIN দিয়ে চালু করুন।</p>
+    <input id="pin" type="password" placeholder="PIN" autocomplete="current-password">
+    <button id="go">সার্ভার চালু করুন</button>
+    <div id="msgline"></div>
+  </div>
 </div>
+
+<div id="chat">
+  <div id="list"><div class="empty">এখনো কোনো মেসেজ নেই। প্রথম মেসেজটা আপনি লিখুন।</div></div>
+  <div id="pend"></div>
+  <form id="f">
+    <button type="button" id="attach" aria-label="ফাইল বা ছবি যুক্ত করুন">📎</button>
+    <input type="file" id="file" hidden>
+    <textarea id="t" rows="1" placeholder="মেসেজ লিখুন" maxlength="1000"></textarea>
+    <button id="b" type="submit">পাঠান</button>
+  </form>
+</div>
+
+<div id="nameBox">
+  <h2>আপনার নাম কী?</h2>
+  <input id="n" maxlength="20" placeholder="নাম লিখুন" autocomplete="off">
+  <button id="go2">চ্যাটে ঢুকুন</button>
+</div>
+
 <script>
 var DB = 'https://rasfocus-c746d-default-rtdb.firebaseio.com';
 var KEY = 'AIzaSyBcsyn2COOfawUn0MVvQsM08_FUdlDd8Mw';
-var pinEl = document.getElementById('pin'), goEl = document.getElementById('go'),
-    openEl = document.getElementById('open'), stEl = document.getElementById('st');
+var $ = function (id) { return document.getElementById(id); };
+var dot = $('dot'), stxt = $('stxt'), onlineEl = $('online'), startEl = $('start'), chatEl = $('chat'),
+    pinEl = $('pin'), goEl = $('go'), msgline = $('msgline'), list = $('list'), t = $('t'), f = $('f'),
+    nameBox = $('nameBox'), nameInput = $('n'), sendBtn = $('b'), pend = $('pend'), fileInput = $('file');
+
 var idToken = null, refreshToken = null, tokenExp = 0, es = null;
-var srv = {}, waitingAfter = null, waitTimer = null;
+var srv = {};            // phone -> page state from Firebase: {state, url, at}
+var base = null;         // tunnel URL that answered the last probe (null = server not reachable)
+var waitingAfter = null, waitTimer = null, probing = false;
+var me = '', lastId = 0, cid = Math.random().toString(36).slice(2), maxFile = 25 * 1048576;
 
-try { pinEl.value = localStorage.getItem('tel_pin') || ''; refreshToken = localStorage.getItem('tel_rt'); } catch (e) {}
+try { pinEl.value = localStorage.getItem('tel_pin') || ''; refreshToken = localStorage.getItem('tel_rt'); me = localStorage.getItem('chatName') || ''; } catch (e) {}
 
-function say(msg, cls) { stEl.className = cls || ''; stEl.textContent = msg; }
-
+/* ---------- Firebase (anonymous auth over REST, no SDK) ---------- */
 function post(url, body, type) {
   return fetch(url, { method: 'POST', headers: { 'Content-Type': type }, body: body }).then(function (r) {
-    if (!r.ok) throw new Error('http ' + r.status);
-    return r.json();
+    if (!r.ok) throw new Error('http ' + r.status); return r.json();
   });
 }
-
-// anonymous Firebase Auth over REST (no SDK). If it is unavailable we continue without a token.
 function ensureToken() {
   if (idToken && Date.now() < tokenExp - 120000) return Promise.resolve();
   var p = refreshToken
-    ? post('https://securetoken.googleapis.com/v1/token?key=' + KEY,
-        'grant_type=refresh_token&refresh_token=' + encodeURIComponent(refreshToken), 'application/x-www-form-urlencoded')
+    ? post('https://securetoken.googleapis.com/v1/token?key=' + KEY, 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(refreshToken), 'application/x-www-form-urlencoded')
         .then(function (r) { idToken = r.id_token; refreshToken = r.refresh_token || refreshToken; tokenExp = Date.now() + (+r.expires_in || 3600) * 1000; })
     : post('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + KEY, '{"returnSecureToken":true}', 'application/json')
         .then(function (r) { idToken = r.idToken; refreshToken = r.refreshToken; tokenExp = Date.now() + (+r.expiresIn || 3600) * 1000; });
-  return p.then(function () {
-    try { localStorage.setItem('tel_rt', refreshToken); } catch (e) {}
-  }).catch(function () { idToken = null; refreshToken = null; });
+  return p.then(function () { try { localStorage.setItem('tel_rt', refreshToken); } catch (e) {} })
+          .catch(function () { idToken = null; refreshToken = null; });
 }
 function authQ() { return idToken ? '?auth=' + encodeURIComponent(idToken) : ''; }
-
 function sha256(s) {
   return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (b) {
     return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
   });
 }
-
-// the database is world-writable, so only follow real tunnel links (never an arbitrary address)
+// the database is world-writable: only ever talk to real tunnel hosts
 function safeUrl(u) {
   try {
     var x = new URL(u);
     var ok = ['.lhr.life', '.serveousercontent.com', '.serveo.net', '.trycloudflare.com'].some(function (d) { return x.hostname.endsWith(d); });
-    return x.protocol === 'https:' && ok ? x.href : null;
+    return x.protocol === 'https:' && ok ? x.origin : null;
   } catch (e) { return null; }
 }
 
-function render() {
-  if (srv.url && !safeUrl(srv.url)) { srv = { state: 'error', at: srv.at }; }
-  var s = srv.state, at = +srv.at || 0;
-  if (srv.url && s === 'online') { openEl.style.display = 'block'; openEl.dataset.url = srv.url; }
-  if (waitingAfter !== null) {
-    if (s === 'starting' && at > waitingAfter) return say('⏳ ফোনে সার্ভার চালু হচ্ছে… লিংক তৈরি হতে ১৫–৪০ সেকেন্ড লাগতে পারে।', 'wait');
-    if (s === 'online' && srv.url && at > waitingAfter) {
-      clearTimeout(waitTimer); waitingAfter = null; goEl.disabled = false;
-      say('✅ সার্ভার চালু। নতুন লিংকে যাচ্ছে…\n' + srv.url, 'ok');
-      setTimeout(function () { location.href = srv.url; }, 800);
-      return;
-    }
-    if (s === 'error' && at > waitingAfter) { clearTimeout(waitTimer); waitingAfter = null; goEl.disabled = false; return say('❌ ফোনে সার্ভার চালু হয়নি। অ্যাপে লগ দেখুন।', 'bad'); }
-    return;
-  }
-  if (s === 'online' && srv.url) say('সর্বশেষ লিংক:\n' + srv.url + '\n(ফোন বন্ধ থাকলে লিংক কাজ নাও করতে পারে। নতুন লিংকের জন্য বাটন চাপুন)', '');
-  else say('প্রস্তুত। PIN দিয়ে বাটন চাপুন।', '');
+/* ---------- status bar ---------- */
+function setStatus(kind, text) {
+  dot.className = kind === 'on' ? 'on' : kind === 'off' ? 'off' : '';
+  stxt.textContent = text;
+}
+function showView(v) {                       // 'start' | 'chat' | 'none'
+  startEl.style.display = v === 'start' ? 'flex' : 'none';
+  chatEl.style.display = v === 'chat' && me ? 'flex' : 'none';
+  nameBox.style.display = v === 'chat' && !me ? 'flex' : 'none';
+  if (v !== 'chat') onlineEl.textContent = '';
 }
 
+/* ---------- is the server really running? ---------- */
+function probe(url) {                        // resolves true only if the phone answers right now
+  var u = safeUrl(url);
+  if (!u) return Promise.resolve(false);
+  var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  var to = setTimeout(function () { if (ctl) ctl.abort(); }, 5000);
+  return fetch(u + '/poll?after=2147483647&cid=probe', { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+    .then(function (r) { clearTimeout(to); return r.ok ? r.json() : null; })
+    .then(function (d) { if (d && d.maxFile) maxFile = d.maxFile; return !!d; })
+    .catch(function () { clearTimeout(to); return false; });
+}
+function check() {                           // decide: online (chat) or offline (start panel)
+  if (probing || waitingAfter !== null) return;
+  if (!srv.url) { goOffline(); return; }
+  probing = true;
+  var url = srv.url;
+  probe(url).then(function (ok) {
+    probing = false;
+    if (url !== srv.url) return check();
+    if (ok) goOnline(safeUrl(url)); else goOffline();
+  });
+}
+function goOnline(u) {
+  if (base !== u) { base = u; lastId = 0; list.innerHTML = '<div class="empty">এখনো কোনো মেসেজ নেই। প্রথম মেসেজটা আপনি লিখুন।</div>'; }
+  setStatus('on', '🟢 সার্ভার চালু আছে');
+  showView('chat');
+  poll();
+}
+function goOffline() {
+  base = null;
+  setStatus('off', '🔴 সার্ভার বন্ধ');
+  showView('start');
+  if (waitingAfter === null) { goEl.disabled = false; msgline.textContent = ''; }
+}
+setInterval(check, 6000);                    // keep the bar honest; also detects a phone that went offline
+
+/* ---------- Firebase state from the phone ---------- */
+function onSrv() {
+  if (waitingAfter !== null) {
+    var s = srv.state, at = +srv.at || 0;
+    if (s === 'starting' && at > waitingAfter) { setStatus('', '🟡 ফোনে সার্ভার চালু হচ্ছে…'); msgline.textContent = 'লিংক তৈরি হতে ১৫–৪০ সেকেন্ড লাগতে পারে।'; return; }
+    if (s === 'online' && srv.url && at > waitingAfter) {
+      clearTimeout(waitTimer); waitingAfter = null; msgline.textContent = '';
+      setTimeout(check, 2500);               // let the tunnel settle, then verify before showing chat
+      return;
+    }
+    if (s === 'error' && at > waitingAfter) { clearTimeout(waitTimer); waitingAfter = null; goEl.disabled = false; setStatus('off', '🔴 সার্ভার চালু হয়নি'); msgline.textContent = 'ফোনে অ্যাপের লগ দেখুন।'; return; }
+    return;
+  }
+  check();
+}
 function listen() {
   if (es) { es.close(); es = null; }
   ensureToken().then(function () {
@@ -106,9 +203,9 @@ function listen() {
       return function (e) {
         try {
           var d = JSON.parse(e.data), p = d.path || '/', v = d.data;
-          if (p === '/') { srv = merge ? Object.assign(srv, v || {}) : (v && typeof v === 'object' ? v : {}); }
-          else { srv[p.slice(1)] = v; }
-          render();
+          if (p === '/') srv = merge ? Object.assign(srv, v || {}) : (v && typeof v === 'object' ? v : {});
+          else srv[p.slice(1)] = v;
+          onSrv();
         } catch (x) {}
       };
     };
@@ -119,32 +216,157 @@ function listen() {
   });
 }
 
+/* ---------- start request: ONLY when the server is not running ---------- */
 goEl.onclick = function () {
   var pin = pinEl.value.trim();
-  if (pin.length < 4) return say('PIN দিন (কমপক্ষে ৪ অক্ষর)।', 'bad');
+  if (pin.length < 4) { msgline.textContent = 'PIN দিন (কমপক্ষে ৪ অক্ষর)।'; return; }
   try { localStorage.setItem('tel_pin', pin); } catch (e) {}
   goEl.disabled = true;
-  waitingAfter = +srv.at || 0;
-  say('অনুরোধ পাঠানো হচ্ছে…', 'wait');
-  Promise.all([ensureToken(), sha256(pin)]).then(function (a) {
-    return fetch(DB + '/jsserver/control.json' + authQ(), {
-      method: 'PUT',
-      body: JSON.stringify({ ts: { '.sv': 'timestamp' }, h: a[1] })
+  msgline.textContent = 'দেখা হচ্ছে…';
+  var recheck = srv.url ? probe(srv.url) : Promise.resolve(false);
+  recheck.then(function (alive) {
+    if (alive) { goEl.disabled = false; msgline.textContent = ''; check(); return; }   // already running: no request sent
+    waitingAfter = +srv.at || 0;
+    setStatus('', '🟡 অনুরোধ পাঠানো হচ্ছে…');
+    return Promise.all([ensureToken(), sha256(pin)]).then(function (a) {
+      return fetch(DB + '/jsserver/control.json' + authQ(), { method: 'PUT', body: JSON.stringify({ ts: { '.sv': 'timestamp' }, h: a[1] }) });
+    }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      msgline.textContent = 'ফোনকে বলা হয়েছে, অপেক্ষা করুন…';
+      waitTimer = setTimeout(function () {
+        waitingAfter = null; goEl.disabled = false; setStatus('off', '🔴 ফোন সাড়া দিচ্ছে না');
+        msgline.textContent = 'ফোনে JS Server অ্যাপ আর "দূর থেকে চালু" অন আছে কিনা, PIN ঠিক কিনা দেখুন।';
+      }, 180000);
+    }).catch(function (e) {
+      waitingAfter = null; goEl.disabled = false; setStatus('off', '🔴 সার্ভার বন্ধ');
+      msgline.textContent = 'অনুরোধ পাঠানো যায়নি (' + e.message + ')।';
     });
-  }).then(function (r) {
-    if (!r.ok) throw new Error('http ' + r.status);
-    say('⏳ ফোনকে বলা হয়েছে, অপেক্ষা করুন…', 'wait');
-    waitTimer = setTimeout(function () {
-      waitingAfter = null; goEl.disabled = false;
-      say('❌ ফোন সাড়া দিচ্ছে না। ফোনে JS Server অ্যাপ চালু আছে কি, আর "দূর থেকে চালু" অন আছে কি দেখুন। PIN ঠিক কি না দেখুন।', 'bad');
-    }, 180000);
-  }).catch(function (e) {
-    waitingAfter = null; goEl.disabled = false;
-    say('❌ Firebase এ লেখা যায়নি (' + e.message + '). Firebase এ Anonymous login আর rules ঠিক আছে কি দেখুন।', 'bad');
   });
 };
-openEl.onclick = function () { if (openEl.dataset.url) location.href = openEl.dataset.url; };
+
+/* ---------- chat (talks to the phone server only for messages / upload / download) ---------- */
+function setName() {
+  var v = nameInput.value.trim(); if (!v) return;
+  me = v; try { localStorage.setItem('chatName', me); } catch (e) {}
+  showView('chat'); t.focus();
+}
+$('go2').onclick = setName;
+nameInput.onkeydown = function (e) { if (e.key === 'Enter') setName(); };
+
+function colorFor(name) { var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360; return 'hsl(' + h + ', 70%, 70%)'; }
+function fmtSize(n) { return n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; }
+
+function render(m) {
+  var empty = list.querySelector('.empty'); if (empty) empty.remove();
+  var near = list.scrollHeight - list.scrollTop - list.clientHeight < 120;
+  var d = document.createElement('div'), mine = m.name === me;
+  d.className = 'msg' + (mine ? ' mine' : '');
+  if (!mine) { var w = document.createElement('div'); w.className = 'who'; w.style.color = colorFor(m.name); w.textContent = m.name; d.appendChild(w); }
+  if (m.file) {
+    var url = base + '/files/' + encodeURIComponent(m.file.stored || '');
+    if (m.file.image) {
+      var a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener';
+      var im = document.createElement('img'); im.className = 'pic'; im.loading = 'lazy'; im.alt = m.file.name; im.src = url;
+      im.onload = function () { if (near || mine) list.scrollTop = list.scrollHeight; };
+      a.appendChild(im); d.appendChild(a);
+    } else {
+      var c = document.createElement('a'); c.className = 'fcard'; c.href = url; c.download = m.file.name;
+      if (m.file.driveId) {                  // already on Drive: stream/download from Drive, not from the phone
+        var dv = 'https://drive.google.com/file/d/' + encodeURIComponent(m.file.driveId);
+        var vext = String(m.file.name).split('.').pop().toLowerCase(), kind = m.type || '';
+        if (!kind || kind === 'file') {
+          if (['mp4','webm','mov','m4v','mkv','3gp','avi'].indexOf(vext) >= 0) kind = 'video';
+          else if (['mp3','m4a','aac','wav','ogg','oga','opus','flac','amr'].indexOf(vext) >= 0) kind = 'audio';
+        }
+        if (kind === 'video' || kind === 'audio') {
+          var fr = document.createElement('iframe'); fr.src = dv + '/preview'; fr.allow = 'autoplay; fullscreen'; fr.setAttribute('allowfullscreen', '');
+          fr.style.cssText = 'width:100%;max-width:320px;height:' + (kind === 'audio' ? '90' : '200') + 'px;border:0;border-radius:10px;display:block;margin-bottom:6px';
+          d.appendChild(fr);
+        }
+        c.href = dv + '/view'; c.target = '_blank'; c.rel = 'noopener'; c.removeAttribute('download');
+      }
+      var ic = document.createElement('span'); ic.className = 'ic'; ic.textContent = '📄';
+      var bx = document.createElement('span'), fn = document.createElement('div'), fs2 = document.createElement('div');
+      fn.className = 'fn'; fn.textContent = m.file.name; fs2.className = 'fs'; fs2.textContent = fmtSize(m.file.size);
+      bx.appendChild(fn); bx.appendChild(fs2); c.appendChild(ic); c.appendChild(bx); d.appendChild(c);
+    }
+  }
+  if (m.text) { var x = document.createElement('div'); x.className = 'txt'; x.textContent = m.text; d.appendChild(x); }
+  var tm = document.createElement('div'); tm.className = 'time';
+  tm.textContent = new Date(m.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  d.appendChild(tm); list.appendChild(d);
+  if (near || mine) list.scrollTop = list.scrollHeight;
+}
+
+var failCount = 0;
+function poll() {
+  if (!base || !me) return;
+  var b = base;
+  fetch(b + '/poll?after=' + lastId + '&cid=' + cid, { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      failCount = 0;
+      if (b !== base) return;
+      if (d.maxFile) maxFile = d.maxFile;
+      d.messages.forEach(function (m) { render(m); lastId = m.id; });
+      onlineEl.textContent = d.online + ' জন অনলাইন';
+    })
+    .catch(function () { if (++failCount >= 3) { failCount = 0; check(); } });
+}
+setInterval(poll, 1200);
+
+var pending = null, pendingUrl = null, busy = false;
+function clearPending() {
+  pending = null; if (pendingUrl) { URL.revokeObjectURL(pendingUrl); pendingUrl = null; }
+  pend.style.display = 'none'; pend.innerHTML = ''; fileInput.value = '';
+}
+function setPending(file) {
+  if (!file) return;
+  if (file.size > maxFile) { alert('ফাইল খুব বড়। সর্বোচ্চ ' + Math.round(maxFile / 1048576) + ' MB।'); return; }
+  if (file.size === 0) { alert('ফাইলটি খালি।'); return; }
+  clearPending(); pending = file;
+  if (file.type && file.type.indexOf('image/') === 0) { pendingUrl = URL.createObjectURL(file); var im = document.createElement('img'); im.src = pendingUrl; pend.appendChild(im); }
+  else { var ic = document.createElement('span'); ic.textContent = '📄'; pend.appendChild(ic); }
+  var pn = document.createElement('span'); pn.className = 'pn'; pn.textContent = (file.name || 'file') + ' (' + fmtSize(file.size) + ')';
+  var px = document.createElement('button'); px.type = 'button'; px.className = 'px'; px.textContent = '✕'; px.onclick = clearPending;
+  pend.appendChild(pn); pend.appendChild(px); pend.style.display = 'flex'; t.focus();
+}
+$('attach').onclick = function () { fileInput.click(); };
+fileInput.onchange = function () { setPending(fileInput.files[0]); };
+t.onpaste = function (e) { var it = (e.clipboardData && e.clipboardData.files) || []; if (it.length) { e.preventDefault(); setPending(it[0]); } };
+
+function uploadFile(file, caption) {
+  if (!base) return;
+  busy = true; sendBtn.disabled = true; sendBtn.textContent = '0%';
+  var xhr = new XMLHttpRequest();
+  xhr.open('POST', base + '/upload?name=' + encodeURIComponent(me) + '&fname=' + encodeURIComponent(file.name || 'file') + '&caption=' + encodeURIComponent(caption));
+  xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+  xhr.upload.onprogress = function (e) { if (e.lengthComputable) sendBtn.textContent = Math.round(e.loaded / e.total * 100) + '%'; };
+  function done(ok, code) {
+    busy = false; sendBtn.disabled = false; sendBtn.textContent = 'পাঠান';
+    if (ok) { clearPending(); t.value = ''; poll(); }
+    else { t.value = caption; alert(code === 413 ? 'ফাইল খুব বড়।' : code === 429 ? 'একটু অপেক্ষা করে আবার চেষ্টা করুন।' : 'আপলোড হয়নি। আবার চেষ্টা করুন।'); check(); }
+  }
+  xhr.onload = function () { done(xhr.status === 200, xhr.status); };
+  xhr.onerror = function () { done(false, 0); };
+  xhr.send(file);
+}
+function send() {
+  if (busy || !me || !base) return;
+  var text = t.value.trim();
+  if (pending) { uploadFile(pending, text); return; }
+  if (!text) return;
+  t.value = '';
+  fetch(base + '/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: me, text: text }) })
+    .then(function (r) { if (!r.ok) throw 0; poll(); })
+    .catch(function () { t.value = text; check(); });
+}
+f.onsubmit = function (e) { e.preventDefault(); send(); };
+t.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } };
+
+showView('none');
 listen();
+setTimeout(function () { if (!srv.state && !srv.url && waitingAfter === null && !base) goOffline(); }, 8000);   // Firebase silent: show the start panel
 </script>
 </body>
 </html>
