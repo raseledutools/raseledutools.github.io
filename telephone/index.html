@@ -5,60 +5,87 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Telephone</title>
 <style>
-  :root { --bg:#12292b; --panel:#183437; --line:#2a4a4d; --text:#eef3f1; --muted:#8fb0ae;
-          --mine:#e8dcc0; --mine-text:#1c2a2a; --other:#21474a; --accent:#f2b84b;
-          --ok:#5fd68a; --warn:#f0b429; --bad:#ef5350; }
-  * { box-sizing:border-box; }
+  /* colours and shapes copied from the Rajib Tutorial app's Telephone chat screen */
+  :root { --bg:#0b1014; --bar:#1b2126; --in:#20272c; --out:#3a3480; --text:#e9edef; --sub:#8d969c;
+          --accent:#8b7cff; --tick:#53bdeb; --div:#1b2429; --red:#f15c6d; --chip:#182229; --mine-sub:#c3beea;
+          --ok:#4cd68a; --warn:#f0b429; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { height:100%; margin:0; }
   body { background:var(--bg); color:var(--text); display:flex; flex-direction:column;
-         font:16px/1.45 system-ui, "Noto Sans Bengali", "Kalpurush", sans-serif;
+         font:16px/1.35 system-ui, Roboto, "Noto Sans Bengali", "Kalpurush", sans-serif;
          padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); }
-  /* status bar (always on top) */
-  #bar { display:flex; align-items:center; gap:10px; padding:10px 16px; background:var(--panel); border-bottom:1px solid var(--line); }
-  #dot { width:10px; height:10px; border-radius:50%; background:var(--warn); flex:none; }
-  #dot.on { background:var(--ok); } #dot.off { background:var(--bad); }
-  #stxt { flex:1; font-size:14px; font-weight:600; }
-  #online { color:var(--muted); font-size:13px; }
+  svg { display:block; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+  svg .f { fill:currentColor; stroke:none; }
+
+  /* header: avatar + name + live server status */
+  #head { display:flex; align-items:center; gap:10px; background:var(--bar); padding:8px 12px 8px 12px; }
+  #av { width:40px; height:40px; border-radius:50%; background:#1f7aec; color:#fff; font-weight:700; font-size:16px; display:flex; align-items:center; justify-content:center; flex:none; }
+  #meta { flex:1; min-width:0; }
+  #ttl { font-size:16.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #sub { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--sub); white-space:nowrap; overflow:hidden; }
+  #dot { width:8px; height:8px; border-radius:50%; background:var(--warn); flex:none; }
+  #dot.on { background:var(--ok); } #dot.off { background:var(--red); }
+
   /* start panel (only when the server is off) */
-  #start { display:none; padding:12px 16px; background:var(--panel); border-bottom:1px solid var(--line); }
-  #start .box { width:100%; max-width:420px; margin:0 auto; }
-  #start p { color:var(--muted); font-size:14px; margin:0 0 10px; }
-  #chat.off #list { opacity:.45; }
-  #start input { width:100%; padding:13px 14px; border-radius:12px; border:1px solid var(--line); background:var(--panel); color:var(--text); font:inherit; }
-  #start button { width:100%; margin-top:10px; padding:12px; }
-  #msgline { margin-top:10px; font-size:14px; color:var(--muted); min-height:20px; }
+  #start { display:none; padding:12px 16px; background:var(--bar); border-top:1px solid var(--div); }
+  #start .box { max-width:420px; margin:0 auto; }
+  #start p { color:var(--sub); font-size:14px; margin:0 0 10px; }
+  #start input, #nameBox input { width:100%; padding:12px 14px; border-radius:12px; border:1px solid #2a3238; background:var(--bg); color:var(--text); font:inherit; }
+  #start button, #nameBox button.pri { width:100%; margin-top:10px; padding:12px; border:0; border-radius:12px; background:var(--accent); color:var(--bg); font:inherit; font-weight:700; cursor:pointer; }
+  #start button:disabled { opacity:.5; }
+  #msgline { margin-top:10px; font-size:14px; color:var(--sub); min-height:18px; }
+
   /* chat */
   #chat { display:none; flex:1; min-height:0; flex-direction:column; }
-  #list { flex:1; overflow-y:auto; padding:14px 12px; display:flex; flex-direction:column; gap:8px; }
-  .empty { margin:auto; color:var(--muted); text-align:center; }
-  .msg { max-width:82%; padding:8px 12px; border-radius:14px; background:var(--other); align-self:flex-start; overflow-wrap:anywhere; }
-  .msg.mine { align-self:flex-end; background:var(--mine); color:var(--mine-text); }
-  .who { font-size:13px; font-weight:650; }
-  .txt { white-space:pre-wrap; }
-  .time { font-size:11px; opacity:.6; text-align:right; margin-top:2px; }
-  form { display:flex; gap:8px; padding:10px 12px; background:var(--panel); border-top:1px solid var(--line); }
-  textarea { flex:1; resize:none; max-height:120px; padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:var(--bg); color:var(--text); font:inherit; }
-  textarea:focus, button:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
-  button { border:0; border-radius:12px; padding:0 18px; background:var(--accent); color:#1d1a10; font:inherit; font-weight:650; cursor:pointer; }
-  button:disabled { opacity:.5; cursor:default; }
-  #attach { background:transparent; color:var(--text); border:1px solid var(--line); padding:0 12px; font-size:20px; }
-  #pend { display:none; align-items:center; gap:10px; padding:8px 12px; background:var(--panel); border-top:1px solid var(--line); font-size:14px; }
-  #pend img { width:44px; height:44px; object-fit:cover; border-radius:8px; }
-  #pend .pn { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #pend .px { background:transparent; color:var(--muted); font-size:20px; padding:0 8px; }
-  .msg img.pic { display:block; max-width:100%; max-height:320px; border-radius:10px; margin:2px 0 4px; background:rgba(0,0,0,.15); }
-  .fcard { display:flex; align-items:center; gap:10px; padding:8px 10px; margin:2px 0 4px; border-radius:10px; background:rgba(0,0,0,.14); color:inherit; text-decoration:none; }
+  #list { flex:1; overflow-y:auto; padding:10px; display:flex; flex-direction:column; background:var(--bg); }
+  #chat.off #list { opacity:.45; }
+  .chip { align-self:center; background:var(--chip); color:var(--sub); font-size:12px; padding:5px 12px; border-radius:8px; margin:8px 0; }
+  .empty { align-self:center; text-align:center; white-space:pre-line; background:var(--chip); color:var(--sub); font-size:13px; padding:10px 16px; border-radius:10px; margin:20px 24px 0; }
+  .row { display:flex; padding:2px 0; } .row.mine { justify-content:flex-end; }
+  .msg { max-width:78%; padding:6px 9px 5px; border-radius:2px 10px 10px 10px; background:var(--in); overflow-wrap:anywhere; }
+  .row.mine .msg { background:var(--out); border-radius:10px 2px 10px 10px; }
+  .who { font-size:12.5px; font-weight:700; }
+  .txt { font-size:15.5px; white-space:pre-wrap; }
+  .meta { display:flex; justify-content:flex-end; align-items:center; font-size:11px; color:var(--sub); margin-top:1px; }
+  .row.mine .meta { color:var(--mine-sub); }
+  .meta svg { width:16px; height:16px; margin-left:3px; }
+  .msg img.pic { display:block; width:240px; max-width:100%; aspect-ratio:1; object-fit:cover; background:rgba(0,0,0,.13); margin:2px 0 4px; }
+  .msg iframe { display:block; width:240px; max-width:100%; border:0; border-radius:10px; background:#000; margin:2px 0 6px; }
+  .fcard { display:flex; align-items:center; gap:10px; width:240px; max-width:100%; padding:8px 10px; margin:2px 0 4px; border-radius:10px; background:rgba(0,0,0,.18); color:inherit; text-decoration:none; }
   .fcard .ic { font-size:24px; } .fcard .fn { font-size:14px; font-weight:600; word-break:break-all; } .fcard .fs { font-size:12px; opacity:.65; }
+
+  /* input bar: rounded pill + round accent send button */
+  #bar { display:flex; align-items:flex-end; gap:6px; background:var(--bg); padding:6px 8px 8px; }
+  #pill { flex:1; min-width:0; display:flex; align-items:center; background:var(--bar); border-radius:26px; }
+  .ib { flex:none; width:44px; height:44px; display:flex; align-items:center; justify-content:center; background:transparent; border:0; padding:0; color:var(--sub); cursor:pointer; }
+  .ib svg { width:24px; height:24px; }
+  .ib:disabled { opacity:.5; cursor:default; }
+  #t { flex:1; min-width:0; resize:none; max-height:120px; padding:10px 0; border:0; background:transparent; color:var(--text); font:inherit; font-size:16px; outline:0; }
+  #t::placeholder { color:var(--sub); }
+  #b { flex:none; width:48px; height:48px; border-radius:50%; border:0; padding:0; background:var(--accent); color:var(--bg); display:flex; align-items:center; justify-content:center; cursor:pointer; font:inherit; font-size:12px; font-weight:700; }
+  #b svg { width:24px; height:24px; }
+  #b:disabled { opacity:.5; cursor:default; }
+  #pend { display:none; align-items:center; gap:10px; padding:8px 14px; background:var(--bar); font-size:14px; }
+  #pend img { width:44px; height:44px; object-fit:cover; border-radius:8px; }
+  #pend .pn { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--sub); }
+  #pend .px { background:transparent; border:0; color:var(--text); font-size:20px; padding:0 8px; cursor:pointer; }
+  button:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+
   #nameBox { display:none; position:fixed; inset:0; z-index:9; background:var(--bg); flex-direction:column; justify-content:center; gap:12px; padding:28px; }
   #nameBox h2 { margin:0; font-size:22px; }
-  #nameBox input { padding:12px; border-radius:12px; border:1px solid var(--line); background:var(--panel); color:var(--text); font:inherit; }
-  #nameBox button { padding:12px; }
+  #nameBox input { background:var(--bar); }
   @media (prefers-reduced-motion:no-preference) { .msg { animation:pop .15s ease-out; } }
   @keyframes pop { from { transform:translateY(6px); opacity:0; } }
 </style>
 </head>
 <body>
-<div id="bar"><span id="dot"></span><span id="stxt">সংযোগ হচ্ছে…</span><span id="online"></span></div>
+<div id="head">
+  <div id="av">G</div>
+  <div id="meta">
+    <div id="ttl">Group Chat</div>
+    <div id="sub"><span id="dot"></span><span id="stxt">সংযোগ হচ্ছে…</span><span id="online"></span></div>
+  </div>
+</div>
 
 <div id="start">
   <div class="box">
@@ -70,20 +97,25 @@
 </div>
 
 <div id="chat">
-  <div id="list"><div class="empty">এখনো কোনো মেসেজ নেই। প্রথম মেসেজটা আপনি লিখুন।</div></div>
+  <div id="list"></div>
   <div id="pend"></div>
   <form id="f">
-    <button type="button" id="attach" aria-label="ফাইল বা ছবি যুক্ত করুন">📎</button>
-    <input type="file" id="file" hidden>
-    <textarea id="t" rows="1" placeholder="মেসেজ লিখুন" maxlength="1000"></textarea>
-    <button id="b" type="submit">পাঠান</button>
+    <div id="bar">
+      <div id="pill">
+        <button type="button" class="ib" id="smile" aria-label="Emoji"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.63 13.69A4 4 0 0 1 8.37 13.69"/><circle class="f" cx="9" cy="9.8" r="1.2"/><circle class="f" cx="15" cy="9.8" r="1.2"/></svg></button>
+        <textarea id="t" rows="1" placeholder="Message" maxlength="1000"></textarea>
+        <button type="button" class="ib" id="attach" aria-label="Attach"><svg viewBox="0 0 24 24"><path d="M17 7V16C17 22.7 7 22.7 7 16V6.5C7 2 13.8 2 13.8 6.5V15.5C13.8 18 10.2 18 10.2 15.5V8"/></svg></button>
+        <input type="file" id="file" hidden>
+      </div>
+      <button id="b" type="submit" aria-label="Send"><svg viewBox="0 0 24 24"><polygon class="f" points="4,4 21,12 4,20 4,14 14,12 4,10"/></svg></button>
+    </div>
   </form>
 </div>
 
 <div id="nameBox">
   <h2>আপনার নাম কী?</h2>
   <input id="n" maxlength="20" placeholder="নাম লিখুন" autocomplete="off">
-  <button id="go2">চ্যাটে ঢুকুন</button>
+  <button class="pri" id="go2">চ্যাটে ঢুকুন</button>
 </div>
 
 <script>
@@ -93,12 +125,16 @@ var $ = function (id) { return document.getElementById(id); };
 var dot = $('dot'), stxt = $('stxt'), onlineEl = $('online'), startEl = $('start'), chatEl = $('chat'),
     pinEl = $('pin'), goEl = $('go'), msgline = $('msgline'), list = $('list'), t = $('t'), f = $('f'),
     nameBox = $('nameBox'), nameInput = $('n'), sendBtn = $('b'), pend = $('pend'), fileInput = $('file');
+var SEND_SVG = sendBtn.innerHTML;
+var TICK_SVG = '<svg viewBox="0 0 24 24"><polyline points="5,12.5 10,17.5 19.5,7.5"/></svg>';
+var AV_COLORS = ['#6a7175', '#1f7aec', '#b0368a', '#8e5bd6', '#d6663a', '#2e9e6b', '#c09a1e', '#0f8fa3'];
 
 var idToken = null, refreshToken = null, tokenExp = 0, es = null;
 var srv = {};            // phone -> page state from Firebase: {state, url, at}
 var base = null;         // tunnel URL that answered the last probe (null = server not reachable)
 var waitingAfter = null, waitTimer = null, probing = false;
-var me = '', lastId = 0, cid = Math.random().toString(36).slice(2), maxFile = 25 * 1048576;
+var me = '', lastId = 0, lastDay = -1, cid = Math.random().toString(36).slice(2), maxFile = 25 * 1048576;
+var pending = null, pendingUrl = null, busy = false, online = false;
 
 try { pinEl.value = localStorage.getItem('tel_pin') || ''; refreshToken = localStorage.getItem('tel_rt'); me = localStorage.getItem('chatName') || ''; } catch (e) {}
 
@@ -133,20 +169,25 @@ function safeUrl(u) {
   } catch (e) { return null; }
 }
 
-/* ---------- status bar ---------- */
+/* ---------- status + views ---------- */
 function setStatus(kind, text) {
   dot.className = kind === 'on' ? 'on' : kind === 'off' ? 'off' : '';
   stxt.textContent = text;
 }
+function updSend() {
+  var has = !!(t.value.trim() || pending);
+  sendBtn.disabled = !online || busy || !has;
+}
 function showView(v) {                       // 'chat' (server on) | 'start' (server off) | 'none' (still connecting)
   var show = v === 'chat' || v === 'start';  // the chat design is always on the page; offline it is just dimmed
+  online = v === 'chat';
   startEl.style.display = v === 'start' ? 'block' : 'none';
   chatEl.style.display = show && me ? 'flex' : 'none';
   chatEl.className = v === 'start' ? 'off' : '';
   nameBox.style.display = show && !me ? 'flex' : 'none';
-  var dis = v !== 'chat';
-  t.disabled = dis; $('attach').disabled = dis; sendBtn.disabled = dis || busy;
-  if (dis) onlineEl.textContent = '';
+  t.disabled = !online; $('attach').disabled = !online; $('smile').disabled = !online;
+  if (!online) onlineEl.textContent = '';
+  updSend();
 }
 
 /* ---------- is the server really running? ---------- */
@@ -171,31 +212,37 @@ function check() {                           // decide: online (chat) or offline
     if (ok) goOnline(safeUrl(url)); else goOffline();
   });
 }
+function resetList() {
+  list.innerHTML = ''; lastDay = -1;
+  var e = document.createElement('div'); e.className = 'empty';
+  e.textContent = 'Say hi 👋\nMessages here are between you and the group.';
+  list.appendChild(e);
+}
 function goOnline(u) {
-  if (base !== u) { base = u; lastId = 0; list.innerHTML = '<div class="empty">এখনো কোনো মেসেজ নেই। প্রথম মেসেজটা আপনি লিখুন।</div>'; }
-  setStatus('on', '🟢 সার্ভার চালু আছে');
+  if (base !== u) { base = u; lastId = 0; resetList(); }
+  setStatus('on', 'সার্ভার চালু আছে');
   showView('chat');
   poll();
 }
 function goOffline() {
   base = null;
-  setStatus('off', '🔴 সার্ভার বন্ধ');
+  setStatus('off', 'সার্ভার বন্ধ');
   showView('start');
   if (waitingAfter === null) { goEl.disabled = false; msgline.textContent = ''; }
 }
-setInterval(check, 6000);                    // keep the bar honest; also detects a phone that went offline
+setInterval(check, 6000);                    // keep the status honest; also detects a phone that went offline
 
 /* ---------- Firebase state from the phone ---------- */
 function onSrv() {
   if (waitingAfter !== null) {
     var s = srv.state, at = +srv.at || 0;
-    if (s === 'starting' && at > waitingAfter) { setStatus('', '🟡 ফোনে সার্ভার চালু হচ্ছে…'); msgline.textContent = 'লিংক তৈরি হতে ১৫–৪০ সেকেন্ড লাগতে পারে।'; return; }
+    if (s === 'starting' && at > waitingAfter) { setStatus('', 'ফোনে সার্ভার চালু হচ্ছে…'); msgline.textContent = 'লিংক তৈরি হতে ১৫–৪০ সেকেন্ড লাগতে পারে।'; return; }
     if (s === 'online' && srv.url && at > waitingAfter) {
       clearTimeout(waitTimer); waitingAfter = null; msgline.textContent = '';
       setTimeout(check, 2500);               // let the tunnel settle, then verify before showing chat
       return;
     }
-    if (s === 'error' && at > waitingAfter) { clearTimeout(waitTimer); waitingAfter = null; goEl.disabled = false; setStatus('off', '🔴 সার্ভার চালু হয়নি'); msgline.textContent = 'ফোনে অ্যাপের লগ দেখুন।'; return; }
+    if (s === 'error' && at > waitingAfter) { clearTimeout(waitTimer); waitingAfter = null; goEl.disabled = false; setStatus('off', 'সার্ভার চালু হয়নি'); msgline.textContent = 'ফোনে অ্যাপের লগ দেখুন।'; return; }
     return;
   }
   check();
@@ -232,40 +279,49 @@ goEl.onclick = function () {
   recheck.then(function (alive) {
     if (alive) { goEl.disabled = false; msgline.textContent = ''; check(); return; }   // already running: no request sent
     waitingAfter = +srv.at || 0;
-    setStatus('', '🟡 অনুরোধ পাঠানো হচ্ছে…');
+    setStatus('', 'অনুরোধ পাঠানো হচ্ছে…');
     return Promise.all([ensureToken(), sha256(pin)]).then(function (a) {
       return fetch(DB + '/jsserver/control.json' + authQ(), { method: 'PUT', body: JSON.stringify({ ts: { '.sv': 'timestamp' }, h: a[1] }) });
     }).then(function (r) {
       if (!r.ok) throw new Error('http ' + r.status);
       msgline.textContent = 'ফোনকে বলা হয়েছে, অপেক্ষা করুন…';
       waitTimer = setTimeout(function () {
-        waitingAfter = null; goEl.disabled = false; setStatus('off', '🔴 ফোন সাড়া দিচ্ছে না');
+        waitingAfter = null; goEl.disabled = false; setStatus('off', 'ফোন সাড়া দিচ্ছে না');
         msgline.textContent = 'ফোনে JS Server অ্যাপ আর "দূর থেকে চালু" অন আছে কিনা, PIN ঠিক কিনা দেখুন।';
       }, 180000);
     }).catch(function (e) {
-      waitingAfter = null; goEl.disabled = false; setStatus('off', '🔴 সার্ভার বন্ধ');
+      waitingAfter = null; goEl.disabled = false; setStatus('off', 'সার্ভার বন্ধ');
       msgline.textContent = 'অনুরোধ পাঠানো যায়নি (' + e.message + ')।';
     });
   });
 };
 
-/* ---------- chat (talks to the phone server only for messages / upload / download) ---------- */
+/* ---------- chat (phone server is used only for messages / upload / download) ---------- */
 function setName() {
   var v = nameInput.value.trim(); if (!v) return;
   me = v; try { localStorage.setItem('chatName', me); } catch (e) {}
-  showView('chat'); t.focus();
+  showView(online ? 'chat' : base ? 'chat' : 'start'); t.focus();
 }
 $('go2').onclick = setName;
 nameInput.onkeydown = function (e) { if (e.key === 'Enter') setName(); };
 
-function colorFor(name) { var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360; return 'hsl(' + h + ', 70%, 70%)'; }
+function colorFor(name) { var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) | 0; return AV_COLORS[Math.abs(h) % AV_COLORS.length]; }
 function fmtSize(n) { return n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; }
+function dayLabel(ts) {
+  var d = new Date(ts), n = new Date();
+  var s = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); };
+  var diff = Math.round((s(n) - s(d)) / 86400000);
+  return diff === 0 ? 'Today' : diff === 1 ? 'Yesterday' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+}
 
 function render(m) {
   var empty = list.querySelector('.empty'); if (empty) empty.remove();
   var near = list.scrollHeight - list.scrollTop - list.clientHeight < 120;
-  var d = document.createElement('div'), mine = m.name === me;
-  d.className = 'msg' + (mine ? ' mine' : '');
+  var dt = new Date(m.time), day = dt.getFullYear() * 1000 + Math.floor((dt - new Date(dt.getFullYear(), 0, 0)) / 86400000);
+  if (day !== lastDay) { lastDay = day; var chip = document.createElement('div'); chip.className = 'chip'; chip.textContent = dayLabel(m.time); list.appendChild(chip); }
+  var mine = m.name === me;
+  var row = document.createElement('div'); row.className = 'row' + (mine ? ' mine' : '');
+  var d = document.createElement('div'); d.className = 'msg'; row.appendChild(d);
   if (!mine) { var w = document.createElement('div'); w.className = 'who'; w.style.color = colorFor(m.name); w.textContent = m.name; d.appendChild(w); }
   if (m.file) {
     var url = base + '/files/' + encodeURIComponent(m.file.stored || '');
@@ -285,7 +341,7 @@ function render(m) {
         }
         if (kind === 'video' || kind === 'audio') {
           var fr = document.createElement('iframe'); fr.src = dv + '/preview'; fr.allow = 'autoplay; fullscreen'; fr.setAttribute('allowfullscreen', '');
-          fr.style.cssText = 'width:100%;max-width:320px;height:' + (kind === 'audio' ? '90' : '200') + 'px;border:0;border-radius:10px;display:block;margin-bottom:6px';
+          fr.style.height = kind === 'audio' ? '90px' : '150px';
           d.appendChild(fr);
         }
         c.href = dv + '/view'; c.target = '_blank'; c.rel = 'noopener'; c.removeAttribute('download');
@@ -297,9 +353,10 @@ function render(m) {
     }
   }
   if (m.text) { var x = document.createElement('div'); x.className = 'txt'; x.textContent = m.text; d.appendChild(x); }
-  var tm = document.createElement('div'); tm.className = 'time';
-  tm.textContent = new Date(m.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  d.appendChild(tm); list.appendChild(d);
+  var meta = document.createElement('div'); meta.className = 'meta';
+  var tm = document.createElement('span'); tm.textContent = dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); meta.appendChild(tm);
+  if (mine) meta.insertAdjacentHTML('beforeend', TICK_SVG);
+  d.appendChild(meta); list.appendChild(row);
   if (near || mine) list.scrollTop = list.scrollHeight;
 }
 
@@ -314,16 +371,15 @@ function poll() {
       if (b !== base) return;
       if (d.maxFile) maxFile = d.maxFile;
       d.messages.forEach(function (m) { render(m); lastId = m.id; });
-      onlineEl.textContent = d.online + ' জন অনলাইন';
+      onlineEl.textContent = '· ' + d.online + ' online';
     })
     .catch(function () { if (++failCount >= 3) { failCount = 0; check(); } });
 }
 setInterval(poll, 1200);
 
-var pending = null, pendingUrl = null, busy = false;
 function clearPending() {
   pending = null; if (pendingUrl) { URL.revokeObjectURL(pendingUrl); pendingUrl = null; }
-  pend.style.display = 'none'; pend.innerHTML = ''; fileInput.value = '';
+  pend.style.display = 'none'; pend.innerHTML = ''; fileInput.value = ''; updSend();
 }
 function setPending(file) {
   if (!file) return;
@@ -334,11 +390,13 @@ function setPending(file) {
   else { var ic = document.createElement('span'); ic.textContent = '📄'; pend.appendChild(ic); }
   var pn = document.createElement('span'); pn.className = 'pn'; pn.textContent = (file.name || 'file') + ' (' + fmtSize(file.size) + ')';
   var px = document.createElement('button'); px.type = 'button'; px.className = 'px'; px.textContent = '✕'; px.onclick = clearPending;
-  pend.appendChild(pn); pend.appendChild(px); pend.style.display = 'flex'; t.focus();
+  pend.appendChild(pn); pend.appendChild(px); pend.style.display = 'flex'; t.focus(); updSend();
 }
 $('attach').onclick = function () { fileInput.click(); };
+$('smile').onclick = function () { t.focus(); };            // like the app: opens the keyboard (emoji live there)
 fileInput.onchange = function () { setPending(fileInput.files[0]); };
 t.onpaste = function (e) { var it = (e.clipboardData && e.clipboardData.files) || []; if (it.length) { e.preventDefault(); setPending(it[0]); } };
+t.oninput = function () { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 120) + 'px'; updSend(); };
 
 function uploadFile(file, caption) {
   if (!base) return;
@@ -348,9 +406,10 @@ function uploadFile(file, caption) {
   xhr.setRequestHeader('Content-Type', 'application/octet-stream');
   xhr.upload.onprogress = function (e) { if (e.lengthComputable) sendBtn.textContent = Math.round(e.loaded / e.total * 100) + '%'; };
   function done(ok, code) {
-    busy = false; sendBtn.disabled = false; sendBtn.textContent = 'পাঠান';
-    if (ok) { clearPending(); t.value = ''; poll(); }
+    busy = false; sendBtn.innerHTML = SEND_SVG;
+    if (ok) { clearPending(); t.value = ''; t.style.height = 'auto'; poll(); }
     else { t.value = caption; alert(code === 413 ? 'ফাইল খুব বড়।' : code === 429 ? 'একটু অপেক্ষা করে আবার চেষ্টা করুন।' : 'আপলোড হয়নি। আবার চেষ্টা করুন।'); check(); }
+    updSend();
   }
   xhr.onload = function () { done(xhr.status === 200, xhr.status); };
   xhr.onerror = function () { done(false, 0); };
@@ -361,14 +420,15 @@ function send() {
   var text = t.value.trim();
   if (pending) { uploadFile(pending, text); return; }
   if (!text) return;
-  t.value = '';
+  t.value = ''; t.style.height = 'auto'; updSend();
   fetch(base + '/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: me, text: text }) })
     .then(function (r) { if (!r.ok) throw 0; poll(); })
-    .catch(function () { t.value = text; check(); });
+    .catch(function () { t.value = text; updSend(); check(); });
 }
 f.onsubmit = function (e) { e.preventDefault(); send(); };
 t.onkeydown = function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } };
 
+resetList();
 showView('none');
 listen();
 setTimeout(function () { if (!srv.state && !srv.url && waitingAfter === null && !base) goOffline(); }, 8000);   // Firebase silent: show the start panel
