@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telephone · Server চালু করুন</title>
+<style>
+  :root { --bg:#0f1115; --card:#1a1d24; --fg:#eef0f4; --muted:#8b93a5; --accent:#4cc38a; --warn:#f0b429; --bad:#ef5350; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f4f6fa; --card:#fff; --fg:#14171f; --muted:#5d667a; } }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;
+         background:var(--bg); color:var(--fg); font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif; }
+  .box { width:100%; max-width:420px; background:var(--card); border-radius:18px; padding:24px; box-shadow:0 6px 24px rgba(0,0,0,.25); }
+  h1 { margin:0 0 4px; font-size:22px; }
+  p.sub { margin:0 0 18px; color:var(--muted); font-size:14px; }
+  input { width:100%; padding:13px 14px; border-radius:12px; border:1px solid #3a4150; background:transparent; color:var(--fg); font-size:16px; }
+  button { width:100%; margin-top:12px; padding:14px; border:0; border-radius:12px; font-size:16px; font-weight:600; cursor:pointer; background:var(--accent); color:#06210f; }
+  button:disabled { opacity:.5; cursor:default; }
+  button.alt { background:transparent; color:var(--fg); border:1px solid #3a4150; }
+  #st { margin-top:16px; padding:12px 14px; border-radius:12px; background:rgba(127,127,127,.12); font-size:15px; line-height:1.5; word-break:break-all; }
+  .ok { color:var(--accent); } .wait { color:var(--warn); } .bad { color:var(--bad); }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>📞 Telephone</h1>
+  <p class="sub">ফোনের সার্ভার চালু করে নতুন লিংকে চলে যান।</p>
+  <input id="pin" type="password" placeholder="PIN" autocomplete="current-password">
+  <button id="go">সার্ভার চালু করুন / নতুন লিংক</button>
+  <button id="open" class="alt" style="display:none">সর্বশেষ লিংক খুলুন</button>
+  <div id="st">সংযোগ হচ্ছে…</div>
+</div>
+<script>
+var DB = 'https://rasfocus-c746d-default-rtdb.firebaseio.com';
+var KEY = 'AIzaSyBcsyn2COOfawUn0MVvQsM08_FUdlDd8Mw';
+var pinEl = document.getElementById('pin'), goEl = document.getElementById('go'),
+    openEl = document.getElementById('open'), stEl = document.getElementById('st');
+var idToken = null, refreshToken = null, tokenExp = 0, es = null;
+var srv = {}, waitingAfter = null, waitTimer = null;
+
+try { pinEl.value = localStorage.getItem('tel_pin') || ''; refreshToken = localStorage.getItem('tel_rt'); } catch (e) {}
+
+function say(msg, cls) { stEl.className = cls || ''; stEl.textContent = msg; }
+
+function post(url, body, type) {
+  return fetch(url, { method: 'POST', headers: { 'Content-Type': type }, body: body }).then(function (r) {
+    if (!r.ok) throw new Error('http ' + r.status);
+    return r.json();
+  });
+}
+
+// anonymous Firebase Auth over REST (no SDK). If it is unavailable we continue without a token.
+function ensureToken() {
+  if (idToken && Date.now() < tokenExp - 120000) return Promise.resolve();
+  var p = refreshToken
+    ? post('https://securetoken.googleapis.com/v1/token?key=' + KEY,
+        'grant_type=refresh_token&refresh_token=' + encodeURIComponent(refreshToken), 'application/x-www-form-urlencoded')
+        .then(function (r) { idToken = r.id_token; refreshToken = r.refresh_token || refreshToken; tokenExp = Date.now() + (+r.expires_in || 3600) * 1000; })
+    : post('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + KEY, '{"returnSecureToken":true}', 'application/json')
+        .then(function (r) { idToken = r.idToken; refreshToken = r.refreshToken; tokenExp = Date.now() + (+r.expiresIn || 3600) * 1000; });
+  return p.then(function () {
+    try { localStorage.setItem('tel_rt', refreshToken); } catch (e) {}
+  }).catch(function () { idToken = null; refreshToken = null; });
+}
+function authQ() { return idToken ? '?auth=' + encodeURIComponent(idToken) : ''; }
+
+function sha256(s) {
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (b) {
+    return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+  });
+}
+
+function render() {
+  var s = srv.state, at = +srv.at || 0;
+  if (srv.url && s === 'online') { openEl.style.display = 'block'; openEl.dataset.url = srv.url; }
+  if (waitingAfter !== null) {
+    if (s === 'starting' && at > waitingAfter) return say('⏳ ফোনে সার্ভার চালু হচ্ছে… লিংক তৈরি হতে ১৫–৪০ সেকেন্ড লাগতে পারে।', 'wait');
+    if (s === 'online' && srv.url && at > waitingAfter) {
+      clearTimeout(waitTimer); waitingAfter = null; goEl.disabled = false;
+      say('✅ সার্ভার চালু। নতুন লিংকে যাচ্ছে…\n' + srv.url, 'ok');
+      setTimeout(function () { location.href = srv.url; }, 800);
+      return;
+    }
+    if (s === 'error' && at > waitingAfter) { clearTimeout(waitTimer); waitingAfter = null; goEl.disabled = false; return say('❌ ফোনে সার্ভার চালু হয়নি। অ্যাপে লগ দেখুন।', 'bad'); }
+    return;
+  }
+  if (s === 'online' && srv.url) say('সর্বশেষ লিংক:\n' + srv.url + '\n(ফোন বন্ধ থাকলে লিংক কাজ নাও করতে পারে। নতুন লিংকের জন্য বাটন চাপুন)', '');
+  else say('প্রস্তুত। PIN দিয়ে বাটন চাপুন।', '');
+}
+
+function listen() {
+  if (es) { es.close(); es = null; }
+  ensureToken().then(function () {
+    es = new EventSource(DB + '/jsserver/server.json' + authQ());
+    var onData = function (merge) {
+      return function (e) {
+        try {
+          var d = JSON.parse(e.data), p = d.path || '/', v = d.data;
+          if (p === '/') { srv = merge ? Object.assign(srv, v || {}) : (v && typeof v === 'object' ? v : {}); }
+          else { srv[p.slice(1)] = v; }
+          render();
+        } catch (x) {}
+      };
+    };
+    es.addEventListener('put', onData(false));
+    es.addEventListener('patch', onData(true));
+    es.addEventListener('auth_revoked', function () { idToken = null; listen(); });
+    es.onerror = function () { es.close(); es = null; setTimeout(listen, 4000); };
+  });
+}
+
+goEl.onclick = function () {
+  var pin = pinEl.value.trim();
+  if (pin.length < 4) return say('PIN দিন (কমপক্ষে ৪ অক্ষর)।', 'bad');
+  try { localStorage.setItem('tel_pin', pin); } catch (e) {}
+  goEl.disabled = true;
+  waitingAfter = +srv.at || 0;
+  say('অনুরোধ পাঠানো হচ্ছে…', 'wait');
+  Promise.all([ensureToken(), sha256(pin)]).then(function (a) {
+    return fetch(DB + '/jsserver/control.json' + authQ(), {
+      method: 'PUT',
+      body: JSON.stringify({ ts: { '.sv': 'timestamp' }, h: a[1] })
+    });
+  }).then(function (r) {
+    if (!r.ok) throw new Error('http ' + r.status);
+    say('⏳ ফোনকে বলা হয়েছে, অপেক্ষা করুন…', 'wait');
+    waitTimer = setTimeout(function () {
+      waitingAfter = null; goEl.disabled = false;
+      say('❌ ফোন সাড়া দিচ্ছে না। ফোনে JS Server অ্যাপ চালু আছে কি, আর "দূর থেকে চালু" অন আছে কি দেখুন। PIN ঠিক কি না দেখুন।', 'bad');
+    }, 180000);
+  }).catch(function (e) {
+    waitingAfter = null; goEl.disabled = false;
+    say('❌ Firebase এ লেখা যায়নি (' + e.message + '). Firebase এ Anonymous login আর rules ঠিক আছে কি দেখুন।', 'bad');
+  });
+};
+openEl.onclick = function () { if (openEl.dataset.url) location.href = openEl.dataset.url; };
+listen();
+</script>
+</body>
+</html>
