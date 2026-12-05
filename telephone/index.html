@@ -28,17 +28,14 @@
   .ib { flex:none; width:44px; height:44px; display:flex; align-items:center; justify-content:center; border-radius:50%; }
   .ib svg { width:24px; height:24px; }
 
-  /* server status + start panel (web page only) */
-  #srv { display:none; background:var(--bar); border-bottom:1px solid var(--div); padding:8px 16px; font-size:13px; color:var(--sub); }
-  #srv.show { display:block; }
-  #srvLine { display:flex; align-items:center; gap:8px; }
-  #dot { width:8px; height:8px; border-radius:50%; background:var(--warn); flex:none; }
+  /* server status: only a small dot in the corner (green = connected, red = not). A tap asks the phone to start. */
+  #srv { display:none; }
+  #srv.show { display:block; position:fixed; z-index:8; top:env(safe-area-inset-top); right:0; padding:8px 12px 10px 14px; }
+  #srvLine { display:flex; align-items:center; }
+  #dot { width:10px; height:10px; border-radius:50%; background:var(--red); flex:none; box-shadow:0 0 0 2px #0006; }
   #dot.on { background:var(--ok); } #dot.off { background:var(--red); }
-  #start { margin-top:8px; }
-  #start .r { display:flex; gap:8px; }
-  #start input { flex:1; min-width:0; padding:10px 14px; border-radius:12px; border:1px solid var(--line); background:var(--bg); font-size:16px; }
-  #start button { padding:0 16px; border-radius:12px; background:var(--accent); color:var(--bg); font-weight:700; font-size:14px; text-align:center; }
-  #msgline:not(:empty) { margin-top:6px; }
+  #stxt, #start { display:none !important; }
+
 
   #view { flex:1; min-height:0; display:flex; flex-direction:column; position:relative; }
 
@@ -117,6 +114,15 @@
   .mine .audio .ln { background:#fff6; }
   .audio .ln i { position:absolute; left:0; top:0; bottom:0; background:var(--text); width:0; border-radius:2px; }
   .audio span { font-size:12.5px; color:var(--sub); } .mine .audio span { color:var(--mine-sub); }
+  .pdfv { background:#1a1a1a; }
+  .pdft { display:flex; align-items:center; gap:4px; padding:calc(env(safe-area-inset-top) + 6px) 6px 6px; background:#111; color:#fff; }
+  .pdft .vt { flex:1; min-width:0; font-size:14px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pdft .ib { color:#fff; } .pdft .pgn { font-size:12px; opacity:.7; padding:0 4px; }
+  .pdfbox { flex:1; overflow:auto; -webkit-overflow-scrolling:touch; padding:4px 0 24px; }
+  .pdfp { margin:8px auto; background:#fff; position:relative; box-shadow:0 1px 6px #0008; }
+  .pdfp canvas { display:block; }
+  .pdfc .th { width:44px; height:56px; flex:none; border-radius:4px; background:#fff3; display:flex; align-items:center; justify-content:center; font-size:24px; overflow:hidden; }
+  .pdfc .th img { width:100%; height:100%; object-fit:cover; }
   .fcard { display:flex; align-items:center; gap:10px; width:240px; max-width:100%; padding:8px 10px; margin:2px 0 4px; border-radius:10px; background:#0000002e; color:inherit; text-decoration:none; }
   .fcard .ic { font-size:24px; } .fcard .fn { font-size:14px; font-weight:600; word-break:break-all; } .fcard .fs { font-size:12px; opacity:.65; }
   .call { display:flex; align-items:center; gap:10px; min-width:170px; }
@@ -134,7 +140,6 @@
   .send { flex:none; width:48px; height:48px; border-radius:50%; background:var(--accent); color:var(--bg); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; }
   .send svg { width:24px; height:24px; }
   .rec { align-items:center; } .rec .t { flex:1; color:var(--red); font-weight:700; padding-left:10px; }
-  #view.off #msgs { opacity:.55; }
 
   /* picker */
   .phead { display:flex; align-items:center; gap:8px; padding:8px 8px 8px 4px; }
@@ -148,7 +153,7 @@
   .dlg > button { display:block; width:100%; padding:12px 14px; border-radius:12px; margin-top:6px; font-size:15px; }
   .b-ghost { background:#ffffff0a; } .b-primary { background:var(--accent); color:var(--bg); font-weight:700; text-align:center !important; }
   .b-outline { border:1px solid var(--line) !important; text-align:center !important; } .b-red { background:var(--red); color:#fff; font-weight:700; text-align:center !important; }
-  .dlg input[type=text], .dlg textarea { width:100%; padding:11px 14px; border-radius:12px; border:1px solid var(--line); background:var(--bg); margin:4px 0; resize:none; }
+  .dlg input[type=text], .dlg input[type=password], .dlg textarea { width:100%; padding:11px 14px; border-radius:12px; border:1px solid var(--line); background:var(--bg); margin:4px 0; resize:none; }
   .emo { display:flex; justify-content:center; flex-wrap:wrap; } .emo button { font-size:26px; padding:6px 9px; border-radius:10px; }
   .picklist { max-height:260px; overflow-y:auto; }
   .picklist > * { display:flex; align-items:center; gap:12px; width:100%; padding:6px 4px; font-size:15px; cursor:pointer; }
@@ -163,6 +168,48 @@
   .full .x { position:absolute; top:calc(env(safe-area-inset-top) + 8px); right:8px; z-index:3; background:#0008; }
   .full > img.big { margin:auto; max-width:100%; max-height:100%; }
   .full .dl { position:absolute; bottom:20px; right:16px; padding:10px 16px; border-radius:20px; background:#fff2; text-decoration:none; color:#fff; font-size:14px; }
+  .cam .camstage { position:relative; flex:1; overflow:hidden; background:#000; }
+  .cam .camimg { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); transform-origin:center center; display:block; max-width:none; }
+  .cam .cammsg { position:absolute; left:0; right:0; top:50%; transform:translateY(-50%); text-align:center; color:#fff; font-size:16px; padding:0 24px; white-space:pre-line; }
+  .cam .camfoot { display:flex; align-items:center; gap:12px; padding:10px 14px calc(env(safe-area-inset-bottom) + 10px); background:#111; color:#fff; font-size:14px; }
+  .cam .camfoot .caminfo { flex:1; }
+  .cam .camfoot button { padding:8px 14px; border-radius:18px; border:0; background:#fff2; color:#fff; font-size:14px; }
+  .cam .camctl { display:flex; flex-wrap:wrap; gap:8px; padding:8px 14px; background:#111; }
+  .cam .camctl[hidden] { display:none; }
+  .cam .camctl button { padding:8px 12px; border-radius:18px; border:0; background:#fff2; color:#fff; font-size:14px; }
+  .cam .campanel { position:absolute; inset:0; z-index:6; overflow:auto; -webkit-overflow-scrolling:touch; background:#0b0f12f5; color:#fff; padding:calc(env(safe-area-inset-top) + 10px) 16px 24px; }
+  .campanel .phead { display:flex; align-items:center; justify-content:space-between; font-size:18px; padding:6px 0 10px; }
+  .campanel .pclose { width:38px; height:38px; border-radius:50%; border:0; background:#ffffff1f; color:#fff; font-size:17px; }
+  .campanel .psec { margin:18px 0 2px; font-size:12.5px; letter-spacing:.3px; color:#7fb4ff; font-weight:700; }
+  .campanel .prow { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-bottom:1px solid #ffffff14; }
+  .campanel .prow.col { flex-direction:column; align-items:stretch; gap:8px; }
+  .campanel .pl { display:flex; flex-direction:column; gap:3px; flex:1; min-width:0; }
+  .campanel .pl b { font-size:15px; font-weight:600; }
+  .campanel .pl small, .campanel .pnote { color:#9ba7ad; font-size:12.5px; line-height:1.4; }
+  .campanel .pnote { padding:8px 0 2px; }
+  .campanel .sw { position:relative; flex:none; width:48px; height:28px; }
+  .campanel .sw input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; z-index:1; }
+  .campanel .sw i { position:absolute; inset:0; border-radius:14px; background:#ffffff2e; transition:background .15s; }
+  .campanel .sw i:after { content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; transition:transform .15s; }
+  .campanel .sw input:checked + i { background:#1f7aec; }
+  .campanel .sw input:checked + i:after { transform:translateX(20px); }
+  .campanel .seg { display:flex; gap:8px; }
+  .campanel .seg button { flex:1; padding:11px 6px; border-radius:12px; border:0; background:#ffffff1a; color:#fff; font-size:14px; }
+  .campanel .seg button.on { background:#1f7aec; }
+  .campanel input[type=time], .campanel input[type=text], .campanel input[type=password] { background:#ffffff1a; border:0; color:#fff; border-radius:10px; padding:11px 12px; font-size:15px; min-width:0; width:100%; box-sizing:border-box; }
+  .campanel .prow:not(.col) input[type=time] { width:auto; }
+  .campanel .pgap { height:calc(env(safe-area-inset-bottom) + 30px); }
+  .dlg .smrow { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 2px; border-bottom:1px solid #8883; text-align:left; }
+  .dlg .sml { display:flex; flex-direction:column; gap:3px; flex:1; min-width:0; }
+  .dlg .sml b { font-size:15px; font-weight:600; } .dlg .sml small { opacity:.65; font-size:12.5px; line-height:1.4; }
+  .dlg .smsw { position:relative; flex:none; width:48px; height:28px; }
+  .dlg .smsw input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; z-index:1; }
+  .dlg .smsw i { position:absolute; inset:0; border-radius:14px; background:#8885; transition:background .15s; }
+  .dlg .smsw i:after { content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; transition:transform .15s; }
+  .dlg .smsw input:checked + i { background:#1f7aec; } .dlg .smsw input:checked + i:after { transform:translateX(20px); }
+  .cam .camctl .camnote { flex-basis:100%; color:#bbb; font-size:12px; }
+  .cam .camctl button.on { background:#1f7aec; }
+  .cam .camtop { position:absolute; top:calc(env(safe-area-inset-top) + 14px); left:14px; z-index:3; color:#fff; font-weight:600; text-shadow:0 1px 3px #000; }
   .story .bars { display:flex; gap:4px; padding:10px 10px 0; } .story .bars i { flex:1; height:3px; border-radius:2px; background:#fff4; overflow:hidden; } .story .bars b { display:block; height:100%; width:0; background:#fff; }
   .story .who2 { display:flex; align-items:center; gap:10px; padding:10px 60px 10px 12px; } .story .who2 b { display:block; } .story .who2 span { font-size:12px; color:#ccc; }
   .story .body { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; text-align:center; font-size:26px; padding:20px; position:relative; white-space:pre-wrap; overflow-wrap:anywhere; }
@@ -200,6 +247,46 @@
   .vfull .vbig { margin:auto; width:100%; max-height:100%; background:#000; outline:0; }
   .vfull .dl { top:calc(env(safe-area-inset-top) + 8px); left:8px; right:auto; bottom:auto; }
   .vfull .verr { position:absolute; left:16px; right:16px; top:50%; transform:translateY(-50%); text-align:center; color:#fff; background:#000b; padding:14px; border-radius:12px; font-size:14px; pointer-events:none; }
+  /* ---- video card + player v2 ---- */
+  .vcard .pl { background:#0008; border:1.5px solid #fff8; padding:0; backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); }
+  .vcard .pl svg { width:26px; height:26px; margin-left:3px; }
+  .vcard .pl.wait { font-size:13px; font-weight:700; }
+  .vcard.ld { background:linear-gradient(110deg,#10171c 30%,#1c262d 50%,#10171c 70%); background-size:200% 100%; animation:shim 1.3s linear infinite; }
+  @keyframes shim { to { background-position:-200% 0; } }
+  .vfull { touch-action:none; -webkit-user-select:none; user-select:none; transition:transform .2s, opacity .2s; }
+  .vfull .vbig { position:absolute; inset:0; margin:0; width:100%; height:100%; max-height:none; object-fit:contain; }
+  .vfull .vtap { position:absolute; inset:0; z-index:1; }
+  .vfull .vui { position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; justify-content:space-between; pointer-events:none; transition:opacity .25s; }
+  .vfull .vui button, .vfull .vui a, .vfull .vseek { pointer-events:auto; }
+  .vfull.hide .vui { opacity:0; }
+  .vfull.hide .vui button, .vfull.hide .vui a, .vfull.hide .vseek { pointer-events:none; }
+  .vfull .vtop { display:flex; align-items:center; gap:6px; padding:calc(env(safe-area-inset-top) + 6px) 8px 30px; background:linear-gradient(#000d,transparent); }
+  .vfull .vtop .ib { color:#fff; }
+  .vfull .vtop .vt { flex:1; min-width:0; color:#fff; font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .vfull .vmid { display:flex; align-items:center; justify-content:center; gap:34px; }
+  .vfull .vb { display:flex; align-items:center; justify-content:center; width:50px; height:50px; border-radius:50%; background:#0007; border:0; color:#fff; font-size:13px; font-weight:700; text-decoration:none; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); transition:transform .12s; }
+  .vfull .vb:active { transform:scale(.9); }
+  .vfull .vb svg { width:24px; height:24px; }
+  .vfull .vb.big { width:74px; height:74px; background:#ffffff26; border:1.5px solid #fff5; }
+  .vfull .vb.big svg { width:36px; height:36px; }
+  .vfull .vbot { padding:34px 14px calc(env(safe-area-inset-bottom) + 12px); background:linear-gradient(transparent,#000d); }
+  .vfull .vrow { display:flex; align-items:center; gap:10px; color:#fff; font-size:12.5px; font-variant-numeric:tabular-nums; }
+  .vfull .vrow2 { display:flex; align-items:center; gap:8px; margin-top:6px; }
+  .vfull .vrow2 .sp { flex:1; }
+  .vfull .vrow2 .vb { width:42px; height:42px; background:transparent; backdrop-filter:none; -webkit-backdrop-filter:none; }
+  .vfull .vchip { height:30px; min-width:46px; padding:0 12px; border-radius:15px; background:#ffffff26; color:#fff; font-size:13px; font-weight:700; border:0; }
+  .vfull .vseek { position:relative; flex:1; height:30px; touch-action:none; cursor:pointer; }
+  .vfull .vseek:before { content:""; position:absolute; left:0; right:0; top:50%; height:4px; margin-top:-2px; border-radius:2px; background:#ffffff40; }
+  .vfull .vseek i { position:absolute; left:0; top:50%; height:4px; margin-top:-2px; border-radius:2px; width:0; }
+  .vfull .vseek .buf { background:#ffffff59; }
+  .vfull .vseek .cur { background:var(--accent); }
+  .vfull .vseek .knob { position:absolute; left:0; top:50%; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; background:#fff; box-shadow:0 1px 4px #0008; transition:transform .12s; }
+  .vfull .vseek.on .knob { transform:scale(1.5); }
+  .vfull .vspin { position:absolute; left:50%; top:50%; width:46px; height:46px; margin:-23px 0 0 -23px; z-index:2; border-radius:50%; border:3.5px solid #fff3; border-top-color:#fff; animation:vspin .8s linear infinite; pointer-events:none; }
+  @keyframes vspin { to { transform:rotate(360deg); } }
+  .vfull .vrip { position:absolute; top:50%; z-index:2; margin-top:-24px; padding:12px 18px; border-radius:28px; background:#0009; color:#fff; font-size:15px; font-weight:700; pointer-events:none; }
+  .vfull .vrip.l { left:8%; } .vfull .vrip.r { right:8%; }
+  .vfull .verr { z-index:3; }
   .audio .ln { width:140px; height:4px; }
   .audio button { background:#ffffff14; }
   .send { box-shadow:0 2px 6px #0006; transition:transform .12s; } .send:active { transform:scale(.92); }
@@ -247,6 +334,12 @@ function add(e, c) {
 }
 var ICONS = {
   back: '<path d="M20 12H5M11 6l-6 6 6 6"/>',
+  play: '<path class="f" d="M8 5.500v13l11-6.500z"/>',
+  pause: '<path class="f" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/>',
+  vol: '<path d="M4 9.500h3.500L12 6v12l-4.500-3.500H4z"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>',
+  mute: '<path d="M4 9.500h3.500L12 6v12l-4.500-3.500H4z"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>',
+  full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  dl: '<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/>',
   search: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
   more: '<circle class="f" cx="12" cy="5" r="1.9"/><circle class="f" cx="12" cy="12" r="1.9"/><circle class="f" cx="12" cy="19" r="1.9"/>',
   phone: '<path d="M5 4h4l1.5 4.500-2.3 1.700c1.400 2.800 2.800 4.200 5.600 5.600l1.700-2.300L20 15v4c0 .600-.400 1-1 1C10.500 20 4 13.500 4 5c0-.600.400-1 1-1z"/>',
@@ -300,7 +393,7 @@ function listTime(ts) {
   var d = dayLabel(ts);
   return d === 'Today' ? timeStr(ts) : d === 'Yesterday' ? d : new Date(ts).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' });
 }
-function fmtSize(n) { return n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; }
+function fmtSize(n) { return n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : n < 1073741824 ? (n / 1048576).toFixed(1) + ' MB' : (n / 1073741824).toFixed(2) + ' GB'; }
 function mmss(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
 var toastT = null;
 function toast(t) { var e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { e.hidden = true; }, 3200); }
@@ -314,7 +407,7 @@ var REMOTE = /\.github\.io$/.test(location.hostname) || /[?&]remote\b/.test(loca
 var base = REMOTE ? null : location.origin;
 var me = lsGet('tel_num') || '', token = lsGet('tel_token') || '';
 var dev = lsGet('tel_dev'); if (!dev) { dev = Math.random().toString(36).slice(2, 12); lsSet('tel_dev', dev); }
-var S = { epoch: '', rev: 0, msgs: {}, users: {}, groups: {}, stories: [], typing: [], ice: [], maxFile: 25 * 1048576, drive: false, skew: 0 };
+var S = { epoch: '', rev: 0, msgs: {}, users: {}, groups: {}, stories: [], typing: [], ice: [], maxFile: 25 * 1048576, maxLocal: 25 * 1048576, drive: false, skew: 0 };
 var L = { pins: [], favs: [], archived: [], hidden: [], starred: [], storySeen: [], groupSeen: {}, cleared: {}, callsSeen: 0 };
 var screen = 'home', tab = 'chats', curPeer = '', query = '', filter = 0, showArchived = false, replyTo = null;
 var connected = false, sigAfter = 0, handledCalls = {}, drafts = {}, ack = {};
@@ -375,8 +468,134 @@ function preview(m) {
   }
 }
 function typingIn(chat) { return S.typing.filter(function (t) { return t.chat === chat; })[0]; }
+/* Photos and voice notes that came through the phone's server are kept on this device: with the server away the
+   chat looks the same as before. Back online, only new things sync. */
+var MEDIA = {}, MPEND = {}, MCAP = 150 * 1048576, MMAX = 25 * 1048576;
+function loadMedia() {
+  idbDo('readonly', function (st) { return st.getAll(); }, 'media').then(function (all) {
+    all = (all || []).sort(function (a, b) { return b.ts - a.ts; });
+    var tot = 0;
+    all.forEach(function (e) {
+      tot += e.size;
+      if (tot > MCAP) { idbDo('readwrite', function (st) { return st.delete(e.key); }, 'media').catch(function () {}); return; }   // oldest go first
+      if (!MEDIA[e.key]) MEDIA[e.key] = { url: URL.createObjectURL(e.blob) };
+    });
+    if (typeof refresh === 'function') refresh();
+  }).catch(function () {});
+}
+function cacheMedia(f) {
+  var key = f && f.stored;
+  if (!key || MEDIA[key] || MPEND[key] || !base) return;
+  MPEND[key] = 1;
+  fetch(base + '/files/' + encodeURIComponent(key), { cache: 'force-cache' }).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) {
+    if (!b.size || b.size > MMAX || !/^(image|audio)\//.test(b.type || '')) return;
+    MEDIA[key] = { url: URL.createObjectURL(b) };
+    idbDo('readwrite', function (st) { return st.put({ key: key, blob: b, size: b.size, ts: Date.now() }); }, 'media').catch(function () {});
+  }).catch(function () {}).then(function () { delete MPEND[key]; });
+}
+/* photos that live in the storage: read straight from it (short token), else through the server; kept in memory + IndexedDB */
+var DIMG = {}, DPH = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+function imgMime(n) { var e = String(n || '').split('.').pop().toLowerCase(); return { png: 'image/png', webp: 'image/webp', gif: 'image/gif', heic: 'image/heic', heif: 'image/heif', bmp: 'image/bmp' }[e] || 'image/jpeg'; }
+/* Cloud mode: a file that lives in Cloudinary has an id "cld_" + base64url({r: type, v: version, p: path}); it opens straight from Cloudinary (public CDN link) */
+var CLD_NAME = 'de2w78yxh';
+function isCld(id) { return /^cld_[A-Za-z0-9_-]+$/.test(String(id || '')); }
+function cldUrl(id) {
+  try { var j = JSON.parse(atob(String(id).slice(4).replace(/-/g, '+').replace(/_/g, '/'))); return 'https://res.cloudinary.com/' + CLD_NAME + '/' + j.r + '/upload/v' + j.v + '/' + j.p; } catch (e) { return ''; }
+}
+function loadDriveImg(f) {
+  var id = f.driveId, key = 'd_' + id, head = token ? { Authorization: 'Bearer ' + token } : {};
+  if (MEDIA[key]) return Promise.resolve(MEDIA[key].url);
+  if (DIMG[id]) return DIMG[id];
+  function viaServer() {
+    return fetch((base || '') + '/tel/dlf/' + encodeURIComponent(id), { headers: head }).then(function (r) { if (!r.ok) throw 0; return r.blob(); });
+  }
+  function direct() {
+    if (isCld(id)) return fetch(cldUrl(id)).then(function (r) { if (!r.ok) throw 0; return r.blob(); });      // Cloudinary: no login header needed
+    if (DIRECT_OFF) return Promise.reject(0);
+    var tk = DTOK && DTOK.exp - Date.now() > 120000 ? Promise.resolve(DTOK)
+      : fetch((base || '') + '/tel/dltoken/' + encodeURIComponent(id), { headers: head, cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+        .then(function (j) { if (!j || !j.token) throw 0; DTOK = { token: j.token, exp: j.exp }; return DTOK; });
+    return tk.then(function (t) {
+      return fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) + '?alt=media', { headers: { Authorization: 'Bearer ' + t.token } });
+    }).then(function (r) { if (!r.ok) throw 0; return r.blob(); });
+  }
+  DIMG[id] = direct().catch(function () { return viaServer(); }).then(function (b) {
+    if (!b || !b.size) throw 0;
+    b = new Blob([b], { type: imgMime(f.name) });
+    MEDIA[key] = { url: URL.createObjectURL(b) };
+    if (b.size <= MMAX) idbDo('readwrite', function (st) { return st.put({ key: key, blob: b, size: b.size, ts: Date.now() }); }, 'media').catch(function () { });
+    return MEDIA[key].url;
+  }).catch(function (e) { delete DIMG[id]; throw e; });
+  return DIMG[id];
+}
+function dImg(f) {
+  var im = h('img', { class: 'pic', alt: f.name, src: MEDIA['d_' + f.driveId] ? MEDIA['d_' + f.driveId].url : DPH });
+  loadDriveImg(f).then(function (u) { im.src = u; im.onclick = function () { showImage(u); }; }).catch(function () { im.alt = '⚠ ' + f.name; im.onclick = function () { dImgRetry(im, f); }; });
+  return im;
+}
+function dImgRetry(im, f) { loadDriveImg(f).then(function (u) { im.src = u; im.onclick = function () { showImage(u); }; }).catch(function () { }); }
+function mediaSrc(f) { if (!f.stored && f.driveId) { var d = MEDIA['d_' + f.driveId]; if (d) return d.url; loadDriveImg(f).catch(function () { }); return DPH; } var c = MEDIA[f.stored]; if (c) return c.url; cacheMedia(f); return fileUrl(f); }
 function fileUrl(f) { return (base || '') + '/files/' + encodeURIComponent(f.stored || ''); }
-function driveUrl(f) { return 'https://drive.google.com/file/d/' + encodeURIComponent(f.driveId); }
+/* direct file address on Drive (public link): plays in the chat and downloads at once, no Drive app / viewer */
+/* WhatsApp-style: inside the app a Drive file is downloaded once into the phone's JSChat folder and plays / opens from there, offline.
+   Deleted from the folder -> the chat shows the download button again. */
+var AUTO = {};
+var NATIVE = typeof JSApp !== 'undefined' && typeof JSApp.dlHas === 'function', DL = {}, HAS = {};
+function dlHas(id) {
+  var c = HAS[id], t = Date.now();
+  if (c && t - c.at < 2000) return c.ok;
+  var ok = false; try { ok = !!JSApp.dlHas(id); } catch (e) {}
+  HAS[id] = { ok: ok, at: t }; return ok;
+}
+window.__upd = function (msg) { toast(msg); };
+window.__dl = function (id, pct, state) {
+  if (state === 'p') {
+    DL[id] = { pct: pct };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-dl]'), function (e) { if (e.getAttribute('data-dl') === id) e.textContent = pct + '%'; });
+    return;
+  }
+  delete DL[id]; delete HAS[id];
+  if (state === 'ok' && AUTO[id]) {
+    var an = AUTO[id]; delete AUTO[id];
+    setTimeout(function () {
+      if (an.pdf) openPdf('/_dl/' + encodeURIComponent(id), an.name);
+      else if (an.type !== 'video' && an.type !== 'audio') { try { JSApp.dlOpen(id); } catch (e) {} }   // opens right after the download, like WhatsApp
+    }, 250);
+  } else delete AUTO[id];
+  if (state === 'err') toast('ডাউনলোড হয়নি। আবার চেষ্টা করুন।');
+  refresh();
+};
+document.addEventListener('visibilitychange', function () { if (!document.hidden && NATIVE) { HAS = {}; refresh(); } });
+/* WhatsApp style: tap a file -> it is saved on this phone (works for files on Drive and for files kept on the server phone), then it opens; afterwards it is offline */
+function dlId(f) { return f.driveId && !f.stored ? f.driveId : ('sf_' + String(f.stored || f.driveId || 'x').replace(/[^A-Za-z0-9_-]/g, '_') + '_________').slice(0, 120); }
+function dlUrl(f) { return f.driveId && !f.stored ? driveDl(f) : fileUrl(f) + '?dl=1'; }
+function localSrc(f) { return '/_dl/' + encodeURIComponent(dlId(f)); }
+function driveBubble(m, f) {
+  var id = dlId(f);
+  if (dlHas(id)) {
+    if (m.type === 'video') return videoCard(localSrc(f), f);
+    if (m.type === 'audio') return audioRow(m);
+    if (isPdf(f)) return pdfCard(localSrc(f), f);
+    var oc = h('div', { class: 'fcard', role: 'button', tabindex: 0, onclick: function () {
+      var ok = false; try { ok = !!JSApp.dlOpen(id); } catch (e) {}
+      if (!ok) { HAS = {}; refresh(); toast('ফাইলটি ফোল্ডারে নেই। আবার ডাউনলোড করুন।'); }
+    } }, h('span', { class: 'ic', text: '📄' }),
+      h('span', null, h('div', { class: 'fn', text: f.name }), h('div', { class: 'fs', text: fmtSize(f.size) + ' · ফোনে আছে' })));
+    return oc;
+  }
+  var busy = !!DL[id] || (function () { try { return !!JSApp.dlBusy(id); } catch (e) { return false; } })();
+  var lab = h('span', { class: 'fs', 'data-dl': id, text: busy ? ((DL[id] ? DL[id].pct : 0) + '%') : fmtSize(f.size) });
+  return h('div', { class: 'fcard', role: 'button', tabindex: 0, onclick: function () {
+    if (DL[id] || busy) { try { JSApp.dlCancel(id); } catch (e) {} return; }
+    DL[id] = { pct: 0 };
+    AUTO[id] = { name: f.name || 'file', type: m.type, pdf: isPdf(f) };
+    try { JSApp.dlStart(id, dlUrl(f), f.name || 'file', m.type, f.size || 0); } catch (e) { delete DL[id]; toast('ডাউনলোড চালু করা যায়নি।'); }
+    refresh();
+  } }, h('span', { class: 'ic', text: busy ? '✕' : '⬇' }),
+    h('span', null, h('div', { class: 'fn', text: (m.type === 'video' ? '🎬 ' : m.type === 'audio' ? '🎤 ' : '') + (f.name || 'file') }),
+      h('div', null, lab, busy ? h('span', { class: 'fs', text: ' · ডাউনলোড হচ্ছে (বাতিল করতে চাপুন)' }) : h('span', { class: 'fs', text: ' · ডাউনলোড করতে চাপুন' }))));
+}
+function driveDl(f) { if (isCld(f.driveId)) return cldUrl(f.driveId); return 'https://drive.usercontent.google.com/download?id=' + encodeURIComponent(f.driveId) + '&export=download&confirm=t'; }
 
 /* ============================== server calls ============================== */
 function api(op, body) {
@@ -432,7 +651,9 @@ function loop(gen, wait) {
       syncT = setTimeout(function () { loop(gen, false); }, 3000);
     });
 }
+var lastSyncOk = 0;
 function setConnected(v) {
+  if (v) { lastSyncOk = Date.now(); if (base) setStatus('on', 'সার্ভার চালু আছে'); }   // green as soon as the phone answers
   if (connected === v) return;
   connected = v;
   view.classList.toggle('off', !v && !!token);
@@ -444,12 +665,16 @@ function apply(d) {
   var changed = d.full || d.msgs.length > 0 || sig !== apply.sig;
   apply.sig = sig;
   S.skew = d.now - Date.now();
+  if (d.mode) S.mode = d.mode;
+  S.realDrive = d.realDrive;
+  S.hasMode = !!d.mode;                      // an old server (not restarted after the update) sends no mode
+  S.owner = !!d.owner;
   if (d.full) S.msgs = {};
   d.msgs.forEach(function (m) { S.msgs[m.id] = m; });
   S.epoch = d.epoch; S.rev = d.rev; S.users = {}; S.groups = {};
   d.users.forEach(function (u) { S.users[u.num] = u; });
   d.groups.forEach(function (g) { S.groups[g.id] = g; });
-  S.stories = d.stories; S.typing = d.typing; S.ice = d.ice; S.maxFile = d.maxFile; S.drive = !!d.drive;
+  S.stories = d.stories; S.typing = d.typing; S.ice = d.ice; S.maxFile = d.maxFile; S.maxLocal = d.maxLocal || d.maxFile; S.drive = !!d.drive;
   d.signals.forEach(function (s) { if (s.seq > sigAfter) { sigAfter = s.seq; onSignal(s); } });
   if (changed) { if (screen === 'chat' && isGroup(curPeer) && !S.groups[curPeer]) goHome(); else refresh(); saveCache(); }
   if (changed) notifyNew(d);
@@ -538,19 +763,20 @@ function renderLogin() {
   var form = h('form', { class: 'login scroll' },
     h('div', { class: 'logo', text: '💬' }), h('h1', { text: 'Welcome to Telephone' }),
     h('p', { text: 'Enter your phone number to start chatting and calling.' }),
-    num, name, pin, h('p', { style: 'margin-top:10px', text: 'প্রথমবার যে PIN দেবেন, এই নম্বরের জন্য সেটাই থাকবে।' }), btn, err);
+    num, name, pin, h('p', { style: 'margin-top:10px', text: 'প্রথমবার যে PIN দেবেন, এই নম্বরের জন্য সেটাই থাকবে।' }), btn,
+    h('button', { type: 'button', class: 'b-ghost', style: 'margin-top:10px; padding:14px 28px; border-radius:26px; text-align:center; color:var(--sub)', text: 'সার্ভার ছাড়া ঢুকুন', onclick: function () { enterOffline(normNum(num.value)); } }), err);
   form.onsubmit = function (e) {
     e.preventDefault();
     var n = normNum(num.value);
     if (!n) { err.textContent = 'সঠিক ফোন নম্বর দিন।'; return; }
     if (pin.value.length < 4) { err.textContent = 'কমপক্ষে ৪ অক্ষরের PIN দিন।'; return; }
-    if (!base) { err.textContent = 'সার্ভার চালু নেই। আগে উপরের PIN দিয়ে চালু করুন।'; return; }
+    if (!base) { enterOffline(n); return; }   // no server: still open the app (local copy only), log in for real once the server is reachable
     btn.disabled = true; err.textContent = '';
     token = '';
     api('login', { number: n, pin: pin.value, name: name.value.trim() }).then(function (d) {
-      me = d.num; token = d.token; lsSet('tel_num', me); lsSet('tel_token', token);
+      me = d.num; token = d.token; lsSet('tel_num', me); lsSet('tel_token', token); pushSync();
       if (d.name) lsSet('chatName', d.name);
-      loadLocal(); loadOutbox(); screen = 'home'; tab = 'chats'; render(); startSync();
+      loadLocal(); loadOutbox(); loadSent(); loadMedia(); screen = 'home'; tab = 'chats'; render(); startSync();
       try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (x) {}
     }).catch(function (x) {
       btn.disabled = false;
@@ -559,9 +785,25 @@ function renderLogin() {
   };
   view.appendChild(form);
 }
+/* the app opens even when the server is off: local copy only, nothing is saved; the real login happens once the phone answers */
+function enterOffline(n) {
+  me = n || me || 'offline'; token = 'offline'; connected = false;
+  loadLocal(); loadOutbox(); loadSent(); loadMedia();
+  screen = 'home'; tab = 'chats'; render(); startSync();
+}
+/* tell the app who is logged in / where the server is: message + call notifications then work with the app closed */
+function pushSync() {
+  try {
+    if (!window.JSApp || !JSApp.pushSession) return;
+    if (!me || !token || token === 'offline') { JSApp.pushLogout(); return; }
+    JSApp.pushSession(JSON.stringify({ base: base || '', token: token, me: me, dev: dev, rt: refreshToken || lsGet('tel_rt') || '', key: KEY, db: DB }));
+  } catch (e) {}
+}
+setInterval(function () { if (typeof KEY !== 'undefined') pushSync(); }, 60000);
+setTimeout(function () { if (typeof KEY !== 'undefined') pushSync(); }, 3000);
 function loggedOut() {
   if (!token) return;
-  token = ''; lsSet('tel_token', null); syncGen++; if (syncCtl) syncCtl.abort();
+  token = ''; lsSet('tel_token', null); syncGen++; if (syncCtl) syncCtl.abort(); pushSync();
   endCall(false);
   layers.slice().forEach(function (l) { l.close(); });
   connected = false; screen = 'home'; render();
@@ -569,7 +811,7 @@ function loggedOut() {
 function logout() {
   api('logout').catch(function () {}).then(function () {
     lsSet('tel_cache_' + me, null);
-    S = { epoch: '', rev: 0, msgs: {}, users: {}, groups: {}, stories: [], typing: [], ice: [], maxFile: S.maxFile, drive: S.drive, skew: 0 };
+    S = { epoch: '', rev: 0, msgs: {}, users: {}, groups: {}, stories: [], typing: [], ice: [], maxFile: S.maxFile, maxLocal: S.maxLocal, drive: S.drive, skew: 0 };
     loggedOut();
   });
 }
@@ -667,7 +909,8 @@ function chatRows(list, fill) {
       sub.appendChild(icon(wasDelivered(last) ? 'check2' : 'check', wasRead(last) ? 'read' : ''));
     var text = ty ? (isGroup(p) ? nameOf(ty.from) + ' typing…' : 'typing…') : !last ? 'No messages yet'
       : (isGroup(p) && last.from !== me ? nameOf(last.from) + ': ' : '') + preview(last);
-    add(sub, [h('span', { class: 'grow ell', text: text }), inSet(L.pins, p) ? icon('pin') : null, un ? h('span', { class: 'badge', text: un }) : null]);
+    var lw = !ty && last && !last.del && last.file && !last.waiting ? whereTag(last.file, false) : null;   // where the last file lives: 📱 / ☁ / ⏳
+    add(sub, [lw, h('span', { class: 'grow ell', text: text }), inSet(L.pins, p) ? icon('pin') : null, un ? h('span', { class: 'badge', text: un }) : null]);
     var row = h('div', { class: 'row' }, avatar(p), h('div', { class: 'grow' },
       h('div', { class: 'l1' }, h('span', { class: 'nm grow ell', text: nameOf(p) }), last ? h('span', { class: 'tm' + (un ? ' new' : ''), text: listTime(last.ts) }) : null), sub));
     longPress(row, function () { openChat(p); }, function () { chatMenu(p); });
@@ -710,8 +953,8 @@ function people() {
 function matches(n, q) { return !q || (nameOf(n) + ' ' + n).toLowerCase().indexOf(q) >= 0; }
 function userRow(n, calls) {
   return h('div', { class: 'row', tabindex: 0, onclick: function () { openChat(n); } }, avatar(n, 50),
-    h('div', { class: 'grow' }, h('div', { class: 'nm ell', text: nameOf(n) }), h('div', { class: 'l2', text: S.users[n] && S.users[n].name ? pretty(n) : 'On Telephone' })),
-    calls ? [ib('video', 'Video call', function (e) { e.stopPropagation(); openChat(n); startCall(n, true); }),
+    h('div', { class: 'grow' }, h('div', { class: 'nm ell', text: nameOf(n) }), h('div', { class: 'l2', text: n === 'helper' ? 'AI সহকারী' : S.users[n] && S.users[n].name ? pretty(n) : 'On Telephone' })),
+    calls && n !== 'helper' ? [ib('video', 'Video call', function (e) { e.stopPropagation(); openChat(n); startCall(n, true); }),
              ib('phone', 'Voice call', function (e) { e.stopPropagation(); openChat(n); startCall(n, false); })] : null);
 }
 function contactRows(list) {
@@ -739,14 +982,40 @@ function renderPicker() {
 }
 function homeMenu() {
   var u = S.users[me] || {};
-  var d = dialog('Telephone', 'Your number: ' + me + (u.name ? '\nName: ' + u.name : '') + '\n📱 Server (ফোন) · ☁ Google Drive · ⏳ Drive এ যাচ্ছে');
+  var d = dialog('Telephone', 'Your number: ' + me + (u.name ? '\nName: ' + u.name : '') + '');
   d.btn('✉  New chat', 'ghost', openPicker);
   d.btn('👥  New group', 'ghost', newGroup);
   d.btn('⭐  Starred messages', 'ghost', starredMenu);
+  d.btn('📹  CC Camera (লাইভ দেখুন)', 'ghost', openCamera);
+  if (S.owner) d.btn('🖥  ফোন কন্ট্রোল (স্ক্রিন + ইনপুট)', 'ghost', openRemote);
+  var camOk = false, camOn = false;
+  if (window.JSApp && JSApp.camAvail) {
+    try { camOk = JSApp.camAvail(); camOn = JSApp.camRunning(); } catch (e) {}
+    if (camOn) d.btn('⏹  এই ফোনের CC Camera বন্ধ করুন', 'ghost', function () { JSApp.camStop(); toast('CC Camera বন্ধ হয়েছে'); });
+    else if (camOk) d.btn('📷  এই ফোনকে CC Camera বানান', 'ghost', chooseCam);
+  }
+  if (window.JSApp && JSApp.sirenOn) {
+    var sOn = !!JSApp.sirenOn();
+    d.btn('🚨  CCTV সাইরেন: ' + (sOn ? 'চালু ✅ (বন্ধ করতে চাপুন)' : 'বন্ধ ❌ (চালু করতে চাপুন)'), 'ghost', function () {
+      JSApp.setSiren(!sOn); toast(sOn ? 'এই ফোনে সাইরেন বন্ধ' : 'এই ফোনে সাইরেন চালু (media volume)');
+    });
+  }
+  if (window.JSApp && JSApp.remoteCamSetup && camOk) {
+    d.btn('🔓  দূর থেকে ক্যামেরা চালুর অনুমতি' + (JSApp.remoteCamReady() ? ' ✅' : ' (দিতে হবে)'), 'ghost', function () { JSApp.remoteCamSetup(); });
+  }
+  if (S.users.helper) d.btn('🤖  Helper এর সাথে চ্যাট', 'ghost', function () { openChat('helper'); });
+  if (S.owner) d.btn('⚙  Helper সেটিং (AI)', 'ghost', helperMenu);
+  if (S.owner || window.JSApp) d.btn('📦  ফাইল সেভ মোড', 'ghost', storageMenu);
   d.btn('✏  Change my name', 'ghost', function () {
     askText('Your name', u.name || '', 'Save', function (v) { lsSet('chatName', v); act('profile', { name: v }, 'Saved'); });
   });
+  if (REMOTE) {
+    d.btn('🖥  শুধু সার্ভার চালু (CCTV বন্ধ)', 'ghost', function () { ctlMode('server'); });
+    d.btn('⏻  সার্ভার বন্ধ (CCTV-ও বন্ধ)', 'ghost', function () { ctlMode('off'); });
+    d.btn('🖥📹  সার্ভার + CCTV দুটোই চালু', 'ghost', function () { ctlMode('both'); });
+  }
   d.btn('🔄  Refresh', 'ghost', function () { S.rev = 0; if (REMOTE) check(); kick(); });
+  if (window.JSApp && JSApp.checkUpdate) d.btn('⬆  আপডেট খুঁজুন (' + (JSApp.appVersion ? JSApp.appVersion() : '') + ')', 'ghost', function () { toast('নতুন সংস্করণ খোঁজা হচ্ছে…'); JSApp.checkUpdate(); });
   var hide = lsGet('tel_hide_' + me) === '1';
   d.btn(hide ? '👁  Show my online & last seen' : '🙈  Hide my online & last seen', 'ghost', function () {
     act('profile', { hideSeen: !hide }).then(function (r) {
@@ -756,8 +1025,801 @@ function homeMenu() {
   });
   if (window.Notification && Notification.permission === 'default') d.btn('🔔  Allow notifications', 'ghost', function () { Notification.requestPermission(); });
   if (window.JSApp) d.btn('🖥  Server', 'ghost', function () { JSApp.openServer(); });
+  if (window.JSApp && JSApp.switchToNative) d.btn('📱  পুরো অ্যাপ নেটিভ UI তে নিন', 'ghost', function () { JSApp.switchToNative(); });
   d.btn('🚪  Log out', 'red', logout);
   d.btn('Close', 'outline', function () {});
+}
+/* Helper (AI) settings: owner only; the key is kept on the server phone and never comes back to any screen */
+function helperMenu() {
+  function req(body) {
+    return fetch(base + '/tel/bot', { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw r.status; return r.json(); });
+  }
+  req().then(function (c) {
+    var d = dialog('🤖 Helper সেটিং', 'প্রথম ফ্রি সার্ভিসে key লাগে না। অন্যগুলোতে নিজের API key দিন। Helper কে লেখা মেসেজ বাইরের ওই সার্ভিসে যায়, গোপন কিছু লিখবেন না।');
+    var url = h('input', { type: 'text', value: c.base, placeholder: 'API ঠিকানা', autocomplete: 'off', spellcheck: false });
+    var model = h('input', { type: 'text', value: c.model, placeholder: 'model', autocomplete: 'off', spellcheck: false });
+    var key = h('input', { type: 'password', placeholder: c.hasKey ? 'key সেভ আছে (বদলাতে নতুনটা দিন)' : 'API key এখানে দিন', autocomplete: 'off' });
+    var on = h('input', { type: 'checkbox' }); on.checked = c.on;
+    var PRE = [['ফ্রি · key লাগে না (Pollinations)', 'https://text.pollinations.ai/openai', 'gpt-oss-20b', /^$a/],
+      ['ChatGPT open model · Groq (free সীমা আছে)', 'https://api.groq.com/openai/v1', 'openai/gpt-oss-20b', /^gsk_/],
+      ['Gemini (free সীমা আছে)', 'https://generativelanguage.googleapis.com/v1beta/openai', 'gemini-3.5-flash-lite', /^(AIza|AQ\.)/],
+      ['ChatGPT mini · OpenAI (টাকা লাগে)', 'https://api.openai.com/v1', 'gpt-5.4-mini', /^sk-/]];
+    PRE.forEach(function (p) { d.btn(p[0], 'ghost', function () { url.value = p[1]; model.value = p[2]; }, true); });
+    key.oninput = function () {                         // pasting a key picks its service by itself
+      var v = key.value.trim();
+      PRE.forEach(function (p) { if (p[3].test(v) && url.value !== p[1]) { url.value = p[1]; model.value = p[2]; toast(p[0] + ' বেছে নেওয়া হলো'); } });
+    };
+    d.add(url).add(model).add(key);
+    d.add(h('label', { class: 'smrow' }, h('span', { class: 'sml' }, h('b', { text: 'Helper চালু' })), h('span', { class: 'smsw' }, on, h('i'))));
+    d.btn('সেভ ও পরীক্ষা', 'primary', function () {
+      toast('পরীক্ষা হচ্ছে…');
+      req({ base: url.value.trim(), model: model.value.trim(), key: key.value.trim(), on: on.checked }).then(function (r) {
+        key.value = '';
+        if (r.test === 'ok') { d.close(); toast('Helper চালু হয়েছে ✅'); }
+        else if (r.test) toast('সেভ হয়েছে, কিন্তু: ' + r.test);
+        else if (!r.hasKey && r.on) toast('API key দিন');
+        else { d.close(); toast('সেভ হয়েছে'); }
+      }).catch(function () { toast('সেভ হয়নি। ঠিকানা ও model দেখুন।'); });
+    }, true);
+    d.btn('Close', 'outline', function () {});
+  }).catch(function (e) { toast(e === 404 ? 'সার্ভার ফোনে সার্ভার একবার বন্ধ করে আবার চালু করুন' : 'সেটিং খোলা যায়নি'); });
+}
+/* where files live - only the owner sees this; the choice is kept on the server phone and applies to everybody */
+function storageMenu() {
+  var d = dialog('📦 ফাইল সেভ মোড', !S.hasMode ? 'সার্ভার ফোনে JS Server এখনো পুরনো সংস্করণে চলছে। সার্ভার ফোনে অ্যাপ খুলে সার্ভার একবার বন্ধ করে আবার চালু করুন, তারপর এখানে আবার আসুন।'
+    : S.realDrive === false || (S.realDrive === undefined && !S.drive) ? 'Drive যুক্ত নেই, তাই "শুধু Drive" ও "আগে Server, পরে Drive" বন্ধ। "সব Server" বা "Cloud" চলবে।'
+    : 'একসময়ে একটাই চালু থাকবে। Telephone (চ্যাট ফাইল) ও CCTV দুটোর জন্যই প্রযোজ্য; বদল সার্ভার ফোনে জমা থাকে।');
+  if (!S.hasMode) { d.btn('Close', 'outline', function () {}); return; }
+  var OPT = [
+    ['server', 'সব Server', 'আপলোড-ডাউনলোড সব সার্ভার ফোন দিয়ে (সর্বোচ্চ ২৫ MB)'],
+    ['drive', 'শুধু Drive', 'আপলোড-ডাউনলোড সরাসরি Drive এ, ফোন বাদে (দ্রুত, বড় ফাইল)'],
+    ['fast', 'আগে Server, পরে Drive', 'আগে সার্ভারে দ্রুত আপলোড, পেছনে Drive এ পাঠানো'],
+    ['cloud', '☁️ Cloud (Firebase + Cloudinary)', 'সব ডাটা (চ্যাট, CCTV) Firebase এ, সব ফাইল/ছবি/ভিডিও Cloudinary তে; ফোনে জমা থাকে না (ফাইল সর্বোচ্চ ১০০ MB; ছবি/ফাইল ১০ MB এর বেশি হলে Cloudinary ফ্রি সীমায় আটকাতে পারে)']
+  ], rows = [];
+  function paint() { rows.forEach(function (r) { r.inp.checked = r.key === (S.mode || 'drive'); }); }
+  OPT.forEach(function (o) {
+    var inp = h('input', { type: 'checkbox', 'aria-label': o[1] });
+    if ((o[0] === 'drive' || o[0] === 'fast') && (S.realDrive === false || (S.realDrive === undefined && !S.drive))) inp.disabled = true;
+    d.add(h('label', { class: 'smrow' }, h('span', { class: 'sml' }, h('b', { text: o[1] }), h('small', { text: o[2] })), h('span', { class: 'smsw' }, inp, h('i'))));
+    inp.onchange = function () {
+      if (!inp.checked || o[0] === (S.mode || 'drive')) return paint();          // one always stays on
+      var prev = S.mode; S.mode = o[0]; paint();
+      api('storage-mode', { mode: o[0] }).then(function (r) { S.mode = r.mode; paint(); toast(r.cloud && !r.cloud.ok ? 'Cloud চালু, কিন্তু Firebase এ লেখা যাচ্ছে না: ' + (r.cloud.err || '') : 'সেভ হয়েছে'); })
+        .catch(function () { S.mode = prev; paint(); toast('বদলানো যায়নি'); });
+    };
+    rows.push({ key: o[0], inp: inp });
+  });
+  paint();
+  d.add(h('div', { class: 'sub', text: 'CCTV: রেকর্ডিং আগে সার্ভার ফোনে লেখা হয়। "সব Server" এ ফোনেই থাকে (জায়গা ভরতে পারে); বাকি দুটোতে সাথে সাথে Drive এ গিয়ে ফোন খালি হয়।' }));
+  d.btn('Close', 'outline', function () {});
+}
+/* ============================== CC camera ============================== */
+/* The server phone films (CameraService in the app posts JPEG frames to its own server); every phone can watch here. */
+function chooseCam() {
+  var rtcOk = !!JSApp.camStartRtc;
+  var d = dialog('CC Camera', 'এই ফোনের ক্যামেরা অন্য সবাই লাইভ দেখতে পাবে। চালু থাকলে ফোনের নোটিফিকেশনে "CC Camera চালু" দেখাবে।' +
+    (rtcOk ? '\n\nWebRTC: স্মুথ ও পরিষ্কার ভিডিও। মোবাইল ডাটায় না চললে JPEG ব্যবহার করুন (JPEG সব নেটওয়ার্কে চলে)।' : ''));
+  if (rtcOk) {
+    d.btn('📷  পেছনের ক্যামেরা · WebRTC (স্মুথ)', 'primary', function () { JSApp.camStartRtc(false); });
+    d.btn('🤳  সামনের ক্যামেরা · WebRTC (স্মুথ)', 'ghost', function () { JSApp.camStartRtc(true); });
+  }
+  d.btn('📷  পেছনের ক্যামেরা · JPEG', rtcOk ? 'ghost' : 'primary', function () { JSApp.camStart(false); });
+  d.btn('🤳  সামনের ক্যামেরা · JPEG', 'ghost', function () { JSApp.camStart(true); });
+  d.btn('Cancel', 'outline', function () {});
+}
+function iceDone(p, ms) {
+  return new Promise(function (ok) {
+    if (p.iceGatheringState === 'complete') return ok();
+    var t = setTimeout(fin, ms);
+    function fin() { clearTimeout(t); p.removeEventListener('icegatheringstatechange', chk); ok(); }
+    function chk() { if (p.iceGatheringState === 'complete') fin(); }
+    p.addEventListener('icegatheringstatechange', chk);
+  });
+}
+function openCamera() {
+  var alive = true, seq = 0, ctl = null, lastUrl = '', rot = 0, extra = 0, got = 0, side = '', kind = '', tag = '', pc = null, rtcTimer = 0, rtcTries = 0, rtcFrames = 0;
+  var MN = { rtc: 'WebRTC', jpeg: 'JPEG', safe: '🔋 সেফ' }, actualMode = '', switching = false, seenErrAt = 0;
+  var owner = false, hint = '', cfg = null, st = null, zoomK = 1, mic = null, micOn = false, panel = null, modeT = 0, paused = false, resumeAt = 0;
+  if (window.__talkWant && Date.now() - window.__talkWant < 60000) {      // opened from the alert screen's "talk" button: microphone on as soon as the video runs
+    window.__talkWant = 0;
+    var talkT = setInterval(function () {
+      if (!alive) { clearInterval(talkT); return; }
+      try { if (kind === 'rtc' && cfg && cfg.intercom && !micOn) { clearInterval(talkT); toggleMic(); } } catch (e) {}
+    }, 600);
+    setTimeout(function () { clearInterval(talkT); }, 25000);
+  }
+  var img = h('img', { class: 'camimg', alt: 'CC Camera' });
+  var msg = h('div', { class: 'cammsg', text: 'ক্যামেরা খোঁজা হচ্ছে…' });
+  var vid = h('video', { class: 'camimg', playsinline: true, autoplay: true, muted: true });
+  vid.muted = true; vid.style.display = 'none';
+  var stage = h('div', { class: 'camstage' }, img, vid, msg);
+  var info = h('div', { class: 'caminfo', text: '' });
+  var spin = h('button', { type: 'button', text: '⟳ ঘোরান', onclick: function () { extra = (extra + 90) % 360; place(); } });
+  var ctlbar = h('div', { class: 'camctl', hidden: true });
+  var el = h('div', { class: 'full cam' });
+  var l = layer(el, function () { alive = false; clearInterval(tick); closeRtc(); stopMic(); clearTimeout(modeT); if (ctl) ctl.abort(); if (lastUrl) URL.revokeObjectURL(lastUrl); });
+  add(el, [h('div', { class: 'camtop', text: '📹 CC Camera' }), ib('close', 'Close', l.close, 'x'), stage, ctlbar, h('div', { class: 'camfoot' }, info, spin)]);
+  function say(t) { msg.textContent = t; msg.hidden = !t; if (t) { img.style.visibility = 'hidden'; vid.style.visibility = 'hidden'; info.textContent = ''; } }
+  function place() {
+    var m = kind === 'rtc' ? vid : img;
+    var nw = kind === 'rtc' ? vid.videoWidth : img.naturalWidth, nh = kind === 'rtc' ? vid.videoHeight : img.naturalHeight; if (!nw || !nh) return;
+    var deg = ((kind === 'rtc' ? 0 : rot) + extra) % 360, swap = deg === 90 || deg === 270;
+    var bw = swap ? nh : nw, bh = swap ? nw : nh;
+    var k = Math.min(stage.clientWidth / bw, stage.clientHeight / bh);
+    m.style.width = Math.round(nw * k) + 'px'; m.style.height = Math.round(nh * k) + 'px';
+    m.style.transform = 'translate(-50%,-50%) rotate(' + deg + 'deg) scale(' + zoomK + ')';
+  }
+  img.onload = place; vid.onloadedmetadata = place; vid.onresize = place;
+  window.addEventListener('resize', place);
+  var tick = setInterval(function () {
+    if (!got) return;
+    var ago = Math.round((Date.now() - got) / 1000);
+    info.textContent = (kind === 'rtc' ? '🟢 ' : '🟡 ') + (tag || '') + ' মোড · ' + (side === 'front' ? 'সামনের ক্যামেরা' : 'পেছনের ক্যামেরা') + ' · ' + (ago > 3 ? ago + ' সেকেন্ড আগের ছবি' : '🔴 LIVE' + (fps ? ' · ' + fps + ' fps' : ''));
+  }, 1000);
+  var mode = 'stream', fails = 0, frames = 0, fpsAt = Date.now(), fps = 0, pend = null, drawing = false;
+  function show(blob, r, c) {                           // only the newest picture is ever drawn: no delay builds up
+    rot = r; side = c; got = Date.now(); frames++;
+    if (got - fpsAt >= 2000) { fps = Math.round(frames * 1000 / (got - fpsAt)); frames = 0; fpsAt = got; }
+    pend = blob;
+    if (drawing) return;
+    drawing = true;
+    requestAnimationFrame(function () {
+      drawing = false;
+      if (!alive || !pend) return;
+      var u = URL.createObjectURL(pend), old = lastUrl; pend = null; lastUrl = u;
+      img.style.visibility = 'visible'; msg.hidden = true; img.src = u;
+      if (old) setTimeout(function () { URL.revokeObjectURL(old); }, 1500);
+    });
+  }
+  var offText = 'CC Camera এখন বন্ধ আছে।\nমালিক নিচের বাটন থেকে, অথবা সার্ভার ফোনের মেনু থেকে চালু করতে পারবেন।';
+  function next(ms) { if (alive) setTimeout(run, ms); }
+  function run() {
+    if (!alive) return;
+    if (!base || !token) { say('সার্ভারের সাথে সংযোগ নেই'); return next(2000); }
+    if (!kind) return probe();
+    if (kind === 'rtc') return rtcStart();
+    if (mode === 'stream') stream(); else poll();
+  }
+  function cat(a, b) { var o = new Uint8Array(a.length + b.length); o.set(a, 0); o.set(b, a.length); return o; }
+  /* which way is the camera phone sharing? (JPEG pictures or WebRTC video) */
+  function setKind(k) {
+    kind = k; tag = k === 'rtc' ? 'WebRTC' : 'JPEG'; fps = 0;
+    img.style.display = k === 'rtc' ? 'none' : 'block'; vid.style.display = k === 'rtc' ? 'block' : 'none';
+  }
+  function probe() {
+    ctl = new AbortController();
+    var to = setTimeout(function () { ctl.abort(); }, 8000);
+    fetch(base + '/tel/cam/info', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store', signal: ctl.signal })
+      .then(function (r) {
+        clearTimeout(to);
+        if (r.status === 401) { loggedOut(); throw 'stop'; }
+        if (r.status === 404) return { on: true, kind: 'jpeg' };      // older server: JPEG only
+        return r.json();
+      })
+      .then(function (j) {
+        if (!alive) return;
+        if (j) { actualMode = j.mode || ''; switching = !!j.switching; noteModeErr(j); }
+        if (!j || !j.on) {
+          paused = !!(j && j.paused);                                  // the owner switched the camera off from the controller
+          if (j && j.owner && j.cfg) { owner = true; cfg = j.cfg; hint = j.hint || ''; }
+          kind = ''; say(cfg && cfg.batterySafe && owner && !switching ? SAFE_TEXT : switching ? '⏳ ' + (MN[j.want] || 'নতুন') + ' মোডে যাচ্ছে…\nকয়েক সেকেন্ড লাগবে, অপেক্ষা করুন।' : paused ? 'CC Camera বন্ধ করা আছে।' + (owner ? '\nনিচের বাটনে চাপলে আবার চালু হবে।' : '') : (Date.now() - resumeAt < 15000 ? 'ক্যামেরা চালু হচ্ছে…' : offText)); got = 0; refreshCtl(); return next(switching ? 1500 : 3000);
+        }
+        paused = false;
+        if (j.side) side = j.side;
+        owner = !!j.owner; hint = j.hint || ''; cfg = j.cfg || null; st = j.state || null;
+        setKind(j.kind === 'rtc' ? 'rtc' : 'jpeg');
+        refreshCtl();
+        run();
+      })
+      .catch(function (e) { clearTimeout(to); if (!alive || e === 'stop') return; next(2000); });
+  }
+  /* WebRTC: smooth video. The offer carries all ICE candidates (no trickle), so one request/answer is enough. */
+  function closeRtc() {
+    clearInterval(rtcTimer); rtcTimer = 0;
+    if (pc) { try { pc.close(); } catch (e) {} pc = null; }
+    try { vid.srcObject = null; } catch (e) {}
+  }
+  function rtcStart() {
+    closeRtc();
+    var mine = pc = new RTCPeerConnection({ iceServers: S.ice || [] }), up = false, dead = false;
+    function bad(m, ms) {
+      if (dead) return; dead = true;
+      if (pc === mine) closeRtc(); else { try { mine.close(); } catch (e) {} }
+      if (!alive) return;
+      if (!up) rtcTries++;
+      if (rtcTries >= 3) say('WebRTC যুক্ত হচ্ছে না।\nমোবাইল ডাটায় TURN সার্ভার লাগতে পারে। সার্ভার ফোনে "JPEG" দিয়ে শেয়ার করে দেখুন।');
+      else if (m) say(m);
+      kind = '';
+      next(rtcTries >= 3 ? 5000 : (ms || 2500));
+    }
+    mine.addTransceiver('video', { direction: 'recvonly' });
+    if (mic) mic.getAudioTracks().forEach(function (t) { mine.addTrack(t, mic); });      // intercom: the offer carries our voice
+    mine.ontrack = function (e) {
+      vid.srcObject = (e.streams && e.streams[0]) || new MediaStream([e.track]);
+      var pl = vid.play(); if (pl && pl.catch) pl.catch(function () {});
+    };
+    mine.onconnectionstatechange = function () {
+      if (dead || pc !== mine) return;
+      var st = mine.connectionState;
+      if (st === 'connected') {
+        up = true; rtcTries = 0; got = Date.now(); rtcFrames = 0; say(''); vid.style.visibility = 'visible'; place();
+        clearInterval(rtcTimer);
+        rtcTimer = setInterval(function () {
+          if (dead || pc !== mine) return;
+          if (Date.now() - got > 10000) return bad('ছবি আসছে না, আবার চেষ্টা হচ্ছে…', 500);
+          mine.getStats().then(function (rep) {
+            rep.forEach(function (x) {
+              if (x.type !== 'inbound-rtp' || (x.kind || x.mediaType) !== 'video') return;
+              if ((x.framesDecoded || 0) > rtcFrames) got = Date.now();
+              rtcFrames = x.framesDecoded || 0; fps = Math.round(x.framesPerSecond || 0);
+              if (x.frameWidth) tag = 'WebRTC · ' + x.frameWidth + '×' + x.frameHeight;
+            });
+          }).catch(function () {});
+        }, 1000);
+      } else if (st === 'failed' || st === 'closed') bad('সংযোগ ছিঁড়ে গেছে, আবার চেষ্টা হচ্ছে…', 1500);
+      else if (st === 'disconnected') setTimeout(function () { if (!dead && pc === mine && mine.connectionState === 'disconnected') bad('সংযোগ ছিঁড়ে গেছে, আবার চেষ্টা হচ্ছে…', 1500); }, 5000);
+    };
+    if (!up) say('WebRTC যুক্ত হচ্ছে…');
+    mine.createOffer().then(function (o) { return mine.setLocalDescription(o); })
+      .then(function () { return iceDone(mine, 6000); })
+      .then(function () {
+        if (dead || !alive || pc !== mine) throw 'stop';
+        ctl = new AbortController();
+        return fetch(base + '/tel/cam/rtc', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ sdp: mine.localDescription.sdp }), cache: 'no-store', signal: ctl.signal });
+      })
+      .then(function (r) {
+        if (r.status === 401) { loggedOut(); throw 'stop'; }
+        if (r.status === 403 && mic) { stopMic(); toast('ইন্টারকম বন্ধ আছে বা অনুমতি নেই'); throw 'retry'; }
+        return r.json().catch(function () { return {}; });
+      })
+      .then(function (j) {
+        if (dead || !alive || pc !== mine) throw 'stop';
+        if (j.on === false) { dead = true; closeRtc(); kind = ''; say(offText); got = 0; return next(3000); }
+        if (!j.sdp) throw 'noanswer';
+        return mine.setRemoteDescription({ type: 'answer', sdp: j.sdp }).then(function () {
+          setTimeout(function () { if (!dead && pc === mine && !up) bad('WebRTC যুক্ত হচ্ছে না, আবার চেষ্টা হচ্ছে…', 1000); }, 12000);
+        });
+      })
+      .catch(function (e) { if (e === 'stop' || dead) return; if (e === 'retry') return bad('', 300); bad('সংযোগ হচ্ছে না, আবার চেষ্টা হচ্ছে…', 2500); });
+  }
+  /* owner controls: camera side, light, size, mode (WebRTC <-> JPEG), intercom, settings. Zoom is digital and works for everyone. */
+  function setCfg(patch) {
+    return fetch(base + '/tel/cam/cfg', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(patch), cache: 'no-store' })
+      .then(function (r) { if (r.status === 401) { loggedOut(); throw 'stop'; } if (!r.ok) throw 0; return r.json(); })
+      .then(function (j) { if (j && j.cfg) cfg = j.cfg; refreshCtl(); return j; })
+      .catch(function (e) { if (e !== 'stop') toast('বদলানো যায়নি'); });
+  }
+  /* what the camera phone really did (light on? ...) */
+  function infoRefresh(done) {
+    fetch(base + '/tel/cam/info', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (!alive || !j) return; if (j.cfg) cfg = j.cfg; st = j.state || null; refreshCtl(); if (done) done(); })
+      .catch(function () {});
+  }
+  function lightCheck(ms) {
+    setTimeout(function () {
+      if (!alive) return;
+      infoRefresh(function () {
+        if (cfg && cfg.torch && st && st.torchOk === false) {
+          toast('এই ফোনে/ক্যামেরায় লাইট চালু করা গেল না');
+          setCfg({ torch: false });
+        }
+      });
+    }, ms);
+  }
+  function stopMic() { if (mic) { try { mic.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} } mic = null; micOn = false; }
+  function toggleMic() {
+    if (micOn) { micOn = false; if (mic) mic.getAudioTracks().forEach(function (t) { t.enabled = false; }); return refreshCtl(); }
+    if (mic) { micOn = true; mic.getAudioTracks().forEach(function (t) { t.enabled = true; }); return refreshCtl(); }
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (s) {
+      if (!alive) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+      mic = s; micOn = true; refreshCtl();
+      rtcTries = 0; rtcStart();                                  // reconnect once so the offer includes the microphone
+    }).catch(function () { toast('মাইক চালু করা যায়নি'); });
+  }
+  /* the phone could not start the asked mode and went back: say it once */
+  function noteModeErr(j) {
+    if (j && j.modeErr && j.modeErrAt && j.modeErrAt !== seenErrAt) {
+      seenErrAt = j.modeErrAt;
+      toast('⚠️ ' + (MN[j.modeErr] || '') + ' মোড চালু করা গেল না। আগের মোড (' + (MN[j.mode] || '') + ') চলছে।');
+    }
+  }
+  /* after a mode change: ask the phone what REALLY runs until it is the asked mode (or it failed / 30 s are over) */
+  function waitMode(m, t0) {
+    t0 = t0 || Date.now();
+    clearTimeout(modeT);
+    modeT = setTimeout(function () {
+      if (!alive) return;
+      fetch(base + '/tel/cam/info', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (!alive) return;
+          if (!j) return waitMode(m, t0);
+          if (j.cfg) cfg = j.cfg; st = j.state || null; actualMode = j.mode || ''; switching = !!j.switching;
+          var arrived = m === 'safe' ? (j.mode === 'safe') : (j.on && j.kind === m);
+          var failed = !!(j.modeErr && j.modeErrAt && j.modeErrAt !== seenErrAt);
+          if (arrived || failed || Date.now() - t0 > 30000) { noteModeErr(j); kind = ''; got = 0; refreshCtl(); return arrived && m === 'safe' ? (say(SAFE_TEXT), void 0) : probe(); }
+          say('⏳ ' + (MN[m] || '') + ' মোডে যাচ্ছে…'); waitMode(m, t0);
+        })
+        .catch(function () { if (alive) waitMode(m, t0); });
+    }, 1500);
+  }
+  /* the camera phone switches between WebRTC video and JPEG pictures; this screen follows by itself */
+  function setMode(m) {
+    if (cfg && cfg.batterySafe) return leaveSafeTo(m);            // from battery safe mode straight to WebRTC / JPEG
+    var now = kind || (actualMode === 'rtc' || actualMode === 'jpeg' ? actualMode : (cfg && (cfg.mode === 'rtc' || cfg.mode === 'jpeg') ? cfg.mode : ''));   // what REALLY runs (an old wish that failed must not block a new try)
+    if (m === now && !switching) return;
+    setCfg({ mode: m }).then(function (j) {
+      if (!j) return;
+      toast(m === 'rtc' ? 'WebRTC মোডে যাচ্ছে…' : 'JPEG মোডে যাচ্ছে…');
+      if (now === 'rtc' || kind === 'rtc') {
+        kind = ''; closeRtc(); got = 0; say('মোড বদলানো হচ্ছে…'); refreshCtl();
+        waitMode(m);
+      } else {
+        say('মোড বদলানো হচ্ছে…'); got = 0; kind = ''; if (ctl) ctl.abort(); refreshCtl(); waitMode(m);
+      }
+    });
+  }
+  /* owner: camera off / on from the controller (the phone releases the camera; the service and its notification stay) */
+  /* owner: battery safe mode: no live picture; the phone only watches for people and sends a photo + clip (5 s before / 5 s after) to the CCTV group */
+  function leaveSafeTo(m) {
+    return setCfg({ batterySafe: false, mode: m }).then(function (j) {
+      if (!j) return;
+      toast(m === 'rtc' ? 'WebRTC মোডে যাচ্ছে…' : 'JPEG মোডে যাচ্ছে…');
+      kind = ''; closeRtc(); got = 0; paused = false; resumeAt = Date.now(); say('মোড বদলানো হচ্ছে…');
+      refreshCtl(); waitMode(m);
+    });
+  }
+  function safeSwitch() {
+    var on = !(cfg && cfg.batterySafe), had = !!kind;
+    setCfg(on ? { batterySafe: true, mode: 'jpeg', torch: false, camOn: true } : { batterySafe: false }).then(function (j) {
+      if (!j) return;
+      if (on) {
+        kind = ''; closeRtc(); got = 0; paused = false;
+        say(SAFE_TEXT);
+        toast('ব্যাটারি সেফ মোড চালু হচ্ছে…');
+        if (!had) remoteStart(false);
+        waitMode('safe');
+      } else {
+        toast('ব্যাটারি সেফ মোড বন্ধ');
+        say('ক্যামেরা আগের মতো চালু হচ্ছে…'); got = 0; resumeAt = Date.now();
+        waitMode((cfg && cfg.mode === 'jpeg') ? 'jpeg' : 'rtc');
+      }
+      refreshCtl();
+    });
+  }
+  var SAFE_TEXT = '🔋 ব্যাটারি সেফ মোড চালু\nলাইভ ভিডিও বন্ধ। শুধু মানুষ ধরা পড়লে ছবি + আগের ৫ ও পরের ৫ সেকেন্ডের ক্লিপ CCTV গ্রুপে যাবে। সার্ভার ফোনের অন্য সব অ্যাপ ফ্রিজ থাকবে।';
+  function camSwitch() {
+    var wantOn = !!paused;
+    setCfg({ camOn: wantOn }).then(function (j) {
+      if (!j) return;
+      if (wantOn) { paused = false; resumeAt = Date.now(); say('ক্যামেরা চালু হচ্ছে…'); got = 0; clearTimeout(modeT); modeT = setTimeout(function () { if (alive && !kind) probe(); }, 3500); }
+      else { paused = true; kind = ''; closeRtc(); got = 0; say('CC Camera বন্ধ করা আছে।\nনিচের বাটনে চাপলে আবার চালু হবে।'); refreshCtl(); }
+    });
+  }
+  /* owner: start the camera on the server phone from here (nobody has to touch that phone) */
+  function remoteStart(front) {
+    fetch(base + '/tel/cam/start', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ front: front, rtc: true }), cache: 'no-store' })
+      .then(function (r) { if (r.status === 401) { loggedOut(); throw 'stop'; } if (!r.ok) throw r.status; return r.json(); })
+      .then(function (j) {
+        if (!j.app) return toast('সার্ভার ফোনের অ্যাপ আপডেট করে সার্ভার একবার বন্ধ-চালু করুন');
+        resumeAt = Date.now(); say('ক্যামেরা চালু হচ্ছে…');
+        setTimeout(function () {
+          if (!alive || kind) return;
+          infoRefresh(function () {
+            if (kind) return;
+            var e = st && st.startErr;
+            toast(e === 'perm' ? 'সার্ভার ফোনে ক্যামেরার অনুমতি দেওয়া নেই' : e === 'overlay' ? 'সার্ভার ফোনে "Display over other apps" অনুমতি দিন' : 'ক্যামেরা চালু হয়নি। সার্ভার ফোনের অনুমতি দেখুন');
+          });
+        }, 15000);
+      })
+      .catch(function (e) { if (e !== 'stop') toast(e === 404 ? 'সার্ভার ফোনে সার্ভার একবার বন্ধ করে আবার চালু করুন' : 'চালু করা যায়নি'); });
+  }
+  var QL = { low: '360p', mid: '720p', high: '1080p' }, QJ = { low: 'কম', mid: 'মাঝারি', high: 'ভালো' }, QNEXT = { low: 'mid', mid: 'high', high: 'low' };
+  function cbtn(text, on, fn) { return h('button', { type: 'button', class: on ? 'on' : '', text: text, onclick: fn }); }
+  /* owner: test button - one picture of this very moment goes to the CCTV group at once (works in battery safe mode too) */
+  var testSeen = 0;
+  function testShot(report) {
+    report = report === true;
+    fetch(base + '/tel/cam/test', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ report: report }), cache: 'no-store' })
+      .then(function (r) { if (r.status === 401) { loggedOut(); throw 'stop'; } return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j) return toast('টেস্ট পাঠানো যায়নি');
+        if (!j.ok) return toast('ক্যামেরা চালু নেই, আগে ক্যামেরা চালু করুন');
+        toast(report ? '📊 হিসাব পাঠানো হচ্ছে…' : '📸 টেস্ট ছবি তোলা হচ্ছে…');
+        [2000, 4500, 8000, 14000].forEach(function (ms, i) {
+          setTimeout(function () {
+            if (!alive || testSeen === j.seq) return;
+            infoRefresh(function () {
+              if (testSeen === j.seq) return;
+              if (st && st.testAt >= j.seq) { testSeen = j.seq; toast(st.testErr ? '⚠️ পাঠানো যায়নি (' + st.testErr + ')' : (report ? '✅ হিসাব CCTV গ্রুপে পাঠানো হয়েছে' : '✅ টেস্ট ছবি CCTV গ্রুপে পাঠানো হয়েছে')); }
+              else if (i === 3) toast('⏳ সাড়া নেই: সার্ভার ফোনের অ্যাপ নতুন ভার্সনে আপডেট ও ক্যামেরা চালু আছে কিনা দেখুন');
+            });
+          }, ms);
+        });
+      })
+      .catch(function (e) { if (e !== 'stop') toast('টেস্ট পাঠানো যায়নি'); });
+  }
+  function modeBadge() {
+    var cur = cfg && cfg.batterySafe && !kind ? 'safe' : kind;
+    var txt = switching ? '⏳ মোড বদলাচ্ছে…' : cur ? ({ rtc: '🟢 এখন: WebRTC (স্মুথ ভিডিও)', jpeg: '🟡 এখন: JPEG (ছবি)', safe: '🔋 এখন: ব্যাটারি সেফ মোড' })[cur] : '';
+    return txt ? h('div', { class: 'camnote', text: txt, style: 'font-weight:700;width:100%;text-align:center;' }) : null;
+  }
+  function refreshCtl() {
+    ctlbar.textContent = '';
+    var mb = modeBadge(); if (mb && owner) ctlbar.appendChild(mb);
+    if (!kind) {
+      if (owner && cfg && cfg.batterySafe) {
+        var sOn = !!(st && st.safe);
+        ctlbar.appendChild(cbtn(sOn ? '🔋 ব্যাটারি সেফ মোড চালু ✓ (বন্ধ করুন)' : '▶ ব্যাটারি সেফ মোডে ক্যামেরা চালু', true, sOn ? safeSwitch : function () { remoteStart(false); }));
+        if (!sOn) ctlbar.appendChild(cbtn('✖ সেফ মোড বাতিল', false, safeSwitch));
+        if (sOn) ctlbar.appendChild(cbtn('📸 টেস্ট ছবি পাঠান', true, function () { testShot(false); }));
+        ctlbar.appendChild(cbtn('⚙️ সেটিং', false, openSettings));
+        ctlbar.hidden = false;
+      }
+      else if (paused && owner && cfg) { ctlbar.appendChild(cbtn('▶ ক্যামেরা চালু করুন', true, camSwitch)); ctlbar.appendChild(cbtn('🔋 ব্যাটারি সেফ মোড', false, safeSwitch)); ctlbar.hidden = false; }
+      else if (owner && cfg) {
+        ctlbar.appendChild(cbtn('▶ পেছনের ক্যামেরা চালু', true, function () { remoteStart(false); }));
+        ctlbar.appendChild(cbtn('▶ সামনের ক্যামেরা চালু', false, function () { remoteStart(true); }));
+        ctlbar.appendChild(cbtn('🔋 ব্যাটারি সেফ মোড', false, safeSwitch));
+        ctlbar.hidden = false;
+      } else ctlbar.hidden = true;
+      return;
+    }
+    var rtc = kind === 'rtc', ZS = [1, 1.5, 2, 3];
+    ctlbar.appendChild(cbtn('🔍 ' + zoomK + '×', zoomK > 1, function () { zoomK = ZS[(ZS.indexOf(zoomK) + 1) % ZS.length]; place(); refreshCtl(); }));
+    if (owner && cfg) {
+      ctlbar.appendChild(cbtn('⏹ ক্যামেরা বন্ধ', false, camSwitch));
+      ctlbar.appendChild(cbtn('🔋 ব্যাটারি সেফ মোড', false, safeSwitch));
+      ctlbar.appendChild(cbtn('🔄 ক্যামেরা', false, function () { var w = side === 'front' ? 'back' : 'front'; side = w; setCfg({ side: w }); lightCheck(3500); }));
+      ctlbar.appendChild(cbtn('💡 লাইট', !!cfg.torch, function () { setCfg({ torch: !cfg.torch }); lightCheck(2500); }));
+      ctlbar.appendChild(cbtn('🎞 ' + (rtc ? QL : QJ)[cfg.quality || 'mid'], false, function () { setCfg({ quality: QNEXT[cfg.quality] || 'high' }); }));
+      if (rtc && cfg.intercom) ctlbar.appendChild(cbtn(micOn ? '🎤 কথা বলছেন' : '🎤 ইন্টারকম', micOn, toggleMic));
+      ctlbar.appendChild(cbtn(rtc ? '🔁 JPEG মোডে যান' : '🔁 WebRTC মোডে যান', false, function () { setMode(rtc ? 'jpeg' : 'rtc'); }));
+      ctlbar.appendChild(cbtn('⚙️ সেটিং', false, openSettings));
+    } else if (!owner) {
+      ctlbar.appendChild(h('div', { class: 'camnote', text: 'নিয়ন্ত্রণ শুধু মালিকের' + (hint ? ' (' + hint + ')' : '') + '। সার্ভার ফোনের অ্যাপ থেকে খুললে এগুলো পাবেন।' }));
+    } else {
+      ctlbar.appendChild(h('div', { class: 'camnote', text: 'সেটিং লোড হয়নি। পেজ বন্ধ করে আবার খুলুন।' }));
+    }
+    ctlbar.hidden = false;
+  }
+  /* settings: our own panel inside the camera screen (a normal dialog would open behind it) */
+  function closePanel() { if (panel) { panel.remove(); panel = null; } }
+  function openSettings() { if (!cfg) return; closePanel(); panel = h('div', { class: 'campanel' }); el.appendChild(panel); buildPanel(); }
+  function buildPanel() {
+    if (!panel || !cfg) return;
+    var keep = panel.scrollTop, rtc = kind === 'rtc';
+    panel.textContent = '';
+    function sec(t) { return h('div', { class: 'psec', text: t }); }
+    function sw(label, key, sub) {
+      var inp = h('input', { type: 'checkbox' }); inp.checked = !!cfg[key];
+      inp.onchange = function () { var o = {}; o[key] = inp.checked; setCfg(o).then(buildPanel); };
+      return h('label', { class: 'prow' }, h('span', { class: 'pl' }, h('b', { text: label }), sub ? h('small', { text: sub }) : null), h('span', { class: 'sw' }, inp, h('i')));
+    }
+    function seg(label, sub, opts, cur, fn) {
+      var box = h('div', { class: 'seg' });
+      opts.forEach(function (o) { box.appendChild(h('button', { type: 'button', class: o[0] === cur ? 'on' : '', text: o[1], onclick: function () { fn(o[0]); } })); });
+      return h('div', { class: 'prow col' }, h('span', { class: 'pl' }, h('b', { text: label }), sub ? h('small', { text: sub }) : null), box);
+    }
+    function timeRow(label, key) {
+      var inp = h('input', { type: 'time', value: cfg[key] });
+      inp.onchange = function () { if (/^\d\d:\d\d$/.test(inp.value)) { var o = {}; o[key] = inp.value; setCfg(o); } };
+      return h('label', { class: 'prow' }, h('span', { class: 'pl' }, h('b', { text: label })), inp);
+    }
+    function field(label, key, ph, type) {
+      var inp = h('input', { type: type || 'text', value: cfg[key] || '', placeholder: ph, autocomplete: 'off', autocapitalize: 'off', spellcheck: false });
+      return { inp: inp, row: h('label', { class: 'prow col' }, h('span', { class: 'pl' }, h('b', { text: label })), inp) };
+    }
+    var vt = field('সতর্কবাণীর কথা (নিজের মতো লিখুন)', 'voiceText', 'খালি রাখলে ডিফল্ট: সতর্কতা! আপনি অনুমতি ছাড়া প্রবেশ করেছেন, সবকিছু রেকর্ড হচ্ছে, বেরিয়ে যান');
+    vt.inp.maxLength = 300;
+    function pickMode(m) {                                                // one switch, three modes: any mode -> any mode
+      var safe = !!cfg.batterySafe;
+      if (!safe && m === kind && !switching) return;
+      if (m === 'safe') { if (!safe) { safeSwitch(); setTimeout(buildPanel, 700); } return; }
+      if (safe) { setMode(m); setTimeout(buildPanel, 700); return; }
+      closePanel(); setMode(m);
+    }
+    add(panel, [
+      h('div', { class: 'phead' }, h('b', { text: '⚙️ CCTV সেটিং' }), h('button', { type: 'button', class: 'pclose', 'aria-label': 'Close', text: '✕', onclick: closePanel })),
+      seg('📹 CCTV মোড (একটাই চালু)', 'WebRTC = স্মুথ লাইভ ভিডিও। JPEG = ছবি (ধীর নেটে ভালো)। ব্যাটারি সেফ = লাইভ বন্ধ, শুধু মানুষ ধরলে ছবি পাঠায় (কম ব্যাটারি)। যেকোনো মোড থেকে যেকোনোটায় যাওয়া যায়, কয়েক সেকেন্ড লাগে।',
+        [['rtc', 'WebRTC'], ['jpeg', 'JPEG'], ['safe', '🔋 সেফ']], cfg.batterySafe ? 'safe' : (kind === 'rtc' || kind === 'jpeg' ? kind : (cfg.mode === 'jpeg' ? 'jpeg' : cfg.mode === 'rtc' ? 'rtc' : (rtc ? 'rtc' : 'jpeg'))), pickMode),
+      sec('🚪 দরজা বিপ ও টেস্ট'),
+      sw('🔔 দরজা বিপ (টিট শব্দ)', 'doorBeep', 'কেউ ঢুকলেই সার্ভার ফোন সাথে সাথে "টিট" করে শব্দ করবে। WebRTC, JPEG ও সেফ — সব মোডে চালু থাকে। প্রতিটি ছবি সার্ভার ফোনেও জমা থাকে (Android/data/com.rasel.jsserver/files/entry_photos, শেষ ১০০০টি) আর CCTV গ্রুপেও যায়।'),
+      h('div', { class: 'prow col' }, h('span', { class: 'pl' }, h('b', { text: '📸 টেস্ট' }), h('small', { text: 'চাপলে সার্ভার ফোন এখনই একটা ছবি তুলে CCTV গ্রুপে পাঠাবে (সেফ মোডেও কাজ করে, কিছু সেকেন্ড লাগতে পারে)।' })),
+        h('div', { class: 'seg' }, h('button', { type: 'button', class: 'on', text: '📸 টেস্ট ছবি পাঠান', onclick: function () { testShot(false); } }))),
+      sec('📊 আসা-যাওয়ার হিসাব'),
+      sw('📊 প্রতি ঘণ্টায় কয়জন ঢুকলো / বেরোলো', 'traffic', 'প্রতি ঘণ্টার শুরুতে CCTV গ্রুপে হিসাব যাবে (ঘণ্টায় কয়জন ঢুকেছে, কয়জন বেরিয়েছে, আজ মোট কত)। WebRTC ও JPEG মোডে চলে। ব্যাটারি সেফ মোডে বন্ধ থাকে (দিক বোঝার জন্য সারাক্ষণ দেখতে হয়)। দুজন একসাথে হাঁটলে বড়জনকে গোনে।'),
+      seg('কোন দিকে গেলে "ঢোকা" ধরবে?', 'আপনার ফোন দরজার সামনে থাকলে সাধারণত "কাছে আসলে" = ঢুকলো, "দূরে গেলে" = বেরোলো। পাশ থেকে দরজা দেখলে বাম→ডান / ডান→বাম বেছে নিন। উল্টো হলে অপশন বদলে নিন।',
+        [['near', 'কাছে আসলে'], ['far', 'দূরে গেলে'], ['lr', 'বাম→ডান'], ['rl', 'ডান→বাম']], cfg.trafficIn || 'near',
+        function (v) { setCfg({ trafficIn: v }).then(buildPanel); }),
+      h('div', { class: 'prow col' }, h('div', { class: 'seg' }, h('button', { type: 'button', class: 'on', text: '📊 এখনই হিসাব পাঠান', onclick: function () { testShot(true); } }))),
+      cfg.batterySafe ? sec('🔋 ব্যাটারি সেফ মোড অপশন') : null,
+      cfg.batterySafe ? sw('🔊 ভয়েস সতর্কতা', 'sfVoice', 'মানুষ ধরলে সার্ভার ফোন নিজে জোরে সতর্কবাণী বলবে (ব্যাটারি একটু বেশি লাগে)। কথা বদলাতে নরমাল মোডের সেটিং দেখুন') : null,
+      cfg.batterySafe ? sw('🎞 ভিডিও ক্লিপ', 'sfClip', 'আগের ৫ + পরের ৫ সেকেন্ডের ক্লিপ CCTV গ্রুপে যাবে। বন্ধ থাকলে শুধু ছবি') : null,
+      cfg.batterySafe ? sw('💡 ফ্ল্যাশ', 'sfFlash', 'মানুষ ধরলে ক্যামেরা ফোনের ফ্ল্যাশ জ্বলবে, কিছুক্ষণ পর নিভবে') : null,
+      cfg.batterySafe ? sw('🚨 ফোনে সাইরেন', 'sfSiren', 'অ্যালার্ম এলে আপনার কন্ট্রোলার ফোনে সাইরেন বাজবে। বন্ধ থাকলে শুধু নোটিফিকেশন ও ছবি আসবে') : null,
+      cfg.batterySafe ? sw('🟥 রেড মার্ক ছবি', 'sfBox', 'মানুষের চারপাশে লাল বক্স + তারিখ-সময় বসিয়ে ছবি পাঠাবে') : null,
+      cfg.batterySafe ? sw('⚡ হাই ডিটেকশন (ফাস্ট রেসপন্স)', 'sfFast', 'বেশি সেনসিটিভ ও দ্রুত চেক করবে, ক্লিপ-ফ্রেমও ঘন হবে। ব্যাটারি বেশি খরচ হয়') : null,
+      sec('ক্যামেরা'),
+      seg('কোয়ালিটি', rtc ? 'WebRTC: ভিডিওর সাইজ' : 'JPEG: ছবির সাইজ', [['low', 'কম'], ['mid', 'মাঝারি'], ['high', 'ভালো']], cfg.quality || 'mid',
+        function (q) { setCfg({ quality: q }).then(buildPanel); }),
+      sec('🚨 মোশন অ্যালার্ম'),
+      window.JSApp && JSApp.sirenOn ? (function () {
+        var inp = h('input', { type: 'checkbox' }); inp.checked = !!JSApp.sirenOn();
+        inp.onchange = function () { JSApp.setSiren(inp.checked); };
+        return h('label', { class: 'prow' }, h('span', { class: 'pl' }, h('b', { text: 'এই ফোনে সাইরেন' }), h('small', { text: 'অ্যালার্মে বাজবে, ফোনের media volume অনুযায়ী' })), h('span', { class: 'sw' }, inp, h('i')));
+      })() : null,
+      window.JSApp && JSApp.sirenBoost ? (function () {
+        var inp = h('input', { type: 'checkbox' }); inp.checked = !!JSApp.sirenBoost();
+        inp.onchange = function () { JSApp.setSirenBoost(inp.checked); };
+        return h('label', { class: 'prow' }, h('span', { class: 'pl' }, h('b', { text: 'সাইরেনে ভলিউম বুস্ট' }), h('small', { text: 'চালু থাকলে সাইরেন বাজার সময় media volume সর্বোচ্চ হবে, থামলে আগের ভলিউমে ফিরবে' })), h('span', { class: 'sw' }, inp, h('i')));
+      })() : null,
+      window.JSApp && JSApp.talkBtn ? (function () {
+        var inp = h('input', { type: 'checkbox' }); inp.checked = !!JSApp.talkBtn();
+        inp.onchange = function () { JSApp.setTalkBtn(inp.checked); };
+        return h('label', { class: 'prow' }, h('span', { class: 'pl' }, h('b', { text: 'অ্যালার্ম স্ক্রিনে "কথা বলুন" বাটন' }), h('small', { text: 'অ্যালার্ম এলে এক ট্যাপে লাইভ ক্যামেরা খুলে ইন্টারকমে কথা বলা শুরু (WebRTC মোডে, ইন্টারকম চালু থাকলে)' })), h('span', { class: 'sw' }, inp, h('i')));
+      })() : null,
+      window.JSApp && JSApp.sirenSecs ? seg('সাইরেন কতক্ষণ বাজবে', 'এই ফোনে। "চালু" = আপনি বন্ধ না করা পর্যন্ত (সর্বোচ্চ ৫ মিনিট)',
+        [[5, '৫ সে.'], [10, '১০ সে.'], [30, '৩০ সে.'], [0, 'বন্ধ না করা পর্যন্ত']], JSApp.sirenSecs(),
+        function (v) { JSApp.setSirenSecs(v); buildPanel(); }) : null,
+      sw('ডিটেকশন শিডিউল', 'dSched', 'চালু করলে শুধু নিচের সময়ের মধ্যে ডিটেকশন চলবে (ক্যামেরা ফোনের ঘড়ি অনুযায়ী)। বন্ধ থাকলে সবসময়'),
+      cfg.dSched ? timeRow('ডিটেকশন শুরু', 'dFrom') : null,
+      cfg.dSched ? timeRow('ডিটেকশন শেষ', 'dTo') : null,
+      sw('জোন (ছবির একটা অংশ দেখুন)', 'zone', 'চালু থাকলে শুধু ছবির নির্বাচিত অংশে মানুষ থাকলে অ্যালার্ম, বাকি অংশ উপেক্ষা'),
+      cfg.zone ? seg('কোন অংশ', 'ছবির বাম / মাঝ / ডান তৃতীয়াংশ', [['left', 'বাম'], ['center', 'মাঝ'], ['right', 'ডান']], cfg.zonePart || 'left',
+        function (v) { setCfg({ zonePart: v }).then(buildPanel); }) : null,
+      sw('নড়াচড়া ধরুন (ডিটেক্ট)', 'motion', 'ক্যামেরার সামনে কিছু নড়লে CCTV গ্রুপে মেসেজ যাবে ও আপনার ফোনে নোটিফিকেশন বাজবে'),
+      seg('ডিটেকশন মোড (একটাই চালু থাকবে)', 'নড়াচড়া = কিছু নড়লে তার ভেতরে মানুষ পেলে অ্যালার্ম। শুধু মানুষ = নড়াচড়া লাগবে না, সামনে দিয়ে হেঁটে গেলেও, পেছন/পাশ/মাথা-গলা দেখা গেলেও ধরবে (ব্যাটারি একটু বেশি লাগে)',
+        [['motion', 'নড়াচড়া'], ['person', 'শুধু মানুষ']], cfg.detMode === 'person' ? 'person' : 'motion',
+        function (v) { setCfg({ detMode: v }).then(buildPanel); }),
+      sec('🧠 স্মার্ট ডিটেকশন (প্রতিটার আলাদা সুইচ)'),
+      sw('অচেনা মানুষ আলাদা অ্যালার্ম', 'stranger', 'যাদের নাম দেওয়া বা allowed করা নেই তারা এলে সাইরেনসহ "⚠️ অচেনা মানুষ" অ্যালার্ম। Allowed ব্যক্তি এলে নামসহ ছবি যায়, সাইরেন বাজে না। CCTV গ্রুপের ছবিতে চেপে ধরে নাম/allowed দিন'),
+      sw('🔊 ভয়েস সতর্কবাণী (সার্ভার ফোন নিজে বলবে)', 'voice', 'চালু থাকলে Allowed নয় এমন কাউকে (বা কোনো মানুষ) ক্যামেরার সামনে পেলে CCTV ফোন নিজেই জোরে বাংলায় বলবে "সতর্কতা! আপনি অনুমতি ছাড়া প্রবেশ করেছেন, সবকিছু রেকর্ড হচ্ছে, বেরিয়ে যান"। রেকর্ডিং ও অ্যালার্ম আগের মতোই চলবে। ফোনে বাংলা TTS ভয়েস (Google TTS) থাকতে হবে, না থাকলে ইংরেজিতে বলবে'),
+      cfg.voice ? vt.row : null,
+      cfg.voice ? h('div', { class: 'seg' },
+        h('button', { type: 'button', class: 'on', text: 'কথা সেভ', onclick: function () { setCfg({ voiceText: vt.inp.value }).then(function (j) { if (j) toast('সতর্কবাণী সেভ হয়েছে'); }); } }),
+        h('button', { type: 'button', text: 'ডিফল্টে ফেরান', onclick: function () { setCfg({ voiceText: '' }).then(buildPanel); } })) : null,
+      sw('লাইন ক্রস (ঢোকা/পার হওয়া)', 'lineCross', 'শুধু "শুধু মানুষ" মোডে। চালু থাকলে ছবির মাঝের লাইন নির্বাচিত দিকে পার হলেই অ্যালার্ম, অন্য কিছুতে নয়'),
+      cfg.lineCross ? seg('লাইন পার হওয়ার দিক', 'ছবির মাঝের লাইন', [['lr', 'বাম → ডান'], ['rl', 'ডান → বাম']], cfg.lineDir || 'lr',
+        function (v) { setCfg({ lineDir: v }).then(buildPanel); }) : null,
+      sw('ঘোরাঘুরি / দাঁড়িয়ে থাকা', 'loiter', 'শুধু "শুধু মানুষ" মোডে। কেউ নির্বাচিত সময়ের বেশি সামনে থাকলে আলাদা সতর্কতা'),
+      cfg.loiter ? seg('কতক্ষণের বেশি', 'এর বেশি সময় থাকলে অ্যালার্ম', [[10, '১০ সে.'], [20, '২০ সে.'], [30, '৩০ সে.'], [60, '১ মি.']], cfg.loiterSecs || 20,
+        function (v) { setCfg({ loiterSecs: v }).then(buildPanel); }) : null,
+      sw('জীবজন্তু (বিড়াল/কুকুর)', 'objAnimal', 'মানুষ ছাড়া শুধু প্রাণী নতুন করে এলে অ্যালার্ম (সাইরেন সহ)'),
+      sw('গাড়ি / মোটরসাইকেল', 'objVehicle', 'নতুন করে কোনো যানবাহন ছবিতে এলে অ্যালার্ম (সাইরেন সহ)'),
+      sw('ব্যাগ / প্যাকেজ রেখে যাওয়া', 'objBag', 'শুধু "শুধু মানুষ" মোডে। মানুষ ছাড়া ব্যাগ ২০ সেকেন্ডের বেশি একই জায়গায় পড়ে থাকলে অ্যালার্ম'),
+      sec('📸 ছবি, ভিডিও ও সতর্কতা (প্রতিটার আলাদা সুইচ)'),
+      sw('ছবিতে বক্স ও সময়', 'photoBox', 'অ্যালার্মের ছবিতে মানুষের চারপাশে লাল বক্স এবং তারিখ-সময় লেখা থাকবে'),
+      sw('একসাথে ৩টা ছবি', 'photoMulti', 'অ্যালার্মের পর আরও ২টা ছবি (আলাদা মেসেজ, সাইরেন ছাড়া) আসবে'),
+      sw('আগে-পরের ভিডিও ক্লিপ', 'clip', 'অ্যালার্মের ৬ সেকেন্ড আগে থেকে ৮ সেকেন্ড পর পর্যন্ত ছোট ভিডিও CCTV গ্রুপে আসবে (ক্যামেরা ফোন প্রতি আধ সেকেন্ডে ছবি জমায়, ব্যাটারি একটু বেশি লাগে)'),
+      sw('ব্যাটারি / নেট সতর্কতা', 'devWarn', 'ক্যামেরা ফোনের ব্যাটারি ২০% ও ১০% এ নামলে (চার্জে না থাকলে) এবং ওয়াই-ফাই চলে গেলে মেসেজ'),
+      sw('ক্যামেরা অফলাইন সতর্কতা', 'offlineWarn', 'ক্যামেরা অ্যাপ নিজে নিজে বন্ধ বা সংযোগ হারালে (ফোন বন্ধ, অ্যাপ কিল) ১.৫ মিনিটের মধ্যে CCTV গ্রুপে সতর্কতা, ফিরলে আরেকটা। সার্ভার ফোন চালু থাকলে কাজ করে; আপনি নিজে ক্যামেরা বন্ধ করলে আসে না'),
+      sw('অ্যালার্মের ছবি পাঠান', 'motionPhoto', 'ধরা পড়ার মুহূর্তের ছবি CCTV গ্রুপে যাবে (জমা হয়ে ফোন থেকে মুছে যায়)'),
+      sw('নড়াচড়ায় ক্যামেরা ফোনের লাইট জ্বালান', 'motionTorch', 'পেছনের ক্যামেরায় কাজ করে; জ্বলার পর নিজে নিভে যায় (বারবার জ্বলে না)'),
+      seg('সংবেদনশীলতা', 'কম = শুধু বড় অংশ/নড়াচড়া, বেশি = একটু ছোট অংশও ধরবে (হাত/মাথার মতো ছোট অংশ কখনোই না)', [['low', 'কম'], ['mid', 'মাঝারি'], ['high', 'বেশি']], cfg.motionSens || 'mid',
+        function (v) { setCfg({ motionSens: v }).then(buildPanel); }),
+      seg('লাইট কতক্ষণ জ্বলবে', 'জ্বলে ওঠার পর', [[3, '৩ সে.'], [10, '১০ সে.'], [20, '২০ সে.'], [60, '১ মি.']], cfg.motionHold || 3,
+        function (v) { setCfg({ motionHold: v }).then(buildPanel); }),
+      seg('মেসেজের বিরতি', 'একটানা নড়াচড়ায় কত সময় পরপর মেসেজ', [[10, '১০ সে.'], [30, '৩০ সে.'], [60, '১ মি.'], [180, '৩ মি.'], [300, '৫ মি.']], cfg.motionGap || 60,
+        function (v) { setCfg({ motionGap: v }).then(buildPanel); }),
+      sec('রেকর্ডিং (WebRTC মোডে)'),
+      sw('রেকর্ডিং', 'rec', 'চালু থাকলে রেকর্ড হয়ে CCTV গ্রুপে চলে যায় ও নোটিফিকেশন আসে। বন্ধ থাকলে একদমই রেকর্ড হয় না'),
+      sw('সময়সূচি', 'sched', 'চালু করলে শুধু নিচের সময়ের মধ্যে রেকর্ড হবে (সময় ক্যামেরা ফোনের ঘড়ি অনুযায়ী)। বন্ধ থাকলে সবসময় রেকর্ড হয়'),
+      cfg.sched ? timeRow('শুরু', 'from') : null,
+      cfg.sched ? timeRow('শেষ', 'to') : null,
+      sec('আপলোড'),
+      sw('শুধু Wi-Fi তে আপলোড', 'upWifi', 'মোবাইল ডাটা বাঁচবে'),
+      sw('শুধু চার্জে থাকলে আপলোড', 'upCharging', 'ব্যাটারি বাঁচবে'),
+      sec('ইন্টারকম'),
+      sw('ইন্টারকম (কথা বলা)', 'intercom', 'আপনার মাইকের কথা ক্যামেরা ফোনের স্পিকারে বাজবে')
+    ]);
+    var tu = field('TURN সার্ভার (url)', 'turnUrls', 'turn:example.com:3478, turns:example.com:443?transport=tcp');
+    var tn = field('TURN ইউজারনেম', 'turnUser', 'username');
+    var tp = field('TURN পাসওয়ার্ড', 'turnPass', 'password', 'password');
+    add(panel, [
+      sec('মোবাইল ডাটায় WebRTC (TURN)'),
+      sw('TURN সার্ভার চালু', 'turnOn', 'মোবাইল ডাটায় WebRTC চলার জন্য। বন্ধ থাকলে শুধু সরাসরি সংযোগ (কাজ নাও করতে পারে)'),
+      h('div', { class: 'pnote', text: 'খালি রাখলে ফ্রি পাবলিক সার্ভার (Open Relay) ব্যবহার হয়। না চললে নিজের TURN (metered.ca, Cloudflare, coturn) এখানে দিন। ভিডিও এনক্রিপ্টেড থাকে, রিলে শুধু পার করে দেয়।' }),
+      tu.row, tn.row, tp.row,
+      h('div', { class: 'seg' },
+        h('button', { type: 'button', class: 'on', text: 'সেভ', onclick: function () {
+          setCfg({ turnUrls: tu.inp.value, turnUser: tn.inp.value, turnPass: tp.inp.value }).then(function (j) {
+            if (!j) return;
+            toast('TURN সেভ হয়েছে');
+            if (kind === 'rtc') setTimeout(function () { if (alive && kind === 'rtc') { rtcTries = 0; rtcStart(); } }, 2500);   // new connection uses the new list
+          });
+        } }),
+        h('button', { type: 'button', text: 'ডিফল্টে ফেরান', onclick: function () { setCfg({ turnUrls: '', turnUser: '', turnPass: '' }).then(buildPanel); } })),
+      h('div', { class: 'pgap' })
+    ]);
+    panel.scrollTop = keep;
+  }
+  /* one long download: pictures arrive one after another, like a video call */
+  function stream() {
+    ctl = new AbortController();
+    var first = false, timer = setTimeout(function () { if (!first) ctl.abort(); }, 9000), buf = new Uint8Array(0);
+    fetch(base + '/tel/cam/stream', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store', signal: ctl.signal })
+      .then(function (r) {
+        if (r.status === 401) { loggedOut(); throw 'stop'; }
+        if (r.status === 404) { say('সার্ভার ফোনের JS Server অ্যাপ আপডেট করে সার্ভার আবার চালু করুন।'); throw 'wait'; }
+        if (!r.ok || !r.body || !r.body.getReader || (r.headers.get('Content-Type') || '').indexOf('x-cam') < 0) {
+          if (r.ok && (r.headers.get('Content-Type') || '').indexOf('json') >= 0) { say(offText); got = 0; throw 'wait'; }
+          throw 'nostream';
+        }
+        var rd = r.body.getReader(), sid = r.headers.get('X-Sid') || '', n = 0, acking = false;
+        function ack() {                                   // tell the phone how many pictures arrived, so it never sends too far ahead
+          if (!sid || acking) return;
+          acking = true;
+          fetch(base + '/tel/cam/ack?sid=' + encodeURIComponent(sid) + '&n=' + n, { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' })
+            .catch(function () {}).then(function () { acking = false; });
+        }
+        return (function pump() {
+          return rd.read().then(function (x) {
+            if (!alive) { try { ctl.abort(); } catch (e) {} return; }
+            if (x.done) { clearTimeout(timer); throw first ? 'again' : 'nostream'; }
+            buf = buf.length ? cat(buf, x.value) : x.value;
+            while (buf.length >= 7) {
+              var dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength), len = dv.getUint32(0);
+              if (len > 3145728) throw 'nostream';
+              if (buf.length < 7 + len) break;
+              var rt = dv.getUint16(4), sd = buf[6] === 1 ? 'front' : 'back';
+              var blob = new Blob([buf.slice(7, 7 + len)], { type: 'image/jpeg' });
+              buf = buf.slice(7 + len);
+              first = true; fails = 0; clearTimeout(timer);
+              show(blob, rt, sd);
+              n++; if (n % 2 === 0) ack();
+            }
+            return pump();
+          });
+        })();
+      })
+      .catch(function (e) {
+        clearTimeout(timer);
+        if (!alive || e === 'stop') return;
+        if (e === 'wait') { kind = ''; return next(3000); }
+        if (e === 'again') return next(300);
+        if (first) return next(500);
+        if (++fails >= 2) { mode = 'poll'; fails = 0; return next(0); }       // the link does not stream: one picture per request instead
+        next(800);
+      });
+  }
+  /* fallback: one picture per request (works through any proxy, but slower) */
+  function poll() {
+    ctl = new AbortController();
+    var to = setTimeout(function () { ctl.abort(); }, 20000);
+    fetch(base + '/tel/cam/frame?seq=' + seq, { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store', signal: ctl.signal })
+      .then(function (r) {
+        clearTimeout(to);
+        if (r.status === 401) { loggedOut(); throw 'stop'; }
+        if (r.status === 404) { say('সার্ভার ফোনের JS Server অ্যাপ আপডেট করে সার্ভার আবার চালু করুন।'); throw 'wait'; }
+        if (r.status === 204) { var s0 = +r.headers.get('X-Seq'); if (s0) seq = s0; return null; }
+        if ((r.headers.get('Content-Type') || '').indexOf('image/jpeg') < 0) { say(offText); got = 0; throw 'wait'; }
+        var s = +r.headers.get('X-Seq') || 0, rt = +r.headers.get('X-Rot') || 0, cm = r.headers.get('X-Cam') || '';
+        return r.blob().then(function (b) { return { b: b, s: s, r: rt, c: cm }; });
+      })
+      .then(function (f) {
+        if (!alive) return;
+        if (f) { seq = f.s; show(f.b, f.r, f.c); }
+        next(30);
+      })
+      .catch(function (e) {
+        clearTimeout(to);
+        if (!alive || e === 'stop') return;
+        if (e === 'wait') { mode = 'stream'; kind = ''; return next(3000); }
+        if (!got || Date.now() - got > 6000) say('সংযোগ নেই, আবার চেষ্টা হচ্ছে…');
+        next(2000);
+      });
+  }
+  run();
+}
+/* ---------- remote screen: watch the server phone's screen live and touch / type on it (owner only; the phone's own switches decide) ---------- */
+function openRemote() {
+  var alive = true, seq = 0, ctl = null, info = null, lastUrl = '', frameT = 0, infoT = 0, gotAt = 0, down = null;
+  var img = h('img', { class: 'camimg', alt: 'Phone screen', draggable: false });
+  img.style.maxWidth = '100%'; img.style.maxHeight = '100%'; img.style.touchAction = 'none'; img.style.userSelect = 'none'; img.style.visibility = 'hidden';
+  var msg = h('div', { class: 'cammsg', text: 'ফোনের স্ক্রিন খোঁজা হচ্ছে…' });
+  var stage = h('div', { class: 'camstage' }, img, msg);
+  var bar = h('div', { class: 'camctl' });
+  var info1 = h('div', { class: 'caminfo', text: '' });
+  var el = h('div', { class: 'full cam' });
+  var l = layer(el, function () { alive = false; clearTimeout(frameT); clearInterval(infoT); if (ctl) ctl.abort(); if (lastUrl) URL.revokeObjectURL(lastUrl); });
+  var txt = h('input', { type: 'text', placeholder: 'ফোনে টাইপ করুন…', maxlength: 200, 'aria-label': 'Type on phone' });
+  txt.style.cssText = 'flex:1;min-width:120px;padding:8px 12px;border-radius:18px;border:0;background:#ffffff1a;color:#fff;font-size:14px';
+  function cbtn(label, fn) { return h('button', { type: 'button', text: label, onclick: fn }); }
+  function say(t) { msg.textContent = t; msg.hidden = !t; img.style.visibility = t ? 'hidden' : 'visible'; }
+  function send(c) {
+    if (!base) return;
+    fetch(base + '/tel/scr/input', { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify(c), cache: 'no-store' })
+      .then(function (r) {
+        if (r.status === 401) { loggedOut(); return; }
+        if (r.status === 403) { toast('ফোনে \"ইনপুট দিতে দিন\" বন্ধ আছে (বা Accessibility চালু নেই)'); }
+      }).catch(function () {});
+  }
+  function key(k) { return function () { send({ t: 'key', k: k }); }; }
+  bar.appendChild(cbtn('◀ Back', key('back')));
+  bar.appendChild(cbtn('⬤ Home', key('home')));
+  bar.appendChild(cbtn('▢ Recents', key('recents')));
+  bar.appendChild(cbtn('🔔', key('notif')));
+  bar.appendChild(cbtn('🔒', key('lock')));
+  var dimB = cbtn('🌑 ডিসপ্লে অফ', function () { send({ t: 'dim', on: !(info && info.dim) }); setTimeout(status, 1500); });
+  bar.appendChild(dimB);
+  bar.appendChild(txt);
+  bar.appendChild(cbtn('পাঠান', function () { if (!txt.value) return; send({ t: 'text', s: txt.value }); txt.value = ''; }));
+  bar.appendChild(cbtn('⌫', function () { send({ t: 'text', s: '', del: true }); }));
+  txt.onkeydown = function (e) { if (e.key === 'Enter') { if (txt.value) send({ t: 'text', s: txt.value }); txt.value = ''; } };
+  add(el, [h('div', { class: 'camtop', text: '🖥 ফোন কন্ট্রোল' }), ib('close', 'Close', l.close, 'x'), stage, bar, h('div', { class: 'camfoot' }, info1)]);
+
+  function rel(e) {
+    var r = img.getBoundingClientRect();
+    return { x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y: Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) };
+  }
+  img.addEventListener('pointerdown', function (e) { e.preventDefault(); try { img.setPointerCapture(e.pointerId); } catch (x) {} var p = rel(e); down = { x: p.x, y: p.y, cx: e.clientX, cy: e.clientY, t: Date.now() }; });
+  img.addEventListener('pointerup', function (e) {
+    if (!down) return; e.preventDefault();
+    var p = rel(e), dt = Date.now() - down.t, dist = Math.hypot(e.clientX - down.cx, e.clientY - down.cy);
+    var d0 = down; down = null;
+    if (dist < 12) send({ t: dt > 550 ? 'long' : 'tap', x: d0.x, y: d0.y });
+    else send({ t: 'swipe', x1: d0.x, y1: d0.y, x2: p.x, y2: p.y, ms: Math.max(120, Math.min(1200, dt)) });
+  });
+  img.addEventListener('pointercancel', function () { down = null; });
+  img.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  function status() {
+    if (!alive || !base) return;
+    fetch(base + '/tel/scr/info', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' })
+      .then(function (r) { if (r.status === 401) { loggedOut(); throw 'stop'; } if (r.status === 404) throw 'old'; if (r.status === 403) throw 'owner'; return r.json(); })
+      .then(function (j) {
+        info = j; dimB.textContent = j.dim ? '🌕 ডিসপ্লে অন' : '🌑 ডিসপ্লে অফ';
+        info1.textContent = (j.live ? '🟢 লাইভ' : '⚪ স্ক্রিন বন্ধ') + ' · ' + (j.input ? 'ইনপুট চালু ✅' : j.inputAllowed ? 'Accessibility চালু নেই ⚠' : 'ইনপুট বন্ধ ❌');
+      })
+      .catch(function (e) {
+        if (e === 'old') say('সার্ভার ফোনের JS Server অ্যাপ আপডেট করে সার্ভার আবার চালু করুন।');
+        else if (e === 'owner') say('শুধু মালিক (Controller) পারবেন।');
+      });
+  }
+  function next(ms) { clearTimeout(frameT); if (alive) frameT = setTimeout(frame, ms); }
+  function frame() {
+    if (!alive || !base) return next(1500);
+    ctl = new AbortController();
+    var to = setTimeout(function () { ctl.abort(); }, 20000);
+    fetch(base + '/tel/scr/frame?seq=' + seq, { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store', signal: ctl.signal })
+      .then(function (r) {
+        clearTimeout(to);
+        if (r.status === 401) { loggedOut(); throw 'stop'; }
+        if (r.status === 404 || r.status === 403) throw 'wait';
+        if (r.status === 204) { var s0 = +r.headers.get('X-Seq'); if (s0) seq = s0; return null; }
+        if ((r.headers.get('Content-Type') || '').indexOf('image/jpeg') < 0) return r.json().catch(function () { return {}; }).then(function (j) { throw { off: true, j: j }; });
+        var s = +r.headers.get('X-Seq') || 0;
+        return r.blob().then(function (b) { return { b: b, s: s }; });
+      })
+      .then(function (f) {
+        if (!alive) return;
+        if (f) {
+          seq = f.s; gotAt = Date.now();
+          var u = URL.createObjectURL(f.b), old = lastUrl; lastUrl = u; img.src = u; if (old) setTimeout(function () { URL.revokeObjectURL(old); }, 500);
+          say('');
+        }
+        next(20);
+      })
+      .catch(function (e) {
+        clearTimeout(to);
+        if (!alive || e === 'stop') return;
+        if (e && e.off) {
+          seq = 0;
+          if (!info || !info.app) say('ফোনের JS Server অ্যাপ সাড়া দিচ্ছে না।\nঅ্যাপ চালু আছে কিনা দেখুন, আর অ্যাপ আপডেটের পর সার্ভার একবার বন্ধ করে চালু করুন।');
+          else if (e.j && e.j.share) say('স্ক্রিন শেয়ার চালু, ছবি আসার অপেক্ষা…');
+          else say('স্ক্রিন শেয়ার বন্ধ আছে।\n' + ((e.j && e.j.err) || (info && info.err) ? 'কারণ: ' + ((e.j && e.j.err) || info.err) + '\n' : '') + 'সার্ভার ফোনে Server পেজ → \"স্ক্রিন শেয়ার\" আবার টিক দিন।');
+          return next(e.j && e.j.share ? 300 : 2000);
+        }
+        if (e === 'wait') { say('সার্ভার ফোনের JS Server অ্যাপ আপডেট করে সার্ভার আবার চালু করুন।'); return next(4000); }
+        if (!gotAt || Date.now() - gotAt > 6000) say('সংযোগ নেই, আবার চেষ্টা হচ্ছে…');
+        next(2000);
+      });
+  }
+  status(); infoT = setInterval(status, 3000);
+  frame();
 }
 function askText(title, value, okLabel, fn) {
   var d = dialog(title), inp = h('input', { type: 'text', value: value, maxlength: 40, 'aria-label': title });
@@ -831,7 +1893,7 @@ function renderChat() {
   var head = h('div', { class: 'chead' }, ib('back', 'Back', back), headAv,
     h('div', { class: 'grow', onclick: function () { if (isGroup(p)) groupInfo(p); } }, headName, headSub),
     isGroup(p) ? ib('people', 'Group info', function () { groupInfo(p); })
-      : [ib('video', 'Video call', function () { startCall(p, true); }), ib('phone', 'Voice call', function () { startCall(p, false); })],
+      : p === 'helper' ? null : [ib('video', 'Video call', function () { startCall(p, true); }), ib('phone', 'Voice call', function () { startCall(p, false); })],
     ib('more', 'Chat menu', function () { chatMenu(p); }));
   var msgs = h('div', { id: 'msgs' });
   var upInfo = h('span', { class: 'grow' }), up = h('div', { class: 'strip', hidden: true }, upInfo);
@@ -874,7 +1936,7 @@ function renderChat() {
       if (pending.length >= 20) return;
       pending.push(f);
     });
-    if (big) toast(big + 'টি ফাইল খুব বড়, বাদ দেওয়া হয়েছে। সর্বোচ্চ ' + Math.round(S.maxFile / 1048576) + ' MB।');
+    if (big) toast(big + 'টি ফাইল খুব বড়, বাদ দেওয়া হয়েছে। সর্বোচ্চ ' + fmtSize(S.maxFile) + '।');
     if (arr.length + pending.length > 20 && pending.length >= 20) toast('একবারে সর্বোচ্চ ২০টি ফাইল।');
     showPending();
   }
@@ -895,7 +1957,7 @@ function renderChat() {
   msgs.ondragover = function (e) { e.preventDefault(); };
   msgs.ondrop = function (e) { e.preventDefault(); addPending(e.dataTransfer.files); };
   function attachMenu() {
-    var d = dialog('Share', 'Photos, videos, audio or any file (up to ' + Math.round(S.maxFile / 1048576) + ' MB).');
+    var d = dialog('Share', 'Photos, videos, audio or any file (up to ' + fmtSize(S.maxFile) + ').');
     [['🖼  Photo', 'image/*'], ['🎬  Video', 'video/*'], ['🎵  Audio', 'audio/*'], ['📎  Document', '']].forEach(function (x) {
       d.btn(x[0], 'ghost', function () { file.accept = x[1]; file.click(); });
     });
@@ -968,18 +2030,24 @@ function bubble(m) {
   if (m.fw && !m.del) b.appendChild(h('div', { class: 'fw', text: '↪ Forwarded' }));
   if (m.rt && !m.del) b.appendChild(h('div', { class: 'quote' }, h('b', { text: m.rn === nameOf(me) ? 'You' : m.rn }), h('span', { text: m.rt })));
   var f = m.file;
+  if (m.del && m.cid && SENT[m.cid]) dropSent(m.cid);
   if (m.del) b.appendChild(h('div', { class: 'gone', text: '🚫 This message was deleted' }));
   else if (m.type === 'call') b.appendChild(callRow(m, mine));
+  else if (f && sentOf(m)) b.appendChild(sentMedia(m, f, sentOf(m)));
+  else if (f && f.driveId && !f.stored && m.type === 'image') b.appendChild(dImg(f));
   else if (f && f.driveId && !f.stored) {                      // on Drive: play / download from there
-    if (m.type === 'video' || m.type === 'audio') b.appendChild(h('iframe', { src: driveUrl(f) + '/preview', allow: 'autoplay; fullscreen', allowfullscreen: true, style: 'height:' + (m.type === 'audio' ? 90 : 162) + 'px' }));
-    b.appendChild(fileCard(driveUrl(f) + '/view', f));
+    if (NATIVE) b.appendChild(driveBubble(m, f));
+    else if (m.type === 'video') b.appendChild(dlVideoCard(f));
+    else if (m.type === 'audio') b.appendChild(audioRow(m));
+    else b.appendChild(fileCardAuto(driveDl(f), f, driveDl(f)));
   } else if (f && f.local) {
     b.appendChild(localMedia(m, f));
   } else if (f) {
-    if (m.type === 'image') b.appendChild(h('img', { class: 'pic', loading: 'lazy', alt: f.name, src: fileUrl(f), onclick: function () { showImage(fileUrl(f)); } }));
+    if (m.type === 'image') b.appendChild(h('img', { class: 'pic', loading: 'lazy', alt: f.name, src: mediaSrc(f), onclick: function () { showImage(mediaSrc(f)); } }));
     else if (m.type === 'audio') b.appendChild(audioRow(m));
-    else if (m.type === 'video') b.appendChild(videoCard(fileUrl(f), f));
-    else b.appendChild(fileCard(fileUrl(f) + '?dl=1', f));
+    else if (m.type === 'video') b.appendChild(f.driveId ? dlVideoCard(f) : videoCard(fileUrl(f), f));
+    else if (NATIVE) b.appendChild(driveBubble(m, f));                  // file kept on the server phone: tap = saved on this phone too
+    else b.appendChild(fileCardAuto(fileUrl(f) + '?dl=1', f, fileUrl(f)));
   }
   if (m.text && m.type !== 'call' && !m.del) b.appendChild(h('div', { class: 'txt' }, linkify(m.text)));
   var meta = h('div', { class: 'meta' }, inSet(L.starred, m.id) ? '⭐ ' : null, m.del ? null : m.waiting ? (m.rec && m.rec.q === 'file' ? progSpan(m) : null) : whereTag(m.file, !!m.file), h('span', { text: timeStr(m.ts) }));
@@ -995,31 +2063,403 @@ function bubble(m) {
   b.addEventListener('dblclick', function () { msgMenu(m); });
   return row;
 }
+/* Videos kept on Drive: tap = download the whole file first (4 parallel pieces, with progress), then play it from memory.
+   Drive links cannot be played or read straight from a web page, so the download goes through the server phone (/files/ or /tel/dlf/). */
+var VB = {};                                                  // downloaded videos for this session: key -> blob url
+function vkey(f) { return String(f.driveId || f.stored || f.name || ''); }
+function vsrc(f) { return f.stored ? fileUrl(f) : isCld(f.driveId) ? cldUrl(f.driveId) : (base || '') + '/tel/dlf/' + encodeURIComponent(f.driveId); }
+function vmime(f) {
+  var e = (/\.([a-z0-9]{1,5})$/i.exec(f.name || f.stored || '') || [])[1];
+  return { mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime', '3gp': 'video/3gpp', mkv: 'video/x-matroska' }[(e || '').toLowerCase()] || 'video/mp4';
+}
+var DTOK = null, DIRECT_OFF = false;                           // TEST: Google token for straight-from-Drive downloads; DIRECT_OFF once Google refused (then the phone / tunnel path is used)
+var VP = {};                                                  // half downloaded videos: key -> { total, chunks, live } (a tap again goes on from there)
+function vpct(key) { var p = VP[key]; if (!p || !p.total) return 0; var s = 0; p.chunks.forEach(function (c) { s += c.size; }); return Math.min(99, Math.floor(s * 100 / p.total)); }
+function vfetch(f, onProg, ctl) {
+  /* The file comes in 2 MB pieces, 4 at a time. A piece that fails or stalls (10 s, 25 s through the tunnel) is asked for again (up to 6 times, with a pause), the pieces
+     already there are kept, and it never switches to "play while loading" - the video plays only when every byte is here. */
+  var url = vsrc(f), key = vkey(f), head = token && !isCld(f.driveId) ? { Authorization: 'Bearer ' + token } : {}, total = +f.size || 0, CH = 2097152;
+  var viaTunnel = /lhr\.life|serveo/i.test(location.hostname + (base || ''));   // free SSH tunnel: one slow shared line, so fewer pieces at once and more patience
+  var STALL = viaTunnel ? 25000 : 10000, PAR = viaTunnel ? 2 : 4;
+  var dir = null, useDirect = false;
+  function target() { return useDirect ? 'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(f.driveId) + '?alt=media' : url; }
+  function pickDirect() {                                      // ask the server phone for a Google token (a tiny request), then read the file from Google itself
+    if (DIRECT_OFF || !f.driveId || f.stored || isCld(f.driveId)) return Promise.resolve();
+    if (DTOK && DTOK.exp - Date.now() > 120000) { dir = DTOK; useDirect = true; ctl.direct = true; return Promise.resolve(); }
+    return fetch((base || '') + '/tel/dltoken/' + encodeURIComponent(f.driveId), { headers: head, cache: 'no-store', signal: ctl.signal })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && j.token) { DTOK = { token: j.token, exp: j.exp }; dir = DTOK; useDirect = true; ctl.direct = true; } })
+      .catch(function () { });
+  }
+  function lostDirect() { useDirect = false; DIRECT_OFF = true; ctl.direct = false; }   // Google said no (CORS / token): carry on through the server phone
+  var NORANGE = { norange: true }, halted = false;
+  function isAbort(e) { return !!e && e.name === 'AbortError' && ctl.signal.aborted; }       // the person paused it (a stalled piece is aborted by us: that is a retry, not a stop)
+  function abortErr() { var e = new Error('abort'); e.name = 'AbortError'; return e; }
+  function wait(ms) {
+    return new Promise(function (ok, no) {
+      if (ctl.signal.aborted) return no(abortErr());
+      var t = setTimeout(ok, ms);
+      ctl.signal.addEventListener('abort', function () { clearTimeout(t); no(abortErr()); });
+    });
+  }
+  function readBody(r, cb, poke) {
+    if (!r.body || !r.body.getReader) return r.blob().then(function (b) { cb(b.size); return b; });
+    var rd = r.body.getReader(), parts = [], g = 0;
+    return (function pump() {
+      return rd.read().then(function (x) {
+        if (x.done) return new Blob(parts);
+        parts.push(x.value); g += x.value.length; cb(g); if (poke) poke();
+        return pump();
+      });
+    })();
+  }
+  function hdrs(range) {
+    var hd = {}, src = useDirect ? { Authorization: 'Bearer ' + dir.token } : head;
+    Object.keys(src).forEach(function (k) { hd[k] = src[k]; });
+    if (range) hd.Range = range;
+    return hd;
+  }
+  function whole() {                                          // the server gives no byte ranges (or the size is unknown): one stream, 3 tries
+    var tries = 0;
+    function go() {
+      return fetch(target(), { headers: hdrs(''), signal: ctl.signal, cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return readBody(r, function (g) { onProg(g, total); }); })
+        .catch(function (e) { if (isAbort(e)) throw e; if (useDirect) { lostDirect(); return go(); } if (++tries >= 3) throw e; return wait(1500 * tries).then(go); });
+    }
+    return go().then(function (blob) { return new Blob([blob], { type: vmime(f) }); });
+  }
+  if (!total) return pickDirect().then(whole);
+  var st = VP[key] && VP[key].total === total ? VP[key] : (VP[key] = { total: total, chunks: [], live: {} });
+  var n = Math.ceil(total / CH), next = 0;
+  function sofar() {
+    var s = 0;
+    st.chunks.forEach(function (c) { s += c.size; });
+    Object.keys(st.live).forEach(function (k) { s += st.live[k]; });
+    return Math.min(s, total);
+  }
+  function one(i) {
+    var a = i * CH, b = Math.min(total - 1, a + CH - 1), tries = 0;
+    function go() {
+      st.live[i] = 0;
+      var pc = new AbortController(), timer = 0, onUser = function () { pc.abort(); };
+      function poke() { clearTimeout(timer); timer = setTimeout(function () { pc.abort(); }, STALL); }   // 10 s without a single byte: give up on this piece and ask again
+      function done() { clearTimeout(timer); ctl.signal.removeEventListener('abort', onUser); }
+      if (ctl.signal.aborted) return Promise.reject(abortErr());
+      ctl.signal.addEventListener('abort', onUser);
+      poke();
+      return fetch(target(), { headers: hdrs('bytes=' + a + '-' + b), signal: pc.signal, cache: 'no-store' }).then(function (r) {
+        poke();
+        if (r.status === 416) return { past: true };                                     // the file is shorter than the size we were told
+        if (r.status === 200) throw NORANGE;
+        if (r.status !== 206) throw new Error('http ' + r.status);
+        var m = /bytes (\d+)-(\d+)\/(\d+|\*)/.exec(r.headers.get('Content-Range') || '');
+        var want = m ? +m[2] - +m[1] + 1 : b - a + 1;
+        return readBody(r, function (g) { st.live[i] = g; onProg(sofar(), total); }, poke).then(function (blob) {
+          if (blob.size !== want) throw new Error('short piece');
+          return { blob: blob };
+        });
+      }).then(function (x) {
+        done();
+        delete st.live[i]; st.chunks[i] = x.past ? new Blob([]) : x.blob; onProg(sofar(), total);
+      }).catch(function (e) {
+        done();
+        delete st.live[i];
+        if (ctl.signal.aborted) throw abortErr();
+        if (useDirect) { lostDirect(); tries = 0; return go(); }   // the straight-from-Google try failed: same piece again, through the phone
+        if (e === NORANGE || halted) throw e;
+        if (++tries >= 6) throw new Error(e && e.name === 'AbortError' ? 'timeout' : (e && e.message) || 'error');
+        return wait(Math.min(6000, 600 * tries)).then(go);
+      });
+    }
+    return go();
+  }
+  function worker() {
+    if (halted) return Promise.resolve();
+    while (next < n && st.chunks[next]) next++;
+    if (next >= n) return Promise.resolve();
+    var i = next++;
+    return one(i).then(worker);
+  }
+  return pickDirect().then(function () {
+    if (useDirect) { PAR = 4; STALL = 10000; }                  // straight from Google: no slow shared line, so full speed
+    var ws = [];
+    for (var w = 0; w < Math.min(PAR, n); w++) ws.push(worker());
+    return Promise.all(ws);
+  }).then(function () {
+    var blob = new Blob(st.chunks, { type: vmime(f) });
+    delete VP[key];
+    return blob;
+  }).catch(function (e) {
+    halted = true;
+    if (e === NORANGE) { delete VP[key]; return whole(); }
+    throw e;
+  });
+}
+function dlVideoCard(f) {
+  var key = vkey(f), busy = null;
+  function label() { return VB[key] ? '▶ ' + fmtSize(f.size) : VP[key] ? '⏸ ' + vpct(key) + '% · ' + fmtSize(f.size) : '⬇ ' + fmtSize(f.size); }
+  var dur = h('span', { class: 'dur', text: label() });
+  var card = h('div', { class: 'vcard', role: 'button', tabindex: 0, 'aria-label': 'Play video' });
+  function idle() { busy = null; card.classList.remove('ld'); dur.textContent = label(); }
+  function open() {
+    if (VB[key]) return playVideo(VB[key], f.name);
+    if (busy) { busy.abort(); return idle(); }                // a second tap pauses the download (what is already here stays)
+    var ctl = busy = new AbortController();
+    card.classList.add('ld');
+    dur.textContent = '⬇ ' + (VP[key] ? vpct(key) : 0) + '%';
+    vfetch(f, function (g, t) { dur.textContent = '⬇ ' + (ctl.direct ? '⚡ ' : '') + (t ? Math.min(99, Math.floor(g * 100 / t)) + '% · ' : '') + fmtSize(g) + (t ? ' / ' + fmtSize(t) : ''); }, ctl)
+      .then(function (blob) { VB[key] = URL.createObjectURL(blob); idle(); playVideo(VB[key], f.name); })
+      .catch(function (e) {
+        if (e && e.name === 'AbortError') return idle();
+        idle(); toast('ডাউনলোড থেমেছে (' + ((e && e.message) || '?') + ')। আবার চাপলে বাকি অংশ থেকে চলবে');
+      });
+  }
+  card.onclick = open;
+  card.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } };
+  add(card, [h('div', { class: 'pl' }, icon('play')), dur]);
+  return card;
+}
 function videoCard(url, f) {
   var v = h('video', { src: url + '#t=0.1', preload: 'metadata', muted: true, playsinline: true });
   var dur = h('span', { class: 'dur', text: fmtSize(f.size) });
+  var card = h('div', { class: 'vcard ld', role: 'button', tabindex: 0, 'aria-label': 'Play video' });
+  var ready = function () { card.classList.remove('ld'); };
+  v.addEventListener('loadeddata', ready); v.addEventListener('error', ready);
   v.addEventListener('loadedmetadata', function () { if (isFinite(v.duration) && v.duration > 0) dur.textContent = '▶ ' + mmss(v.duration) + ' · ' + fmtSize(f.size); });
-  var open = function () { playVideo(url); };
-  return h('div', { class: 'vcard', role: 'button', tabindex: 0, 'aria-label': 'Play video', onclick: open,
-    onkeydown: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } } },
-    v, h('div', { class: 'pl', text: '▶' }), dur);
+  var open = function () { playVideo(url, f.name); };
+  card.onclick = open;
+  card.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } };
+  add(card, [v, h('div', { class: 'pl' }, icon('play')), dur]);
+  return card;
 }
-/* full-screen player: starts by itself, shows a clear message if the phone cannot play the file */
-function playVideo(url) {
-  var el = h('div', { class: 'full vfull' }), l = layer(el);
-  var v = h('video', { class: 'vbig', src: url, controls: true, autoplay: true, playsinline: true });
-  var err = h('div', { class: 'verr', hidden: true, text: 'ভিডিওটি এখানে চালানো যাচ্ছে না। উপরের ⬇ Save দিয়ে নামিয়ে দেখুন।' });
-  v.onerror = function () { err.hidden = false; };
-  v.onplaying = function () { err.hidden = true; };
-  add(el, [ib('close', 'Close', l.close, 'x'), v, err, h('a', { class: 'dl', href: url + '?dl=1', target: '_blank', rel: 'noopener', text: '⬇ Save' })]);
-  v.play().catch(function () { v.muted = true; v.play().catch(function () {}); });
+/* full-screen player: own controls, double-tap ±10s, drag to seek, speed, swipe down to close */
+function playVideo(url, name) {
+  var isBlob = url.indexOf('blob:') === 0;
+  var el = h('div', { class: 'full vfull' });
+  var v = h('video', { class: 'vbig', src: url, autoplay: true, playsinline: true, preload: 'auto' });
+  var l = layer(el, cleanup);
+  var uiT = null, ripT = null, drag = false, moved = false, lastTap = 0, tapT = null, target = null, si = 0, speeds = [1, 1.25, 1.5, 2];
+  var spin = h('div', { class: 'vspin' }), rip = h('div', { class: 'vrip', hidden: true });
+  var err = h('div', { class: 'verr', hidden: true, text: 'ভিডিওটি এখানে চালানো যাচ্ছে না। উপরের ⬇ দিয়ে নামিয়ে দেখুন।' });
+  var tap = h('div', { class: 'vtap' });
+  var playBtn = h('button', { type: 'button', class: 'vb big', 'aria-label': 'Play / Pause', onclick: toggle }, icon('pause'));
+  var buf = h('i', { class: 'buf' }), cur = h('i', { class: 'cur' }), knob = h('b', { class: 'knob' });
+  var seek = h('div', { class: 'vseek', role: 'slider', 'aria-label': 'Seek' }, buf, cur, knob);
+  var tcur = h('span', { text: '0:00' }), tdur = h('span', { text: '0:00' });
+  var spd = h('button', { type: 'button', class: 'vchip', 'aria-label': 'Speed', text: '1×', onclick: function () {
+    si = (si + 1) % speeds.length; v.playbackRate = speeds[si]; spd.textContent = speeds[si] + '×'; } });
+  var mute = h('button', { type: 'button', class: 'vb', 'aria-label': 'Sound', onclick: function () { v.muted = !v.muted; setMute(); } }, icon('vol'));
+  var fsb = document.fullscreenEnabled ? h('button', { type: 'button', class: 'vb', 'aria-label': 'Full screen', onclick: fsToggle }, icon('full')) : null;
+  var localId = (/^\/_dl\/([\w-]+)/.exec(url) || [])[1];
+  var save = localId
+    ? h('a', { class: 'vb', 'aria-label': 'Open with', href: '#', onclick: function (e) { e.preventDefault(); try { JSApp.dlOpen(decodeURIComponent(localId)); } catch (x) {} } }, icon('dl'))
+    : h('a', { class: 'vb', 'aria-label': 'Save', href: isBlob || url.indexOf('?') >= 0 ? url : url + '?dl=1', download: isBlob ? (name || 'video') : null, target: '_blank', rel: 'noopener' }, icon('dl'));
+  var top = h('div', { class: 'vtop' }, ib('back', 'Close', l.close), h('div', { class: 'vt', text: name || 'Video' }), save);
+  var mid = h('div', { class: 'vmid' },
+    h('button', { type: 'button', class: 'vb', 'aria-label': 'Back 10 seconds', text: '−10', onclick: function () { skip(-10); } }), playBtn,
+    h('button', { type: 'button', class: 'vb', 'aria-label': 'Forward 10 seconds', text: '+10', onclick: function () { skip(10); } }));
+  var bot = h('div', { class: 'vbot' }, h('div', { class: 'vrow' }, tcur, seek, tdur), h('div', { class: 'vrow2' }, mute, spd, h('div', { class: 'sp' }), fsb));
+  var ui = h('div', { class: 'vui' }, top, mid, bot);
+  add(el, [v, tap, spin, rip, err, ui]);
+
+  function toggle() { if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); }
+  function setIcon() { playBtn.textContent = ''; playBtn.appendChild(icon(v.paused ? 'play' : 'pause')); }
+  function setMute() { mute.textContent = ''; mute.appendChild(icon(v.muted ? 'mute' : 'vol')); }
+  function showUi(keep) {
+    el.classList.remove('hide'); clearTimeout(uiT);
+    if (!keep && !v.paused && !drag) uiT = setTimeout(function () { el.classList.add('hide'); }, 3200);
+  }
+  function toggleUi() {
+    if (el.classList.contains('hide')) showUi();
+    else if (!v.paused) { el.classList.add('hide'); clearTimeout(uiT); }
+  }
+  function skip(sec) {
+    var d = isFinite(v.duration) ? v.duration : v.currentTime + sec;
+    v.currentTime = Math.max(0, Math.min(d, v.currentTime + sec));
+    rip.className = 'vrip ' + (sec < 0 ? 'l' : 'r'); rip.textContent = (sec < 0 ? '« ' : '') + Math.abs(sec) + 's' + (sec > 0 ? ' »' : ''); rip.hidden = false;
+    clearTimeout(ripT); ripT = setTimeout(function () { rip.hidden = true; }, 600);
+    paint();
+  }
+  function paint() {
+    if (drag) return;
+    var d = v.duration, r = isFinite(d) && d > 0 ? v.currentTime / d : 0;
+    cur.style.width = knob.style.left = (r * 100) + '%';
+    tcur.textContent = mmss(v.currentTime);
+  }
+  function paintBuf() {
+    var d = v.duration;
+    if (!isFinite(d) || !(d > 0) || !v.buffered.length) return;
+    buf.style.width = (v.buffered.end(v.buffered.length - 1) / d * 100) + '%';
+  }
+  function seekAt(e) {
+    var r = seek.getBoundingClientRect(), p = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), d = v.duration;
+    if (!isFinite(d) || !(d > 0)) return null;
+    cur.style.width = knob.style.left = (p * 100) + '%'; tcur.textContent = mmss(p * d);
+    return p * d;
+  }
+  seek.onpointerdown = function (e) { drag = true; seek.classList.add('on'); try { seek.setPointerCapture(e.pointerId); } catch (x) {} target = seekAt(e); showUi(true); };
+  seek.onpointermove = function (e) { if (drag) target = seekAt(e); };
+  seek.onpointerup = seek.onpointercancel = function () {
+    if (!drag) return; drag = false; seek.classList.remove('on');
+    if (target != null) v.currentTime = target; target = null; showUi();
+  };
+  function fsToggle() {
+    var d = document;
+    if (d.fullscreenElement) { d.exitFullscreen(); try { screen.orientation.unlock(); } catch (e) {} return; }
+    var p = el.requestFullscreen && el.requestFullscreen();
+    if (p && p.then) p.then(function () {
+      if (v.videoWidth > v.videoHeight) try { screen.orientation.lock('landscape').catch(function () {}); } catch (e) {}
+    }).catch(function () { toast('Full screen চালু করা যায়নি'); });
+  }
+  /* tap: show / hide controls · double-tap left or right: ∓10 s · swipe down: close */
+  tap.onclick = function (e) {
+    if (moved) { moved = false; return; }
+    var r = tap.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, t = Date.now();
+    if (t - lastTap < 300 && (x < .38 || x > .62)) { clearTimeout(tapT); lastTap = 0; skip(x < .5 ? -10 : 10); return; }
+    lastTap = t; clearTimeout(tapT); tapT = setTimeout(toggleUi, 260);
+  };
+  var sy = 0, dy = 0, sw = false;
+  tap.addEventListener('touchstart', function (e) { if (e.touches.length !== 1) return; sy = e.touches[0].clientY; dy = 0; sw = true; moved = false; }, { passive: true });
+  tap.addEventListener('touchmove', function (e) {
+    if (!sw) return; dy = e.touches[0].clientY - sy;
+    if (dy > 12) { moved = true; el.style.transition = 'none'; el.style.transform = 'translateY(' + dy + 'px)'; el.style.opacity = Math.max(.3, 1 - dy / 500); }
+  }, { passive: true });
+  tap.addEventListener('touchend', function () {
+    if (!sw) return; sw = false; el.style.transition = '';
+    if (dy > 120) l.close(); else { el.style.transform = ''; el.style.opacity = ''; }
+  });
+  ui.addEventListener('click', function () { showUi(); });
+  function key(e) {
+    if (layers[layers.length - 1] !== l) return;
+    if (e.key === ' ' || e.key === 'k') { e.preventDefault(); toggle(); }
+    else if (e.key === 'ArrowLeft') skip(-5); else if (e.key === 'ArrowRight') skip(5);
+    else if (e.key === 'm') { v.muted = !v.muted; setMute(); } else if (e.key === 'f' && fsb) fsToggle();
+  }
+  document.addEventListener('keydown', key);
+  function cleanup() {
+    document.removeEventListener('keydown', key); clearTimeout(uiT); clearTimeout(ripT); clearTimeout(tapT);
+    try { v.pause(); } catch (e) {}
+    if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) {} }
+    try { screen.orientation.unlock(); } catch (e) {}
+  }
+  v.onplay = v.onpause = function () { setIcon(); showUi(v.paused); };
+  v.onplaying = function () { spin.hidden = true; err.hidden = true; setIcon(); };
+  v.onwaiting = function () { spin.hidden = false; };
+  v.oncanplay = function () { spin.hidden = true; };
+  v.onloadedmetadata = function () { if (isFinite(v.duration)) tdur.textContent = mmss(v.duration); };
+  v.ondurationchange = v.onloadedmetadata;
+  v.ontimeupdate = paint; v.onprogress = paintBuf;
+  v.onended = function () { setIcon(); showUi(true); };
+  v.onerror = function () { spin.hidden = true; err.hidden = false; showUi(true); };
+  var p0 = v.play();
+  if (p0 && p0.catch) p0.catch(function () { v.muted = true; setMute(); var p1 = v.play(); if (p1 && p1.catch) p1.catch(function () { spin.hidden = true; setIcon(); showUi(true); }); });
+  showUi();
 }
 /* where a piece of data lives: on the phone's server, on Google Drive, or on its way to Drive */
-var WHERE = { phone: ['📱', 'Server', 'ফোনের server এ আছে'], drive: ['☁', 'Drive', 'Google Drive এ আছে'], wait: ['⏳', 'Drive এ যাচ্ছে', 'এখন server এ আছে, Drive এ পাঠানো হচ্ছে'] };
+var WHERE = { phone: ['', '', ''], drive: ['', '', ''], wait: ['⏳', 'Sending', 'পাঠানো হচ্ছে'] };
 function whereOf(file) { return file && file.driveId ? 'drive' : file && file.stored && S.drive ? 'wait' : 'phone'; }
 function whereTag(file, withWord) {
   var k = whereOf(file), w = WHERE[k];
   return h('span', { class: 'loc ' + k, title: w[2], 'aria-label': w[2], text: w[0] + (withWord ? ' ' + w[1] : '') });
+}
+/* ---------- PDF: opens inside the chat (pdf.js is bundled in the app, so it works offline) ---------- */
+var PDFV = '3.11.174', PDFP = null, THUMB = {};
+function isPdf(f, mime) { return /\.pdf$/i.test((f && f.name) || '') || /pdf/i.test(mime || ''); }
+function loadPdfJs() {
+  if (PDFP) return PDFP;
+  var cdn = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/' + PDFV + '/', srcs = [
+    { js: '/telephone/pdfjs/pdf.min.js', worker: '/telephone/pdfjs/pdf.worker.min.js' },
+    { js: cdn + 'pdf.min.js', worker: cdn + 'pdf.worker.min.js' }];
+  PDFP = new Promise(function (res, rej) {
+    (function go(i) {
+      if (window.pdfjsLib) return res(window.pdfjsLib);
+      if (i >= srcs.length) return rej(new Error('pdfjs'));
+      var sc = document.createElement('script'); sc.src = srcs[i].js;
+      sc.onload = function () {
+        if (!window.pdfjsLib) return go(i + 1);
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = srcs[i].worker; res(window.pdfjsLib);
+      };
+      sc.onerror = function () { sc.remove(); go(i + 1); };
+      document.head.appendChild(sc);
+    })(0);
+  });
+  PDFP.catch(function () { PDFP = null; });
+  return PDFP;
+}
+function openPdf(url, name, onFail) {
+  var doc = null, zoom = 1, ratio = 1.414, io = null, dead = false;
+  var box = h('div', { class: 'pdfbox' }), pg = h('span', { class: 'pgn', text: '' });
+  var el = h('div', { class: 'full pdfv' });
+  var l = layer(el, function () { dead = true; if (io) io.disconnect(); if (doc) try { doc.destroy(); } catch (e) {} });
+  var localId = (/^\/_dl\/([\w-]+)/.exec(url) || [])[1];
+  var open = localId ? ib('dl', 'Open with', function () { try { JSApp.dlOpen(decodeURIComponent(localId)); } catch (x) {} }) : null;
+  function zbtn(t, k) { return h('button', { type: 'button', class: 'ib', 'aria-label': t, text: t, style: 'font-size:22px', onclick: function () { zoom = Math.max(0.6, Math.min(3, zoom * k)); if (doc) build(); } }); }
+  add(el, [h('div', { class: 'pdft' }, ib('back', 'Close', l.close), h('div', { class: 'vt', text: name || 'PDF' }), pg, zbtn('−', 0.8), zbtn('+', 1.25), open), box]);
+  box.addEventListener('scroll', function () {
+    if (!doc) return;
+    var kids = box.children, mid = box.scrollTop + box.clientHeight / 3, n = 1;
+    for (var i = 0; i < kids.length; i++) { if (kids[i].offsetTop + kids[i].offsetHeight > mid) { n = i + 1; break; } }
+    pg.textContent = n + ' / ' + doc.numPages;
+  });
+  function width() { return Math.max(100, box.clientWidth - 16) * zoom; }
+  function draw(d) {
+    if (d.done || dead) return; d.done = true;
+    doc.getPage(d.pn).then(function (p) {
+      var v1 = p.getViewport({ scale: 1 }), sc = width() / v1.width, dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      while (v1.width * sc * dpr * v1.height * sc * dpr > 16e6 && dpr > 1) dpr -= 0.25;
+      var vp = p.getViewport({ scale: sc * dpr }), c = document.createElement('canvas');
+      c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+      c.style.width = Math.floor(vp.width / dpr) + 'px'; c.style.height = Math.floor(vp.height / dpr) + 'px';
+      d.style.width = c.style.width; d.style.height = c.style.height;
+      return p.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.then(function () { if (!dead) { d.textContent = ''; d.appendChild(c); } });
+    }).catch(function () { d.done = false; });
+  }
+  function build() {
+    if (io) io.disconnect(); box.textContent = '';
+    io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) draw(e.target); }); }, { root: box, rootMargin: '700px 0px' });
+    var w = width();
+    for (var i = 1; i <= doc.numPages; i++) {
+      var d = h('div', { class: 'pdfp' }); d.pn = i; d.style.width = w + 'px'; d.style.height = Math.round(w * ratio) + 'px';
+      box.appendChild(d); io.observe(d);
+    }
+    pg.textContent = '1 / ' + doc.numPages;
+  }
+  function fail() { if (dead) return; l.close(); if (onFail) onFail(); else toast('PDF দেখানো যায়নি।'); }
+  loadPdfJs().then(function (lib) { return lib.getDocument({ url: url }).promise; }).then(function (d) {
+    if (dead) { try { d.destroy(); } catch (e) {} return; }
+    doc = d;
+    return d.getPage(1).then(function (p) { var v = p.getViewport({ scale: 1 }); ratio = v.height / v.width; build(); });
+  }).catch(fail);
+}
+function pdfCard(src, f, onFail, linkUrl) {
+  var local = src.indexOf('blob:') === 0 || src.indexOf('/_dl/') === 0;
+  var th = h('span', { class: 'th', text: '📄' });
+  if (local) {
+    if (THUMB[src]) { th.textContent = ''; th.appendChild(h('img', { src: THUMB[src], alt: '' })); }
+    else loadPdfJs().then(function (lib) { return lib.getDocument({ url: src }).promise; }).then(function (d) {
+      return d.getPage(1).then(function (p) {
+        var v = p.getViewport({ scale: 1 }), vp = p.getViewport({ scale: 120 / v.width }), c = document.createElement('canvas');
+        c.width = vp.width; c.height = vp.height;
+        return p.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.then(function () {
+          THUMB[src] = c.toDataURL('image/jpeg', 0.7); th.textContent = ''; th.appendChild(h('img', { src: THUMB[src], alt: '' })); d.destroy();
+        });
+      });
+    }).catch(function () {});
+  }
+  return h('div', { class: 'fcard pdfc', role: 'button', tabindex: 0, onclick: function () {
+    openPdf(src, f.name, linkUrl ? function () { window.open(linkUrl, '_blank'); } : null);
+  } }, th, h('span', null, h('div', { class: 'fn', text: f.name }),
+    h('div', { class: 'fs', text: 'PDF · ' + fmtSize(f.size) + (local ? ' · ফোনে আছে' : ' · দেখতে চাপুন') })));
+}
+function fileCardAuto(url, f, viewUrl) { return isPdf(f) ? pdfCard(viewUrl, f, null, url) : fileCard(url, f); }
+function sentMedia(m, f, s) {
+  var ff = { name: f.name || s.name, size: f.size || s.size, local: s.url };
+  if (m.type === 'image') return h('img', { class: 'pic', alt: ff.name, src: s.url, onclick: function () { showImage(s.url); } });
+  if (m.type === 'video') return videoCard(s.url, ff);
+  if (m.type === 'audio') return audioRow(m);
+  if (isPdf(ff, s.type)) return pdfCard(s.url, ff);
+  return h('a', { class: 'fcard', href: s.url, download: ff.name }, h('span', { class: 'ic', text: '📄' }),
+    h('span', null, h('div', { class: 'fn', text: ff.name }), h('div', { class: 'fs', text: fmtSize(ff.size) + ' · ফোনে আছে' })));
 }
 function fileCard(url, f) {
   return h('a', { class: 'fcard', href: url, target: '_blank', rel: 'noopener' }, h('span', { class: 'ic', text: '📄' }),
@@ -1038,7 +2478,7 @@ function audioRow(m) {
   function total() { return au && isFinite(au.duration) && au.duration > 0 ? au.duration : secs; }
   function make() {
     if (au) return;
-    au = new Audio(fileUrl(m.file));
+    au = new Audio(sentOf(m) ? sentOf(m).url : m.file && m.file.driveId && !m.file.stored ? (NATIVE && dlHas(m.file.driveId) ? localSrc(m.file) : driveDl(m.file)) : mediaSrc(m.file));
     au.onplay = function () { btn.textContent = '⏸'; };
     au.onpause = function () { btn.textContent = '▶'; };
     au.onended = function () { fillBar.style.width = '0'; if (total()) label.textContent = mmss(total()); };
@@ -1058,12 +2498,36 @@ function msgMenu(m) {
   });
   d.add(er);
   d.btn('↩  Reply', 'primary', function () { setReply(m); });
+  if (m.person && m.type === 'image') {                       // CCTV alert photo: name the person / allow him (no more photos of him)
+    d.btn('🏷  নাম দিন (পরে এই নামে নোটিফিকেশন)', 'primary', function () { personDialog(m, false); });
+    d.btn('✅  Allow (নামসহ ছবি আসবে, সাইরেন বাজবে না)', 'outline', function () { personDialog(m, true); });
+    d.btn('↩️  চেনা তালিকা থেকে বাদ দিন', 'outline', function () {
+      api('cam/person-del', { id: m.id }).then(function () { toast('বাদ দেওয়া হয়েছে'); })
+        .catch(function (e) { toast(e && e.message === 'unknown person' ? 'এই ব্যক্তি তালিকায় নেই' : e && e.message === 'owner only' ? 'শুধু মালিক পারবেন' : 'হয়নি। আবার চেষ্টা করুন।'); });
+    });
+  }
   if (m.text) d.btn('⧉  Copy', 'outline', function () { copyText(m.text); });
   d.btn('➡  Forward', 'outline', function () { forwardPicker(m); });
   d.btn(inSet(L.starred, m.id) ? '☆  Unstar' : '⭐  Star', 'outline', function () { toggleSet(L.starred, m.id); refresh(); });
   d.btn('🗑  Delete for me', 'outline', function () { L.hidden.push(m.id); saveLocal(); refresh(); });
   if (m.from === me) d.btn('🚫  Delete for everyone', 'red', function () { act('delete', { id: m.id }); });
   d.btn('Cancel', 'ghost', function () {});
+}
+function personDialog(m, allow) {
+  var d = dialog(allow ? '✅ Allow করুন' : '🏷 ছবির নাম দিন', allow
+    ? 'এই ব্যক্তি ক্যামেরার সামনে এলে নামসহ ছবি যাবে, কিন্তু সাইরেন বাজবে না। অন্য কেউ এলে সাইরেন বাজবে। নাম লিখুন।'
+    : 'এই ব্যক্তিকে ক্যামেরার সামনে দেখলেই এই নামে নোটিফিকেশন যাবে।');
+  var inp = h('input', { type: 'text', placeholder: 'নাম', maxlength: 40, autocomplete: 'off', 'aria-label': 'নাম' });
+  d.add(inp);
+  d.btn('সেভ করুন', 'primary', function () {
+    var n = inp.value.trim();
+    if (!n) { toast('নাম লিখুন'); return; }
+    d.close();
+    api('cam/person', { id: m.id, name: n, allow: !!allow }).then(function (r) { toast((allow ? 'Allow করা হয়েছে' : 'নাম সেভ হয়েছে') + (r && r.pics > 1 ? ' (' + r.pics + 'টি ছবি থেকে চেনা হলো)' : '')); })
+      .catch(function (e) { toast(e && e.message === 'owner only' ? 'শুধু মালিক পারবেন' : e && e.message === 'no person data' ? 'এই ছবিতে ব্যক্তির তথ্য নেই (পুরনো ছবি)' : 'হয়নি। আবার চেষ্টা করুন।'); });
+  }, true);
+  d.btn('Cancel', 'ghost', function () {});
+  setTimeout(function () { try { inp.focus(); } catch (e) {} }, 50);
 }
 function copyText(t) {
   var fallback = function () { var a = h('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); toast('Copied'); } catch (e) {} a.remove(); };
@@ -1085,28 +2549,77 @@ function idb() {
   if (idbP) return idbP;
   idbP = new Promise(function (res, rej) {
     try {
-      var r = indexedDB.open('tel_outbox', 1);
-      r.onupgradeneeded = function () { r.result.createObjectStore('q', { keyPath: 'cid' }); };
+      var r = indexedDB.open('tel_outbox', 3);
+      r.onupgradeneeded = function () { var db = r.result; if (!db.objectStoreNames.contains('q')) db.createObjectStore('q', { keyPath: 'cid' }); if (!db.objectStoreNames.contains('sent')) db.createObjectStore('sent', { keyPath: 'cid' }); if (!db.objectStoreNames.contains('media')) db.createObjectStore('media', { keyPath: 'key' }); };
       r.onsuccess = function () { res(r.result); };
       r.onerror = function () { rej(r.error); };
     } catch (e) { rej(e); }
   });
   return idbP;
 }
-function idbDo(mode, fn) {
+function idbDo(mode, fn, store) {
   return idb().then(function (db) {
     return new Promise(function (res, rej) {
-      var t = db.transaction('q', mode), q = fn(t.objectStore('q'));
+      var st = store || 'q', t = db.transaction(st, mode), q = fn(t.objectStore(st));
       t.oncomplete = function () { res(q && q.result); };
       t.onerror = t.onabort = function () { rej(t.error); };
     });
   });
 }
 function idbDel(cid) { idbDo('readwrite', function (s) { return s.delete(cid); }).catch(function () {}); }
+/* WhatsApp-style: a file you sent stays on YOUR phone (opens offline, no download) */
+var SENT = {};
+function keepSent(it) {
+  var rec = it.rec, p = rec.params || {};
+  if (rec.q !== 'file' || p.story || !rec.blob || rec.blob.size > 200 * 1048576 || SENT[it.cid]) return;
+  var e = { cid: it.cid, me: me, name: p.fname || 'file', size: rec.blob.size, type: rec.blob.type || '', blob: rec.blob, ts: now() };
+  SENT[it.cid] = { url: URL.createObjectURL(rec.blob), name: e.name, size: e.size, type: e.type };
+  idbDo('readwrite', function (s) { return s.put(e); }, 'sent').catch(function () {});
+}
+function loadSent() {
+  idbDo('readonly', function (s) { return s.getAll(); }, 'sent').then(function (all) {
+    (all || []).forEach(function (e) { if (e.me === me && !SENT[e.cid]) SENT[e.cid] = { url: URL.createObjectURL(e.blob), name: e.name, size: e.size, type: e.type }; });
+    if (typeof refresh === 'function') refresh();
+  }).catch(function () {});
+}
+function dropSent(cid) {
+  var s = SENT[cid]; if (!s) return; delete SENT[cid];
+  try { URL.revokeObjectURL(s.url); } catch (e) {}
+  idbDo('readwrite', function (st) { return st.delete(cid); }, 'sent').catch(function () {});
+}
+function sentOf(m) { return m.from === me && m.cid && !m.del && SENT[m.cid] ? SENT[m.cid] : null; }
 function newCid() { return dev + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+/* photos are made smaller on the sender's device first (max 1600 px, JPEG): 5-10 MB become ~300-500 KB */
+var qChain = Promise.resolve(), MAXPX = 1600;
+function shrinkImage(blob, params) {
+  return new Promise(function (resolve) {
+    if (params.kind === 'audio' || !/^image\/(jpeg|png|webp|heic|heif)$/i.test(blob.type || '') || blob.size < 300 * 1024) return resolve(null);
+    var url = URL.createObjectURL(blob), img = new Image(), fin = false;
+    function end(b) { if (fin) return; fin = true; URL.revokeObjectURL(url); resolve(b || null); }
+    var t = setTimeout(function () { end(null); }, 10000);
+    img.onload = function () {
+      clearTimeout(t);
+      try {
+        var w = img.naturalWidth, hh = img.naturalHeight;
+        if (!w || !hh) return end(null);
+        var k = Math.min(1, MAXPX / Math.max(w, hh)), cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(hh * k));
+        var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+        var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cw, ch); g.drawImage(img, 0, 0, cw, ch);
+        c.toBlob(function (o) { end(o && o.size < blob.size * 0.9 ? o : null); }, 'image/jpeg', 0.82);
+      } catch (e) { end(null); }
+    };
+    img.onerror = function () { clearTimeout(t); end(null); };
+    img.src = url;
+  });
+}
 function queueFile(blob, params) {
   if (!me || !token) return toast('আগে লগইন করুন।');
-  addOutbox({ cid: newCid(), me: me, q: 'file', blob: blob, params: params, ts: now() }, true);
+  qChain = qChain.then(function () { return shrinkImage(blob, params); }).then(function (small) {
+    if (small) { blob = small; params.fname = String(params.fname || 'photo').replace(/\.[^.\/]*$/, '') + '.jpg'; }
+    addOutbox({ cid: newCid(), me: me, q: 'file', blob: blob, params: params, ts: now() }, true);
+  }).catch(function () {
+    addOutbox({ cid: newCid(), me: me, q: 'file', blob: blob, params: params, ts: now() }, true);
+  });
 }
 function queueText(body) {
   var cid = newCid(); body.cid = cid;
@@ -1120,7 +2633,7 @@ function addOutbox(rec, save) {
     type: !isFile ? 'text' : p.kind === 'audio' ? 'audio' : mime.indexOf('image/') === 0 ? 'image' : mime.indexOf('video/') === 0 ? 'video' : 'file' };
   if (isFile) m.file = { name: p.fname || 'file', size: rec.blob.size, local: URL.createObjectURL(rec.blob) };
   outbox.push(m);
-  if (save) idbDo('readwrite', function (s) { return s.put(rec); }).catch(function () {
+  if (save && !(isFile && rec.blob.size > 200 * 1048576)) idbDo('readwrite', function (s) { return s.put(rec); }).catch(function () {
     if (!idbWarned) { idbWarned = true; toast('এই ব্রাউজারে অফলাইন সেভ চলছে না, পেজ খোলা রাখুন।'); }
   });
   refresh(); updStrip(); runOutbox();
@@ -1148,17 +2661,16 @@ function dropOutbox(m) {
 }
 function progText(m) { return m.prog > 0 ? m.prog + '%' : m.tries ? '⚠ আবার চেষ্টা হবে' : 'অপেক্ষায়'; }
 function progSpan(m) { m.pel = h('span', { class: 'prog', text: progText(m) + ' ' }); return m.pel; }
-function updStrip() {
-  if (screen !== 'chat' || !nodes.up) return;
-  var n = outbox.filter(function (m) { return m.q && m.from === me; }).length;
-  if (!n) { nodes.up.hidden = true; return; }
-  nodes.up.hidden = false;
-  nodes.upInfo.textContent = running && running.prog > 0 ? 'Uploading… ' + running.prog + '%' + (n > 1 ? ' (আরও ' + (n - 1) + 'টি অপেক্ষায়)' : '')
-    : '🕓 ' + n + 'টি পাঠানো বাকি — সার্ভার পেলে নিজে থেকে যাবে';
-}
+function updStrip() { if (screen === 'chat' && nodes.up) nodes.up.hidden = true; }   // no bar: the progress is shown on the file itself
 function localMedia(m, f) {
   if (m.type === 'image') return h('img', { class: 'pic', alt: f.name, src: f.local });
   if (m.type === 'audio') return h('audio', { src: f.local, controls: true, preload: 'metadata', style: 'max-width:100%' });
+  if (m.type === 'video') {
+    var lv = h('video', { src: f.local + '#t=0.1', preload: 'metadata', muted: true, playsinline: true });
+    m.vel = h('div', { class: 'pl wait', text: m.prog > 0 ? m.prog + '%' : '🕓' });
+    return h('div', { class: 'vcard', role: 'button', tabindex: 0, onclick: function () { playVideo(f.local, f.name); } }, lv, m.vel, h('span', { class: 'dur', text: fmtSize(f.size) }));
+  }
+  if (isPdf(f)) return pdfCard(f.local, f);
   return h('div', { class: 'fcard' }, h('span', { class: 'ic', text: m.type === 'video' ? '🎬' : '📄' }),
     h('span', null, h('div', { class: 'fn', text: f.name }), h('div', { class: 'fs', text: fmtSize(f.size) })));
 }
@@ -1173,7 +2685,7 @@ function runOutbox() {
   if (!it) return updStrip();
   running = it; it.prog = 0; sendNow(it); updStrip();
 }
-var CHUNK = 2 * 1024 * 1024;     // each piece is its own small request: a stall or a lost link repeats only that piece
+var CMIN = 256 * 1024, CMAX = 4 * 1024 * 1024;     // each piece is its own small request; its size follows the speed of the link
 function sendNow(it) {
   var rec = it.rec, done = false;
   function end(code, d) { if (done) return; done = true; finish(it, code, d); }
@@ -1183,9 +2695,9 @@ function sendNow(it) {
   }
   var p = rec.params;
   var q = Object.keys(p).filter(function (k) { return p[k] != null && p[k] !== ''; }).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).concat('cid=' + encodeURIComponent(it.cid)).join('&');
-  var blob = rec.blob, total = blob.size, off = 0, bad = 0;
+  var blob = rec.blob, total = blob.size, off = 0, bad = 0, CHUNK = 2 * CMIN, top = 0;
   function auth(x) { x.setRequestHeader('Authorization', 'Bearer ' + token); }
-  function shown(n) { it.prog = Math.min(99, Math.round(n / total * 100)) || 0; if (it.pel) it.pel.textContent = progText(it) + ' '; updStrip(); }
+  function shown(n) { it.prog = Math.min(99, Math.round(n / total * 100)) || 0; if (it.pel) it.pel.textContent = progText(it) + ' '; if (it.vel) it.vel.textContent = it.prog > 0 ? it.prog + '%' : '🕓'; updStrip(); }
   function ask(wait) {                     // how far did the phone get? continue from there (also after a reload)
     setTimeout(function () {
       if (done) return;
@@ -1196,7 +2708,7 @@ function sendNow(it) {
         var d = null; try { d = JSON.parse(x.responseText); } catch (e) {}
         if (x.status !== 200 || !d) return again();
         if (d.done) return end(200, d);
-        off = Math.min(+d.size || 0, total); shown(off); next();
+        off = Math.min(+d.size || 0, total); if (off > top) { top = off; bad = 0; } shown(off); next();
       };
       x.onerror = x.ontimeout = function () { again(); };
       x.send();
@@ -1209,32 +2721,125 @@ function sendNow(it) {
   }
   function next() {
     if (done) return;
-    var stop = Math.min(off + CHUNK, total), x = new XMLHttpRequest(), last = Date.now(), dog;
+    var stop = Math.min(off + CHUNK, total), x = new XMLHttpRequest(), last = Date.now(), dog, t0 = Date.now(), sentAll = false;
     x.open('POST', base + '/tel/upload?' + q + '&off=' + off + '&total=' + total);
     x.setRequestHeader('Content-Type', 'application/octet-stream'); auth(x);
     x.upload.onprogress = function (e) { last = Date.now(); shown(off + e.loaded); };
+    x.upload.onload = function () { last = Date.now(); sentAll = true; };
     x.onload = function () {
       clearInterval(dog);
       var d = {}; try { d = JSON.parse(x.responseText) || {}; } catch (e) {}
       if (x.status === 200) {
         if (stop >= total || d.id || d.done) return end(200, d);
-        bad = 0; off = +d.size || stop; shown(off); return next();
+        bad = 0; off = +d.size || stop; top = Math.max(top, off); shown(off);
+        var dt = Date.now() - t0; if (dt < 5000) CHUNK = Math.min(CHUNK * 2, CMAX); else if (dt > 20000) CHUNK = Math.max(CHUNK >> 1, CMIN);
+        return next();
       }
       if (x.status === 409) { bad = 0; off = Math.min(+d.size || 0, total); return next(); }   // the phone is at another point: go on from there
       if (x.status === 429 || x.status >= 500) return again();
       end(x.status);                       // 400 / 401 / 403 / 404 / 413: finish() decides
     };
-    x.onerror = x.onabort = function () { clearInterval(dog); again(); };
-    dog = setInterval(function () { if (Date.now() - last > 45000) { try { x.abort(); } catch (e) {} } }, 5000);   // a stalled piece is repeated, never the whole file
+    x.onerror = x.onabort = function () { clearInterval(dog); CHUNK = Math.max(CHUNK >> 1, CMIN); again(); };
+    // after the last byte has left this device it may still be travelling through the tunnel: wait much longer for the answer
+    dog = setInterval(function () { if (Date.now() - last > (sentAll ? 120000 : 45000)) { try { x.abort(); } catch (e) {} } }, 5000);   // a stalled piece is repeated, never the whole file
     try { x.send(blob.slice(off, stop)); } catch (e) { clearInterval(dog); again(); }
   }
-  ask(0);
+
+  /* Videos and files go from this device straight to Google Drive (the phone only hands out the upload link and
+     records the message). If Drive can't be reached this way, the old path through the phone is used. */
+  function direct() {
+    var D = 8 * 1024 * 1024, DMIN = 2 * 1024 * 1024, DMAX = 16 * 1024 * 1024, goff = 0, fails = 0, url = '', fresh = false, ok1 = false;   // pieces are a multiple of 256 KB, as Drive wants; the size adapts to the connection speed (fewer round trips = faster)
+    function initBody(f) {
+      return { cid: it.cid, fname: p.fname, size: total, to: p.to, kind: p.kind, dur: p.dur, rt: p.rt, rn: p.rn,
+        caption: p.caption, origin: location.origin, fresh: !!f };
+    }
+    function fail() {
+      if (done) return;
+      fails++;
+      if (total > S.maxLocal) { if (fails > 10) return end(0); }                              // too big for the old way: keep trying direct
+      else if ((goff === 0 && fails >= 3) || fails > 6) { it.noDirect = true; return ask(0); }   // direct way not working: old way through the phone, never stuck
+      setTimeout(url ? status : init, Math.min(700 * fails, 8000));
+    }
+    function init() {
+      if (done) return;
+      api('drive-init', initBody(fresh)).then(function (d) {
+        if (d.done) return end(200, d);
+        if (!d.url) throw new Error('no url');
+        url = d.url; fresh = false; goff = 0; if (d.isNew) put(); else status();   // new session starts at 0: one round trip less
+      }).catch(function (e) {
+        var st = e && e.status;
+        if (st === 401) return end(401);
+        if (st === 404 && total <= S.maxLocal) { it.noDirect = true; return ask(0); }
+        if (st === 400 || st === 413) return end(st);
+        fail();
+      });
+    }
+    function rangeEnd(x, dflt) { var m = /bytes=0-(\d+)/.exec(x.getResponseHeader('Range') || ''); return m ? +m[1] + 1 : dflt; }
+    function status() {                                                      // where is Google? (also after a reload)
+      if (done) return;
+      var x = new XMLHttpRequest();
+      x.open('PUT', url); x.setRequestHeader('Content-Range', 'bytes */' + total); x.timeout = 20000;
+      x.onload = function () {
+        if (x.status === 308) { ok1 = true; goff = rangeEnd(x, goff); if (goff >= total) return fail(); shown(goff); return put(); }
+        if (x.status === 200 || x.status === 201) return got(x);
+        if (x.status === 404 || x.status === 410) { url = ''; fresh = true; return init(); }
+        fail();
+      };
+      x.onerror = x.ontimeout = function () { fail(); };
+      x.send();
+    }
+    function put() {
+      if (done) return;
+      var stop = Math.min(goff + D, total), x = new XMLHttpRequest(), last = Date.now(), dog, t0 = Date.now();
+      x.open('PUT', url);
+      x.setRequestHeader('Content-Range', 'bytes ' + goff + '-' + (stop - 1) + '/' + total);
+      x.upload.onprogress = function (e) { last = Date.now(); shown(goff + e.loaded); };
+      x.onload = function () {
+        clearInterval(dog);
+        if (x.status === 308) {
+          ok1 = true; fails = 0;
+          var dt = Date.now() - t0; if (dt < 6000 && D < DMAX) D = Math.min(D * 2, DMAX); else if (dt > 25000 && D > DMIN) D = Math.max(D >> 1, DMIN);   // quick piece: bigger next time
+          var n = rangeEnd(x, stop); if (n >= total) return fail();
+          goff = n; shown(goff); return put();
+        }
+        if (x.status === 200 || x.status === 201) return got(x);
+        if (x.status === 404 || x.status === 410) { url = ''; fresh = true; return init(); }
+        fail();
+      };
+      x.onerror = x.onabort = function () { clearInterval(dog); if (D > DMIN) D = Math.max(D >> 1, DMIN); fail(); };
+      dog = setInterval(function () { if (Date.now() - last > 20000) { try { x.abort(); } catch (e) {} } }, 5000);
+      try { x.send(blob.slice(goff, stop)); } catch (e) { clearInterval(dog); fail(); }
+    }
+    function got(x) {
+      var j = {}; try { j = JSON.parse(x.responseText) || {}; } catch (e) {}
+      if (!j.id) return fail();
+      ok1 = true; fails = 0; it.prog = 99; shown(total);
+      commit(j.id, false);
+    }
+    function commit(id, retried) {                                            // tell the phone: the file is on Drive
+      if (done) return;
+      api('drive-done', { cid: it.cid, id: id }).then(function (d) { end(200, d); }).catch(function (e) {
+        var st = e && e.status;
+        if (st === 401) return end(401);
+        if (st === 400 && !retried) {                                         // phone forgot the upload (restart): register it again
+          return api('drive-init', initBody(true)).then(function () { commit(id, true); }).catch(function () { setTimeout(function () { commit(id, false); }, 2000); });
+        }
+        if (++fails > 10) return end(0);
+        setTimeout(function () { commit(id, retried); }, Math.min(1000 * fails, 8000));   // the file is already on Drive: only the message is retried
+      });
+    }
+    init();
+  }
+  var md = S.mode || 'drive';                      // set by the owner (menu): server / drive / fast
+  var viaDrive = S.drive && !p.story && !it.noDirect && (md === 'drive' || (md === 'fast' && total > S.maxLocal));
+  if (viaDrive) direct(); else ask(0);
 }
 function finish(it, code, d) {
   var isFile = it.rec.q === 'file';
   if (isFile) running = null; else it.busy = false;
   it.prog = 0;
   if (code === 200) {
+    keepSent(it);
     it.q = null; idbDel(it.cid);
     if (it.rec.params && it.rec.params.story) { dropOutbox(it); toast('Status posted'); }
     kick(); refresh(); updStrip();
@@ -1243,6 +2848,7 @@ function finish(it, code, d) {
   }
   if (code === 401) { updStrip(); return; }                  // logged out: the item stays saved for the next login
   it.tries = (it.tries || 0) + 1;
+  if (isFile) { var oi = outbox.indexOf(it); if (oi >= 0 && oi < outbox.length - 1) { outbox.splice(oi, 1); outbox.push(it); } }
   var hard = code === 400 || code === 403 || code === 404 || code === 413 || (code >= 500 && it.tries >= 6);
   if (hard) {
     dropOutbox(it);
@@ -1292,7 +2898,7 @@ function stopRecording(cancel) {
 /* ---------- photo viewer ---------- */
 function showImage(url) {
   var el = h('div', { class: 'full' }), l = layer(el);
-  add(el, [ib('close', 'Close', l.close, 'x'), h('img', { class: 'big', src: url, alt: '' }), h('a', { class: 'dl', href: url + '?dl=1', target: '_blank', rel: 'noopener', text: '⬇ Save' })]);
+  add(el, [ib('close', 'Close', l.close, 'x'), h('img', { class: 'big', src: url, alt: '' }), h('a', { class: 'dl', href: url.indexOf('blob:') === 0 ? url : url + '?dl=1', download: url.indexOf('blob:') === 0 ? 'photo' : null, target: '_blank', rel: 'noopener', text: '⬇ Save' })]);
 }
 
 /* ============================== status (24 hours) ============================== */
@@ -1362,7 +2968,7 @@ function viewStories(who) {
     body.textContent = ''; cap.textContent = s.type === 'text' ? '' : s.text || '';
     var dur = 5000, vid = null;
     if (s.type === 'text') body.textContent = s.text;
-    else if (s.type === 'image') body.appendChild(h('img', { src: fileUrl(s.file), alt: '' }));
+    else if (s.type === 'image') body.appendChild(h('img', { src: mediaSrc(s.file), alt: '' }));
     else { vid = h('video', { src: fileUrl(s.file), autoplay: true, playsinline: true }); body.appendChild(vid); vid.play().catch(function () { vid.muted = true; vid.play().catch(function () {}); }); dur = 30000; }
     Array.from(bars.children).forEach(function (b, k) { b.firstChild.style.width = k < i ? '100%' : '0'; });
     var t0 = Date.now();
@@ -1534,7 +3140,14 @@ function checkCalls() {
   });
   if (call && call.out && call.id && !call.accepted && S.msgs[call.id] && S.msgs[call.id].ans === 2) { toast('Declined'); endCall(false); }
 }
+/* "Answer" tapped on the call notification: connect straight away, no second ring */
+function wantAnswer(id) { try { return !!(window.JSApp && JSApp.answerId && JSApp.answerId() === id); } catch (e) { return false; } }
+window.__answer = function () {
+  if (ringing && wantAnswer(ringing.id)) { var m = ringing.m; try { JSApp.answerDone(); } catch (e) {} accept(m); }
+  else checkCalls();
+};
 function showIncoming(m) {
+  if (wantAnswer(m.id)) { try { JSApp.answerDone(); } catch (e) {} accept(m); return; }
   var video = m.text === 'video';
   var r = ringing = { id: m.id, m: m };
   r.ui = callScreen(m.from, video, 'in'); r.ui.st.textContent = 'Incoming call…'; r.ui.btns.className = 'btns two';
@@ -1578,7 +3191,7 @@ window.addEventListener('pagehide', function () { if (call) endCall(true); });
 var DB = 'https://rasfocus-c746d-default-rtdb.firebaseio.com';
 var KEY = 'AIzaSyBcsyn2COOfawUn0MVvQsM08_FUdlDd8Mw';
 var idToken = null, refreshToken = null, tokenExp = 0, es = null, srv = {}, waitingAfter = null, waitTimer = null, probing = false;
-var srvSeen = false, autoAsked = false;      // phone state received; start request already sent by itself
+var srvSeen = false, lastAsk = 0, ASK_GAP = 45000, userStopped = false;   // userStopped: the server was switched off on purpose, do not start it again by itself      // phone state received; start request already sent by itself
 function post(url, body, type) { return fetch(url, { method: 'POST', headers: { 'Content-Type': type }, body: body }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }); }
 function ensureToken() {
   if (idToken && Date.now() < tokenExp - 120000) return Promise.resolve();
@@ -1599,7 +3212,7 @@ function safeUrl(u) {
     return x.protocol === 'https:' && ok ? x.origin : null;
   } catch (e) { return null; }
 }
-function setStatus(kind, text) { $('dot').className = kind; $('stxt').textContent = text; }
+function setStatus(kind, text) { $('dot').className = kind; $('stxt').textContent = text; $('dot').title = text; }
 function probe(url) {                                  // true only if the phone answers right now
   var u = safeUrl(url);
   if (!u) return Promise.resolve(false);
@@ -1607,24 +3220,28 @@ function probe(url) {                                  // true only if the phone
   return fetch(u + '/tel/ping', { cache: 'no-store', signal: ctl.signal }).then(function (r) {
     clearTimeout(to);
     if (r.status === 404) return 'old';
-    return r.ok ? r.json().then(function (d) { if (d.maxFile) S.maxFile = d.maxFile; S.drive = !!d.drive; return !!d.tel; }) : false;
+    return r.ok ? r.json().then(function (d) { if (d.maxFile) S.maxFile = d.maxFile; S.maxLocal = d.maxLocal || d.maxFile || S.maxLocal; S.drive = !!d.drive; return !!d.tel; }) : false;
   }).catch(function () { clearTimeout(to); return false; });
 }
 function check() {
   if (probing || waitingAfter !== null) return;
   if (running && base) return;                         // an upload is using the line: it proves the phone is there
+  if (base && connected && Date.now() - lastSyncOk < 25000 && safeUrl(srv.url || '') === base) return;   // live sync = connected, no need to probe
   if (!srv.url) return goOffline();
   probing = true;
-  var url = srv.url;
-  probe(url).then(function (ok) {
-    probing = false;
-    if (url !== srv.url) return check();
-    if (ok === true) goOnline(safeUrl(url));
-    else { goOffline(); if (ok === 'old') $('msgline').textContent = 'ফোনে JS Server অ্যাপ আপডেট করে সার্ভার আবার চালু করুন।'; }
-  });
+  var url = srv.url, tries = 0;
+  (function again() {
+    probe(url).then(function (ok) {
+      if (url !== srv.url) { probing = false; return check(); }
+      if (ok === true) { probing = false; return goOnline(safeUrl(url)); }
+      if (ok !== 'old' && ++tries < 3) return setTimeout(again, 1200);   // one slow or lost packet is not 'server off'
+      probing = false;
+      goOffline(); if (ok === 'old') $('msgline').textContent = 'ফোনে JS Server অ্যাপ আপডেট করে সার্ভার আবার চালু করুন।';
+    });
+  })();
 }
 function goOnline(u) {
-  var fresh = base !== u; base = u;
+  var fresh = base !== u; base = u; lsSet('tel_last', u); pushSync();
   setStatus('on', 'সার্ভার চালু আছে'); $('start').hidden = true; $('msgline').textContent = '';
   if (fresh || !syncCtl) { startSync(); refresh(); }
 }
@@ -1634,7 +3251,9 @@ function goOffline() {
   if (waitingAfter !== null) return;
   $('go').disabled = false;
   // PIN already saved on this device: ask the phone to start by itself, once per visit
-  if (srvSeen && !autoAsked && srv.state !== 'starting' && (lsGet('tel_pin') || '').length >= 4) { autoAsked = true; askStart(); }
+  if (userStopped || srv.state === 'stopped') { setStatus('off', 'সার্ভার বন্ধ করা আছে'); return; }      // off on purpose: only the controller's start button turns it on
+  if (srvSeen && (srv.state !== 'starting' || Date.now() - (+srv.at || 0) > 120000) && navigator.onLine !== false && Date.now() - lastAsk > ASK_GAP && (lsGet('tel_pin') || '').length >= 4) askStart();
+  else if (srvSeen && me && token && !pinAsked && navigator.onLine !== false && (lsGet('tel_pin') || '').length < 4) { pinAsked = true; promptPin(); }   // PIN is asked once, then it is automatic
 }
 // right after the phone published a new link: try it every 1.2 s until it answers (DNS needs a moment)
 function fastCheck(n) {
@@ -1650,11 +3269,13 @@ function fastCheck(n) {
 }
 function onSrv() {
   srvSeen = true;
+  if (srv.state === 'online' || srv.state === 'starting') userStopped = false;
+  if (srv.state === 'stopped' && waitingAfter === null) return goOffline();
   if (waitingAfter === null) return check();
   var s = srv.state, at = +srv.at || 0;
   if (s === 'starting' && at > waitingAfter) { setStatus('', 'ফোনে সার্ভার চালু হচ্ছে…'); $('msgline').textContent = 'লিংক তৈরি হতে ১৫–৪০ সেকেন্ড লাগতে পারে…'; }
   if (s === 'online' && srv.url && at > waitingAfter) { clearTimeout(waitTimer); waitingAfter = null; $('msgline').textContent = ''; setTimeout(function () { fastCheck(0); }, 400); }
-  if (s === 'error' && at > waitingAfter) { clearTimeout(waitTimer); waitingAfter = null; $('go').disabled = false; setStatus('off', 'সার্ভার চালু হয়নি'); $('msgline').textContent = 'ফোনে অ্যাপের লগ দেখুন।'; }
+  if (s === 'error' && at > waitingAfter) { clearTimeout(waitTimer); waitingAfter = null; $('go').disabled = false; setStatus('off', 'সার্ভার চালু হয়নি'); toast('সার্ভার চালু হয়নি, ফোনে অ্যাপের লগ দেখুন।'); }
 }
 function listen() {
   if (es) { es.close(); es = null; }
@@ -1676,11 +3297,65 @@ function listen() {
     es.onerror = function () { es.close(); es = null; setTimeout(listen, 4000); };
   });
 }
-function askStart() {                                  // sent ONLY when the server is not running
+var pinAsked = false;
+function promptPin() {
+  var d = dialog('সার্ভার PIN'), inp = h('input', { type: 'password', maxlength: 40, 'aria-label': 'PIN', placeholder: 'ফোনে দেওয়া PIN' });
+  d.add(inp).btn('ঠিক আছে', 'primary', function () {
+    var v = inp.value.trim(); if (v.length < 4) return toast('কমপক্ষে ৪ অক্ষর দিন');
+    d.close(); $('rpin').value = v; askStart();
+  }, true).btn('Cancel', 'outline', function () {});
+  inp.focus();
+}
+function pinDialog(title, label, cb) {
+  var d = dialog(title), inp = h('input', { type: 'password', maxlength: 40, 'aria-label': 'PIN', placeholder: 'ফোনে দেওয়া PIN' });
+  d.add(inp).btn(label, 'primary', function () {
+    var v = inp.value.trim(); if (v.length < 4) return toast('কমপক্ষে ৪ অক্ষর দিন');
+    d.close(); cb(v);
+  }, true).btn('Cancel', 'outline', function () {});
+  inp.focus();
+}
+function stopRemote() {                                // the controller switches the server (chat + CC camera) off; the phone must hear it through Firebase
+  var send = function (pin) {
+    userStopped = true; setStatus('', 'সার্ভার বন্ধ করা হচ্ছে…');
+    Promise.all([ensureToken(), sha256(pin)]).then(function (a) {
+      return fetch(DB + '/jsserver/control.json' + authQ(), { method: 'PUT', body: JSON.stringify({ ts: { '.sv': 'timestamp' }, h: a[1], cmd: 'stop' }) });
+    }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      lsSet('tel_pin', pin); toast('ফোনকে সার্ভার বন্ধ করতে বলা হয়েছে');
+    }).catch(function (e) { userStopped = false; setStatus(base ? 'on' : 'off', base ? 'সার্ভার চালু আছে' : 'সার্ভার বন্ধ'); toast('অনুরোধ পাঠানো যায়নি (' + e.message + ')'); });
+  };
+  var d = dialog('সার্ভার বন্ধ করবেন?', 'চ্যাট আর CC Camera সব বন্ধ হয়ে যাবে। আবার চালু করতে এই পেজের উপরের ডটে চাপুন।');
+  d.btn('⏻  সার্ভার বন্ধ করুন', 'primary', function () {
+    var pin = (lsGet('tel_pin') || '').trim();
+    if (pin.length >= 4) send(pin); else pinDialog('সার্ভার PIN', 'বন্ধ করুন', send);
+  }).btn('Cancel', 'outline', function () {});
+}
+function ctlMode(cmd) {                               // controller: server / CCTV mode from anywhere (through Firebase, same PIN as start / stop)
+  var T = { off: ['সার্ভার বন্ধ করবেন?', 'চ্যাট আর CC Camera সব বন্ধ হয়ে যাবে। আবার চালু করতে সেটিং থেকে বা পেজের ডটে চাপুন।', 'ফোনকে সার্ভার ও CCTV বন্ধ করতে বলা হয়েছে'],
+            server: ['শুধু সার্ভার চালু', 'সার্ভার চালু থাকবে, CCTV বন্ধ থাকবে।', 'ফোনকে শুধু সার্ভার চালু রাখতে বলা হয়েছে'],
+            both: ['সার্ভার + CCTV চালু', 'সার্ভার চালু হবে, তারপর CC Camera চালু হবে।', 'ফোনকে সার্ভার ও CCTV চালু করতে বলা হয়েছে'] }[cmd];
+  var send = function (pin) {
+    var wasOff = !base;
+    if (cmd === 'off') { userStopped = true; setStatus('', 'সার্ভার বন্ধ করা হচ্ছে…'); }
+    else if (wasOff) { userStopped = false; waitingAfter = +srv.at || 0; setStatus('', 'অনুরোধ পাঠানো হচ্ছে…'); }
+    Promise.all([ensureToken(), sha256(pin)]).then(function (a) {
+      return fetch(DB + '/jsserver/control.json' + authQ(), { method: 'PUT', body: JSON.stringify({ ts: { '.sv': 'timestamp' }, h: a[1], cmd: cmd }) });
+    }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      lsSet('tel_pin', pin); toast(T[2]);
+      if (cmd !== 'off' && wasOff) waitTimer = setTimeout(function () { waitingAfter = null; setStatus('off', 'ফোন সাড়া দিচ্ছে না'); toast('ফোনে "দূর থেকে চালু" অন আছে কিনা আর PIN ঠিক কিনা দেখুন।'); }, 100000);
+    }).catch(function (e) { userStopped = false; waitingAfter = null; setStatus(base ? 'on' : 'off', base ? 'সার্ভার চালু আছে' : 'সার্ভার বন্ধ'); toast('অনুরোধ পাঠানো যায়নি (' + e.message + ')'); });
+  };
+  var go = function () { var pin = (lsGet('tel_pin') || '').trim(); if (pin.length >= 4) send(pin); else pinDialog('সার্ভার PIN', 'পাঠান', send); };
+  if (cmd === 'off') dialog(T[0], T[1]).btn('⏻  সার্ভার বন্ধ করুন', 'primary', go).btn('Cancel', 'outline', function () {});
+  else go();
+}
+function askStart(manual) {                           // sent ONLY when the server is not running
   if (waitingAfter !== null || $('go').disabled) return;
-  autoAsked = true;
+  if (manual === true) userStopped = false;
+  lastAsk = Date.now();
   var pin = $('rpin').value.trim(), line = $('msgline');
-  if (pin.length < 4) { line.textContent = 'PIN দিন (কমপক্ষে ৪ অক্ষর)।'; return; }
+  if (pin.length < 4) { promptPin(); return; }
   lsSet('tel_pin', pin); $('go').disabled = true; line.textContent = 'দেখা হচ্ছে…';
   (srv.url ? probe(srv.url) : Promise.resolve(false)).then(function (alive) {
     if (alive === true) { $('go').disabled = false; line.textContent = ''; return check(); }
@@ -1692,22 +3367,40 @@ function askStart() {                                  // sent ONLY when the ser
     }).then(function (r) {
       if (!r.ok) throw new Error('http ' + r.status);
       line.textContent = 'ফোনকে বলা হয়েছে, অপেক্ষা করুন…';
-      waitTimer = setTimeout(function () { waitingAfter = null; $('go').disabled = false; setStatus('off', 'ফোন সাড়া দিচ্ছে না'); line.textContent = 'ফোনে JS Server অ্যাপ আর "দূর থেকে চালু" অন আছে কিনা, PIN ঠিক কিনা দেখুন।'; }, 180000);
-    }).catch(function (e) { waitingAfter = null; $('go').disabled = false; setStatus('off', 'সার্ভার বন্ধ'); line.textContent = 'অনুরোধ পাঠানো যায়নি (' + e.message + ')।'; });
+      waitTimer = setTimeout(function () { waitingAfter = null; $('go').disabled = false; setStatus('off', 'ফোন সাড়া দিচ্ছে না'); toast('ফোনে "দূর থেকে চালু" অন আছে কিনা আর PIN ঠিক কিনা দেখুন।'); }, 100000);
+    }).catch(function (e) { waitingAfter = null; $('go').disabled = false; setStatus('off', 'সার্ভার বন্ধ'); toast('অনুরোধ পাঠানো যায়নি (' + e.message + ')'); });
   });
 }
 
 /* ============================== start ============================== */
-if (me && token) { loadLocal(); loadOutbox(); }
+if (me && token) { loadLocal(); loadOutbox(); loadSent(); loadMedia(); }
 render();
 if (REMOTE) {
   $('srv').classList.add('show');
   $('rpin').value = lsGet('tel_pin') || ''; refreshToken = lsGet('tel_rt');
-  $('go').onclick = askStart;
+  $('go').onclick = function () { askStart(true); };
+  $('srv').onclick = function () { if (base) return toast('সার্ভার চালু আছে'); lastAsk = 0; askStart(true); };
   $('rpin').onkeydown = function (e) { if (e.key === 'Enter') askStart(); };
   listen(); setInterval(check, 6000);
-  setTimeout(function () { if (!srv.state && !srv.url && waitingAfter === null && !base) goOffline(); }, 8000);
+  /* instant connect: the last working link is tried at once, in parallel with Firebase (no waiting for it) */
+  var cached = safeUrl(lsGet('tel_last') || '');
+  if (cached) probe(cached).then(function (ok) {
+    if (ok === true) { if (!base) goOnline(cached); }
+    else { lsSet('tel_last', null); if (!base && !srv.url && waitingAfter === null) { srvSeen = true; goOffline(); } }
+  });
+  setTimeout(function () { if (!srv.state && !srv.url && waitingAfter === null && !base) { srvSeen = true; goOffline(); } }, 8000);
+  var wake = function () { if (!document.hidden && !base) { check(); if (!srv.url && waitingAfter === null) goOffline(); } };
+  document.addEventListener('visibilitychange', wake);
+  window.addEventListener('online', wake);
 } else startSync();
+/* alert screen's "talk" button: open the live camera, the intercom switches on by itself */
+window.__talk = function () { window.__talkWant = Date.now(); if (typeof openCamera === 'function') { try { openCamera(); } catch (e) {} } };
+if (window.JSApp && JSApp.takeTalk) {
+  var talkTries = 0, talkPoll = setInterval(function () {
+    if (++talkTries > 40) { clearInterval(talkPoll); return; }
+    try { if (JSApp.takeTalk()) { clearInterval(talkPoll); window.__talk(); } } catch (e) { clearInterval(talkPoll); }
+  }, 1000);
+}
 </script>
 </body>
 </html>
