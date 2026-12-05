@@ -3393,7 +3393,7 @@ function askStart(manual) {                           // sent ONLY when the serv
 
 /* ============================== web push (web page only; the app has its own PushService) ============================== */
 var wpOk = REMOTE && !window.JSApp && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-var wpFor = '', wpBusy = false, wpWait = 0, wpOn = false;
+var wpFor = '', wpBusy = false, wpWait = 0, wpOn = false, wpErr = '';
 function wpBytes(s) { return Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); }); }
 function wpActive(reg) {                      // not serviceWorker.ready: that may hand back the worker of the site root
   var w = reg.installing || reg.waiting;
@@ -3407,7 +3407,7 @@ function wpSync() {                           // give the server phone this brow
   wpBusy = true;
   var url = base, auth = { Authorization: 'Bearer ' + token };
   fetch(url + '/tel/push/key', { headers: auth, cache: 'no-store' }).then(function (r) {
-    if (r.status === 404) { wpFor = tag; return; }            // the server phone has the old app
+    if (r.status === 404) { wpFor = tag; wpErr = 'সার্ভার ফোনের JS Server অ্যাপ আপডেট করে সার্ভার আবার চালু করুন।'; return; }
     if (!r.ok) throw new Error('http ' + r.status);
     return r.json().then(function (j) {
       var key = wpBytes(j.key);
@@ -3422,10 +3422,10 @@ function wpSync() {                           // give the server phone this brow
       }).then(function (sub) {
         if (url !== base || auth.Authorization !== 'Bearer ' + token) return;
         return fetch(url + '/tel/push/sub', { method: 'POST', headers: { Authorization: auth.Authorization, 'Content-Type': 'application/json' }, body: JSON.stringify(sub.toJSON()) })
-          .then(function (r2) { if (!r2.ok) throw new Error('http ' + r2.status); wpFor = tag; wpOn = true; });
+          .then(function (r2) { if (!r2.ok) throw new Error('http ' + r2.status); wpFor = tag; wpOn = true; wpErr = ''; });
       });
     });
-  }).catch(function (e) { wpWait = Date.now() + 30000; console.log('push: ' + e.message); })
+  }).catch(function (e) { wpWait = Date.now() + 30000; wpErr = String(e.message || e); console.log('push: ' + wpErr); })
     .then(function () { wpBusy = false; });
 }
 function wpOff() {                            // logged out: this browser must stop getting the messages
@@ -3445,6 +3445,30 @@ function wpAsk() {                            // the browser only allows the que
       else if (p === 'denied') toast('ব্রাউজারে নোটিফিকেশন ব্লক করা আছে');
     });
   }).btn('পরে', 'outline', function () {});
+}
+/* a Subscribe button that stays on screen until this browser really is subscribed (the popup above comes only once,
+   and never when the browser already has an answer: allowed or blocked) */
+function wpInfo(text) { dialog('🔔 নোটিফিকেশন', text).btn('ঠিক আছে', 'primary', function () {}); }
+function wpTap() {
+  if (!wpOk) return wpInfo('এই ব্রাউজারে নোটিফিকেশন চলে না। Chrome বা Edge দিয়ে খুলুন (Incognito নয়)।');
+  if (Notification.permission === 'denied') return wpInfo('নোটিফিকেশন ব্লক করা আছে। ঠিকানার পাশের 🔒 / ⚙ আইকনে চাপুন → Notifications → Allow, তারপর পেজ রিফ্রেশ করুন।');
+  var go = function () {
+    if (!token || token === 'offline') return wpInfo('Allow হয়েছে। এখন নম্বর আর PIN দিয়ে login করুন।');
+    if (!base) return wpInfo('Allow হয়েছে। সার্ভার চালু হলে নিজে থেকে subscribe হবে।');
+    wpFor = ''; wpWait = 0; wpErr = ''; wpSync(); toast('Subscribe করা হচ্ছে…');
+    setTimeout(function () {
+      if (wpOn) toast('নোটিফিকেশন চালু হয়েছে ✓');
+      else wpInfo('Subscribe হয়নি' + (wpErr ? ': ' + wpErr : '। একটু পরে আবার চাপুন।'));
+    }, 6000);
+  };
+  if (Notification.permission === 'granted') return go();
+  Notification.requestPermission().then(function (p) { if (p === 'granted') go(); });
+}
+if (REMOTE && !window.JSApp) {
+  var wpBtn = h('button', { type: 'button', text: '🔔 Subscribe', onclick: wpTap });
+  wpBtn.style.cssText = 'position:fixed;left:12px;bottom:84px;z-index:40;padding:10px 16px;border:0;border-radius:24px;background:#8b7bff;color:#111;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer';
+  document.body.appendChild(wpBtn);
+  setInterval(function () { wpBtn.hidden = wpOn; }, 1000);
 }
 if (wpOk) { setInterval(wpSync, 5000); setTimeout(wpAsk, 800); }
 
