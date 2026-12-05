@@ -152,7 +152,9 @@
         .btn-cancel { padding: 14px 20px; background: rgba(255,255,255,0.05); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; font-weight: bold; }
 
         /* === Rasel Server === */
-        .btn-server { background: linear-gradient(to right, #ea580c, #db2777); box-shadow: 0 8px 20px rgba(234,88,12,0.4); margin-bottom: 28px; font-size: 16px; }
+        .btn-server { background: linear-gradient(to right, #ea580c, #db2777); box-shadow: 0 8px 20px rgba(234,88,12,0.4); font-size: 16px; }
+        .btn-telephone { background: linear-gradient(to right, #059669, #2563eb); box-shadow: 0 8px 20px rgba(5,150,105,0.4); font-size: 16px; }
+        .top-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 28px; }
         .server-link { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 12px; border-radius: 14px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); text-align: left; transition: 0.2s; }
         .server-link:hover { background: rgba(255,255,255,0.12); }
         .server-link > i { font-size: 22px; width: 28px; text-align: center; }
@@ -186,6 +188,11 @@
                 <i class="fa-brands fa-youtube" style="color: #f87171;"></i>
                 <span>YouTube Premium Test<small>Latest APK</small></span>
                 <i class="fa-solid fa-download"></i>
+            </a>
+            <a class="server-link" href="telephone/">
+                <i class="fa-solid fa-phone" style="color: #34d399;"></i>
+                <span>Telephone<small>Web page</small></span>
+                <i class="fa-solid fa-arrow-right"></i>
             </a>
             <button type="button" class="btn-cancel" style="width: 100%; margin-top: 4px;" onclick="toggleServerModal(false)">Close</button>
         </div>
@@ -226,9 +233,14 @@
     <div class="container">
         <header class="hero-section">
             
-            <button type="button" class="btn-action btn-server" onclick="toggleServerModal(true)">
-                <i class="fa-solid fa-server"></i> Rasel Server
-            </button>
+            <div class="top-buttons">
+                <button type="button" class="btn-action btn-server" onclick="toggleServerModal(true)">
+                    <i class="fa-solid fa-server"></i> Rasel Server
+                </button>
+                <a href="telephone/" class="btn-action btn-telephone">
+                    <i class="fa-solid fa-phone"></i> Telephone
+                </a>
+            </div>
 
             <div class="profile-img-container" onclick="openAdminLogin()" title="Admin Login">
                 <img src="developer.jpg" alt="Developer Rasel" onerror="this.src='https://ui-avatars.com/api/?name=Rasel+Mia&background=db2777&color=fff'">
