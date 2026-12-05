@@ -14,10 +14,12 @@ self.addEventListener('push', function (e) {
   e.waitUntil(pages().then(function (list) {
     // the page on screen already shows the message / rings by itself
     if (list.some(function (c) { return c.visibilityState === 'visible'; })) return;
-    return self.registration.showNotification(d.title || 'Telephone', {
+    var o = {
       body: d.body || 'New message', tag: d.tag || 'telephone', renotify: true,
-      icon: '/developer.jpg', requireInteraction: !!d.call, vibrate: d.call ? [500, 300, 500, 300, 500] : [200]
-    });
+      icon: d.image || '/developer.jpg', requireInteraction: !!d.call, vibrate: d.call ? [500, 300, 500, 300, 500] : [200, 100, 200]
+    };
+    if (d.image) o.image = d.image;           // the big photo inside the pop-up
+    return self.registration.showNotification(d.title || 'Telephone', o);
   }));
 });
 
