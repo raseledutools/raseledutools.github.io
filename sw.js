@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rasgram-offline-v5'; // ভার্সন আপডেট করা হলো নতুন কোড লোড করার জন্য
+const CACHE_NAME = 'rasgram-offline-v6'; // ভার্সন আপডেট করা হলো নতুন কোড লোড করার জন্য
 
 // এখানে ফাইলের নামগুলো একদম হুবহু আপনার GitHub এর নামের মতো দিয়েছি
 const urlsToCache = [

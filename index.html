@@ -150,6 +150,14 @@
         .modal-btns { display: flex; gap: 12px; }
         .btn-login { flex-grow: 1; background: linear-gradient(to right, #db2777, #9333ea); color: white; padding: 14px; border-radius: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
         .btn-cancel { padding: 14px 20px; background: rgba(255,255,255,0.05); color: white; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; font-weight: bold; }
+
+        /* === Rasel Server === */
+        .btn-server { background: linear-gradient(to right, #ea580c, #db2777); box-shadow: 0 8px 20px rgba(234,88,12,0.4); margin-bottom: 28px; font-size: 16px; }
+        .server-link { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 12px; border-radius: 14px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); text-align: left; transition: 0.2s; }
+        .server-link:hover { background: rgba(255,255,255,0.12); }
+        .server-link > i { font-size: 22px; width: 28px; text-align: center; }
+        .server-link span { flex-grow: 1; display: flex; flex-direction: column; font-weight: 700; }
+        .server-link small { font-size: 11px; font-weight: 500; color: #94a3b8; }
     </style>
 </head>
 <body>
@@ -165,6 +173,23 @@
     <button class="menu-btn" onclick="toggleSidebar()">
         <i class="fa-solid fa-bars"></i>
     </button>
+
+    <div class="admin-modal" id="serverModal" onclick="if (event.target === this) toggleServerModal(false)">
+        <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="serverModalTitle">
+            <h3 id="serverModalTitle" style="margin-bottom: 20px;">Rasel Server</h3>
+            <a class="server-link" href="https://github.com/raseledutools/jsserver/releases/latest/download/JSServer.apk">
+                <i class="fa-solid fa-server" style="color: #fb923c;"></i>
+                <span>JS Server<small>Latest APK</small></span>
+                <i class="fa-solid fa-download"></i>
+            </a>
+            <a class="server-link" href="https://github.com/raseledutools/rajib-tutorial-web/releases/download/ytp-latest/YouTubePremiumTest.apk">
+                <i class="fa-brands fa-youtube" style="color: #f87171;"></i>
+                <span>YouTube Premium Test<small>Latest APK</small></span>
+                <i class="fa-solid fa-download"></i>
+            </a>
+            <button type="button" class="btn-cancel" style="width: 100%; margin-top: 4px;" onclick="toggleServerModal(false)">Close</button>
+        </div>
+    </div>
 
     <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 
@@ -201,6 +226,10 @@
     <div class="container">
         <header class="hero-section">
             
+            <button type="button" class="btn-action btn-server" onclick="toggleServerModal(true)">
+                <i class="fa-solid fa-server"></i> Rasel Server
+            </button>
+
             <div class="profile-img-container" onclick="openAdminLogin()" title="Admin Login">
                 <img src="developer.jpg" alt="Developer Rasel" onerror="this.src='https://ui-avatars.com/api/?name=Rasel+Mia&background=db2777&color=fff'">
             </div>
@@ -405,5 +434,11 @@
     </script>
 
     <script type="module" src="tracker.js"></script>
+    <script>
+        function toggleServerModal(open) {
+            document.getElementById('serverModal').classList.toggle('active', open);
+        }
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggleServerModal(false); });
+    </script>
 </body>
 </html>
