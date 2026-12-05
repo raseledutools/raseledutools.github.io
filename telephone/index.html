@@ -3436,15 +3436,42 @@ function wpOff() {                            // logged out: this browser must s
     return reg.pushManager.getSubscription().then(function (s) { if (s) return s.unsubscribe(); });
   }).catch(function () {});
 }
-function wpAsk() {                            // the browser only allows the question after a tap
-  if (!wpOk || Notification.permission !== 'default') return;
-  var d = dialog('🔔 নোটিফিকেশন চালু করুন', 'Allow দিলে নতুন মেসেজ আর কলের নোটিফিকেশন আসবে, পেজ বন্ধ থাকলেও।');
-  d.btn('🔔  Subscribe / Allow', 'primary', function () {
-    Notification.requestPermission().then(function (p) {
-      if (p === 'granted') { toast('নোটিফিকেশন চালু হয়েছে'); wpSync(); }
-      else if (p === 'denied') toast('ব্রাউজারে নোটিফিকেশন ব্লক করা আছে');
-    });
-  }).btn('পরে', 'outline', function () {});
+var WP_HELP = 'ব্রাউজার Allow-এর প্রশ্নটা দেখায়নি বা ব্লক করেছে। Chrome-এ: ঠিকানার পাশের 🔒 / ⚙ আইকন (বা ⋮ → Settings → Site settings → Notifications) → এই সাইট → Allow, তারপর পেজ রিফ্রেশ করুন।';
+/* ask for everything this page needs (notifications, microphone, camera) with ONE tap, one after the other:
+   browsers only show these questions after a tap, and Android Chrome hides a notification question that was not asked by a tap */
+function wpPerm(name) {
+  if (!navigator.permissions || !navigator.permissions.query) return Promise.resolve('prompt');
+  return navigator.permissions.query({ name: name }).then(function (r) { return r.state; }).catch(function () { return 'prompt'; });
+}
+function wpMedia() {                          // microphone + camera question for calls; the stream is released straight away
+  var md = navigator.mediaDevices;
+  if (!md || !md.getUserMedia) return Promise.resolve();
+  var done = function (st) { try { st.getTracks().forEach(function (t) { t.stop(); }); } catch (x) {} };
+  return md.getUserMedia({ audio: true, video: true }).then(done)
+    .catch(function () { return md.getUserMedia({ audio: true }).then(done).catch(function () {}); });
+}
+function wpAllowAll() {
+  var after = function (p) {
+    if (p === 'granted') {
+      toast('নোটিফিকেশন চালু হয়েছে');
+      if (!/Android|Mobi|iPhone/i.test(navigator.userAgent) && !lsGet('tel_bghint')) {       // PC: a fully closed Chrome cannot receive anything
+        lsSet('tel_bghint', '1');
+        setTimeout(function () { wpInfo('PC-তে Chrome পুরো বন্ধ থাকলেও নোটিফিকেশন পেতে: Chrome Settings → System → "Google Chrome বন্ধ থাকলে ব্যাকগ্রাউন্ডে অ্যাপ চালু রাখুন" অন করুন। (ঠিকানা: chrome://settings/system)'); }, 1500);
+      }
+    } else wpInfo(WP_HELP);
+    wpSync();
+  };
+  if (!wpOk || Notification.permission === 'granted') return wpMedia().then(function () { wpSync(); });
+  var q = Notification.requestPermission(), p = q && q.then ? q : Promise.resolve(Notification.permission);
+  return p.then(function (r) { r = r || Notification.permission; return wpMedia().then(function () { after(Notification.permission === 'granted' ? 'granted' : r); }); });
+}
+function wpAsk() {
+  if (!wpOk) return;
+  Promise.all([wpPerm('notifications'), wpPerm('microphone'), wpPerm('camera')]).then(function (st) {
+    if (st.indexOf('prompt') < 0 && Notification.permission !== 'default') return;
+    var d = dialog('🔔 অনুমতি দিন', 'নতুন মেসেজ আর কলের নোটিফিকেশন (রিং সহ), আর কলের জন্য মাইক্রোফোন/ক্যামেরা। নিচের বাটনে একবার চাপুন, তারপর ব্রাউজার যে প্রশ্ন করে সবগুলোতে Allow দিন।');
+    d.btn('✅  সব Allow করুন', 'primary', function () { wpAllowAll(); }).btn('পরে', 'outline', function () {});
+  });
 }
 /* a Subscribe button that stays on screen until this browser really is subscribed (the popup above comes only once,
    and never when the browser already has an answer: allowed or blocked) */
@@ -3462,7 +3489,7 @@ function wpTap() {
     }, 6000);
   };
   if (Notification.permission === 'granted') return go();
-  Notification.requestPermission().then(function (p) { if (p === 'granted') go(); });
+  wpAllowAll().then(function () { if (Notification.permission === 'granted') go(); });
 }
 if (REMOTE && !window.JSApp) {
   var wpBtn = h('button', { type: 'button', text: '🔔 Subscribe', onclick: wpTap });
@@ -3470,7 +3497,11 @@ if (REMOTE && !window.JSApp) {
   document.body.appendChild(wpBtn);
   setInterval(function () { wpBtn.hidden = wpOn; }, 1000);
 }
-if (wpOk) { setInterval(wpSync, 5000); setTimeout(wpAsk, 800); }
+if (wpOk) {
+  setInterval(wpSync, 5000); setTimeout(wpAsk, 800);
+  /* the push worker woke us: fetch the call / message now (a hidden tab is slow otherwise) and ring */
+  navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.t) { try { kick(); } catch (x) {} setTimeout(checkCalls, 500); setTimeout(checkCalls, 1500); } });
+}
 
 /* ============================== start ============================== */
 if (me && token) { loadLocal(); loadOutbox(); loadSent(); loadMedia(); }
