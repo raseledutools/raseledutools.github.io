@@ -1220,16 +1220,34 @@ function openCamera() {
     if (pc) { try { pc.close(); } catch (e) {} pc = null; }
     try { vid.srcObject = null; } catch (e) {}
   }
+  /* diagnostic: which kinds of network address each side offered, and how far the connection got */
+  var rtcDiag = '';
+  function candSummary(d) {
+    if (!d || !d.sdp) return 'নেই';
+    var seen = [];
+    d.sdp.split(/\r?\n/).forEach(function (l) {
+      var m = /^a=candidate:\S+ \d+ (\S+) \d+ (\S+) \d+ typ (\S+)/.exec(l);
+      if (!m) return;
+      var a = /\.local$/.test(m[2]) ? 'mdns' : m[2], t = m[3] + '/' + m[1].toLowerCase() + ' ' + a;
+      if (seen.indexOf(t) < 0) seen.push(t);
+    });
+    return seen.length ? seen.slice(0, 8).join(', ') : 'একটাও না';
+  }
+  function diagOf(p, why) {
+    return '\n\n[পরীক্ষা] ' + why + ' · ice=' + p.iceConnectionState + ' · conn=' + p.connectionState +
+      '\nএই ডিভাইস: ' + candSummary(p.localDescription) + '\nক্যামেরা ফোন: ' + candSummary(p.remoteDescription);
+  }
   function rtcStart() {
     closeRtc();
     var mine = pc = new RTCPeerConnection({ iceServers: S.ice || [] }), up = false, dead = false;
-    function bad(m, ms) {
+    function bad(m, ms, why) {
       if (dead) return; dead = true;
+      if (!up && m) rtcDiag = diagOf(mine, why || mine.connectionState);        // read before the connection is closed
       if (pc === mine) closeRtc(); else { try { mine.close(); } catch (e) {} }
       if (!alive) return;
       if (!up) rtcTries++;
-      if (rtcTries >= 3) say('WebRTC যুক্ত হচ্ছে না।\nমোবাইল ডাটায় TURN সার্ভার লাগতে পারে। সার্ভার ফোনে "JPEG" দিয়ে শেয়ার করে দেখুন।');
-      else if (m) say(m);
+      if (rtcTries >= 3) say('WebRTC যুক্ত হচ্ছে না।\nমোবাইল ডাটায় TURN সার্ভার লাগতে পারে। সার্ভার ফোনে "JPEG" দিয়ে শেয়ার করে দেখুন।' + rtcDiag);
+      else if (m) say(m + (up ? '' : rtcDiag));
       kind = '';
       next(rtcTries >= 3 ? 5000 : (ms || 2500));
     }
@@ -1243,7 +1261,7 @@ function openCamera() {
       if (dead || pc !== mine) return;
       var st = mine.connectionState;
       if (st === 'connected') {
-        up = true; rtcTries = 0; got = Date.now(); rtcFrames = 0; say(''); vid.style.visibility = 'visible'; place();
+        up = true; rtcDiag = ''; rtcTries = 0; got = Date.now(); rtcFrames = 0; say(''); vid.style.visibility = 'visible'; place();
         clearInterval(rtcTimer);
         rtcTimer = setInterval(function () {
           if (dead || pc !== mine) return;
@@ -1260,7 +1278,7 @@ function openCamera() {
       } else if (st === 'failed' || st === 'closed') bad('সংযোগ ছিঁড়ে গেছে, আবার চেষ্টা হচ্ছে…', 1500);
       else if (st === 'disconnected') setTimeout(function () { if (!dead && pc === mine && mine.connectionState === 'disconnected') bad('সংযোগ ছিঁড়ে গেছে, আবার চেষ্টা হচ্ছে…', 1500); }, 5000);
     };
-    if (!up) say('WebRTC যুক্ত হচ্ছে…');
+    if (!up) say('WebRTC যুক্ত হচ্ছে…' + rtcDiag);
     mine.createOffer().then(function (o) { return mine.setLocalDescription(o); })
       .then(function () { return iceDone(mine, 6000); })
       .then(function () {
@@ -1278,10 +1296,10 @@ function openCamera() {
         if (j.on === false) { dead = true; closeRtc(); kind = ''; say(offText); got = 0; return next(3000); }
         if (!j.sdp) throw 'noanswer';
         return mine.setRemoteDescription({ type: 'answer', sdp: j.sdp }).then(function () {
-          setTimeout(function () { if (!dead && pc === mine && !up) bad('WebRTC যুক্ত হচ্ছে না, আবার চেষ্টা হচ্ছে…', 1000); }, 12000);
+          setTimeout(function () { if (!dead && pc === mine && !up) bad('WebRTC যুক্ত হচ্ছে না, আবার চেষ্টা হচ্ছে…', 1000, '12s timeout'); }, 12000);
         });
       })
-      .catch(function (e) { if (e === 'stop' || dead) return; if (e === 'retry') return bad('', 300); bad('সংযোগ হচ্ছে না, আবার চেষ্টা হচ্ছে…', 2500); });
+      .catch(function (e) { if (e === 'stop' || dead) return; if (e === 'retry') return bad('', 300); bad('সংযোগ হচ্ছে না, আবার চেষ্টা হচ্ছে…', 2500, String((e && e.message) || e)); });
   }
   /* owner controls: camera side, light, size, mode (WebRTC <-> JPEG), intercom, settings. Zoom is digital and works for everyone. */
   function setCfg(patch) {
