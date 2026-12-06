@@ -3258,15 +3258,17 @@ function safeUrl(u) {
   } catch (e) { return null; }
 }
 function setStatus(kind, text) { var tx = text + (srvName ? ' · ' + srvName : ''); $('dot').className = kind; $('stxt').textContent = tx; $('dot').title = tx; }
+var probeWhy = '';
 function probe(url) {                                  // true only if the phone answers right now
   var u = safeUrl(url);
-  if (!u) return Promise.resolve(false);
+  if (!u) { probeWhy = 'লিংক বৈধ নয়: ' + String(url).slice(0, 60); return Promise.resolve(false); }
   var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 6000);
   return fetch(u + '/tel/ping', { cache: 'no-store', signal: ctl.signal }).then(function (r) {
     clearTimeout(to);
-    if (r.status === 404) return 'old';
-    return r.ok ? r.json().then(function (d) { if (d.maxFile) S.maxFile = d.maxFile; S.maxLocal = d.maxLocal || d.maxFile || S.maxLocal; S.drive = !!d.drive; return !!d.tel; }) : false;
-  }).catch(function () { clearTimeout(to); return false; });
+    if (r.status === 404) { probeWhy = 'HTTP 404 (পুরনো অ্যাপ বা লিংক মৃত)'; return 'old'; }
+    if (!r.ok) { probeWhy = 'HTTP ' + r.status + ' · ' + u.replace('https://', ''); return false; }
+    return r.json().then(function (d) { if (d.maxFile) S.maxFile = d.maxFile; S.maxLocal = d.maxLocal || d.maxFile || S.maxLocal; S.drive = !!d.drive; if (!d.tel) probeWhy = 'উত্তর এসেছে কিন্তু সার্ভার নয় · ' + u.replace('https://', ''); return !!d.tel; });
+  }).catch(function (e) { clearTimeout(to); probeWhy = (e && e.name === 'AbortError' ? 'টাইমআউট (৬ সেকেন্ড)' : 'ব্লক/CORS/নেটওয়ার্ক: ' + (e && e.message)) + ' · ' + u.replace('https://', ''); return false; });
 }
 function check() {
   if (probing || waitingAfter !== null) return;
@@ -3281,7 +3283,7 @@ function check() {
       if (ok === true) { probing = false; return goOnline(safeUrl(url)); }
       if (ok !== 'old' && ++tries < 3) return setTimeout(again, 1200);   // one slow or lost packet is not 'server off'
       probing = false;
-      goOffline(); if (ok === 'old') $('msgline').textContent = 'ফোনে JS Server অ্যাপ আপডেট করে সার্ভার আবার চালু করুন।';
+      goOffline(); if (ok === 'old') $('msgline').textContent = 'ফোনে JS Server অ্যাপ আপডেট করে সার্ভার আবার চালু করুন।'; else if (probeWhy) $('msgline').textContent = '⚠ ' + probeWhy;
     });
   })();
 }
