@@ -54,6 +54,40 @@
   }
 
   /* ---------- contacts ---------- */
+  // Google Contacts / Android export (contacts.csv)
+  function csvRows(text) {
+    const rows = []; let row = [], f = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c;
+      } else if (c === '"') q = true;
+      else if (c === ',') { row.push(f); f = ''; }
+      else if (c === '\n') { row.push(f); rows.push(row); row = []; f = ''; }
+      else if (c !== '\r') f += c;
+    }
+    if (f || row.length) { row.push(f); rows.push(row); }
+    return rows;
+  }
+  function parseGoogleCsv(text) {
+    const rows = csvRows(text.replace(/^\ufeff/, ''));
+    const h = rows.shift().map(x => x.trim().toLowerCase());
+    const col = n => h.indexOf(n);
+    const nameCols = ['name prefix', 'first name', 'middle name', 'last name', 'name suffix'].map(col).filter(i => i >= 0);
+    const org = col('organization name'), nick = col('nickname'), fileAs = col('file as');
+    const phoneCols = h.map((x, i) => /^phone \d+ - value$/.test(x) ? i : -1).filter(i => i >= 0);
+    const out = [];
+    rows.forEach(r => {
+      let name = nameCols.map(i => (r[i] || '').trim()).filter(Boolean).join(' ');
+      name = name || (r[fileAs] || '').trim() || (r[nick] || '').trim() || (r[org] || '').trim();
+      phoneCols.forEach(i => (r[i] || '').split(':::').forEach(v => {
+        const n = normalize(v);
+        if (n.replace(/\D/g, '').length >= 7) out.push({ name: name || n, number: n });
+      }));
+    });
+    return out;
+  }
+
   function parseImport(text) {
     const out = [];
     if (/BEGIN:VCARD/i.test(text)) {
@@ -64,6 +98,7 @@
       });
       return out;
     }
+    if (/^\ufeff?"?First Name/i.test(text) && /Phone \d+ - Value/i.test(text)) return parseGoogleCsv(text);
     text.split(/\r?\n/).forEach(line => {
       line = line.trim();
       if (!line) return;
