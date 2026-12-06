@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alap Contacts + Call | Rasel Edu Tools</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --fg:#e2e8f0; --mut:#94a3b8; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f1f5f9; --card:#fff; --fg:#0f172a; --mut:#475569; } }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px 16px 60px; background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif; line-height:1.7; }
+  main { max-width:720px; margin:0 auto; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  .card { background:var(--card); border-radius:16px; padding:18px 20px; margin:16px 0; box-shadow:0 4px 18px rgba(0,0,0,.15); }
+  .card h2 { font-size:17px; margin:0 0 8px; }
+  .mut { color:var(--mut); font-size:14px; }
+  .bm { display:inline-block; padding:12px 20px; border-radius:50px; background:linear-gradient(90deg,#7c3aed,#db2777); color:#fff; font-weight:700; text-decoration:none; cursor:grab; }
+  .btn { display:inline-block; padding:9px 16px; border-radius:10px; border:1px solid var(--mut); background:transparent; color:var(--fg); text-decoration:none; font-size:14px; cursor:pointer; margin-top:6px; }
+  ol { padding-left:20px; margin:8px 0; }
+  code { background:rgba(148,163,184,.2); padding:1px 6px; border-radius:6px; font-size:13px; }
+  #msg { font-size:13px; color:var(--mut); }
+</style>
+</head>
+<body>
+<main>
+  <a href="./" class="mut">← Home</a>
+  <h1>Alap Contacts + Call</h1>
+  <p class="mut">Alap Web এ সব contact এক জায়গায় দেখে এক ক্লিকে call দেওয়ার panel। Extension লাগবে না।</p>
+
+  <div class="card">
+    <h2>১. Bookmarklet (extension ছাড়া)</h2>
+    <p>নিচের বেগুনি button টা browser এর <b>Bookmarks bar এ drag করে ফেলুন</b> (Bookmarks bar দেখা না গেলে Ctrl+Shift+B)।</p>
+    <p><a id="bmInline" class="bm" href="#">📞 Alap Contacts</a></p>
+    <p id="msg">লোড হচ্ছে…</p>
+    <ol>
+      <li><a href="https://web.alaap.gov.bd/" target="_blank" rel="noopener">web.alaap.gov.bd</a> খুলে login করুন।</li>
+      <li>Bookmarks bar এর <b>Alap Contacts</b> এ click করুন। নিচের ডান কোণায় panel আসবে।</li>
+      <li>নামের পাশের সবুজ 📞 চাপলে Dialer এ নম্বর বসে call চলে যাবে।</li>
+    </ol>
+    <p class="mut">Alap page reload দিলে bookmark আবার একবার চাপতে হবে। Import করা নম্বর browser এ সংরক্ষিত থাকে। মোবাইল browser এ bookmarklet চালানো ঝামেলার, সেখানে Firefox এর মতো browser এ bookmark এর URL বসিয়ে address bar থেকে চালাতে হতে পারে।</p>
+  </div>
+
+  <div class="card">
+    <h2>২. Console এ paste (bookmark ছাড়াই)</h2>
+    <p class="mut">Alap এ login করে F12 → Console এ নিচের code paste করে Enter দিন। প্রতি visit এ করতে হবে।</p>
+    <button class="btn" id="copyBtn" type="button">Code copy করুন</button>
+  </div>
+
+  <div class="card">
+    <h2>৩. Tampermonkey (স্থায়ী, সবচেয়ে সুবিধার)</h2>
+    <p class="mut">Tampermonkey থাকলে একবার install করলেই Alap খুললে নিজে নিজে চালু হয়।</p>
+    <a class="btn" href="alap-contacts.user.js">Userscript install</a>
+  </div>
+
+  <div class="card">
+    <h2>Contact কীভাবে আনবেন</h2>
+    <ul class="mut">
+      <li>Alap এর নিজের contact গুলো panel নিজে খুঁজে নেয় (⟳ চাপলে আবার)।</li>
+      <li>ফোনের save করা নম্বর আনতে panel এর <b>＋</b> চেপে paste করুন (প্রতি লাইনে <code>নাম, নম্বর</code>) অথবা .vcf/.csv file দিন।</li>
+      <li>Number format মিলছে না হলে ⚙ থেকে <code>8801…</code> / <code>01…</code> / <code>+8801…</code> বদলে দেখুন।</li>
+    </ul>
+  </div>
+</main>
+<script>
+(async function () {
+  var msg = document.getElementById('msg');
+  try {
+    var r = await fetch('alap-contacts.user.js?v=' + Date.now());
+    if (!r.ok) throw new Error(r.status);
+    var code = await r.text();
+    var url = 'javascript:' + encodeURIComponent('(function(){' + code + '\n})();');
+    document.getElementById('bmInline').href = url;
+    msg.textContent = 'প্রস্তুত। (' + Math.round(code.length / 1024) + ' KB, সবকিছু bookmark এর ভেতরেই থাকে)';
+    document.getElementById('copyBtn').addEventListener('click', async function () {
+      var text = '(function(){' + code + '\n})();';
+      try { await navigator.clipboard.writeText(text); this.textContent = 'Copy হয়েছে ✔'; }
+      catch (e) { prompt('Ctrl+C চেপে copy করুন', text); }
+    });
+  } catch (e) {
+    msg.textContent = 'Script লোড হয়নি, পেজ reload দিন।';
+  }
+})();
+</script>
+</body>
+</html>

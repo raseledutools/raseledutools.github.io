@@ -13,7 +13,9 @@
 
 (function () {
   'use strict';
-  if (window.top !== window.self || document.getElementById('alapx-host')) return;
+  if (window.top !== window.self) return;
+  const existing = document.getElementById('alapx-host');
+  if (existing) { if (existing.__toggle) existing.__toggle(); return; }
 
   /* ---------- storage ---------- */
   const store = {
@@ -75,17 +77,21 @@
 
   function scanPage() {
     const found = [];
-    document.querySelectorAll('li,tr,.media,.list-group-item,[class*=contact],[class*=buddy]').forEach(el => {
+    document.querySelectorAll('[onclick*="contactClicked"]').forEach(el => {
       if (el.closest('#alapx-host')) return;
-      if (el.querySelector('li,tr')) return;
-      const t = (el.innerText || el.textContent || '').trim();
-      if (!t || t.length > 200) return;
-      const m = t.match(PHONE_RE);
+      const m = (el.getAttribute('onclick') || '').match(/contactClicked\(\s*['"]([^'"]+)['"]/);
       if (!m) return;
-      const name = t.replace(m[0], '').split('\n').map(s => s.trim()).filter(Boolean)[0] || m[0];
-      found.push({ name, number: normalize(m[0]) });
+      const nm = el.querySelector('h6 span, h6');
+      const name = ((nm && nm.textContent) || '').trim() || m[1];
+      found.push({ name, number: normalize(m[1]) });
     });
     return found;
+  }
+
+  // Alap এর Contact ট্যাব একবার খুললে তবেই list তৈরি হয়
+  function loadAlapContacts() {
+    const b = [...document.querySelectorAll('.contactBtn')].find(visible) || document.querySelector('.contactBtn');
+    if (b) b.click();
   }
 
   function allContacts() {
@@ -100,30 +106,18 @@
 
   /* ---------- dialing ---------- */
   function openDialer() {
-    const el = [...document.querySelectorAll('a,li,span,button,div')]
-      .find(e => visible(e) && e.children.length <= 2 && /^\s*dialer\s*$/i.test(e.textContent || ''));
-    if (el) el.click();
+    const b = [...document.querySelectorAll('button.dialBtn,.mob-dialBtn')].find(visible) || document.querySelector('button.dialBtn');
+    if (b) b.click();
   }
 
   function findDialInput() {
-    const c = q(store.get('selInput', ''));
-    if (c && visible(c)) return c;
-    const boxes = [...document.querySelectorAll('.modal,[role=dialog],[class*=dial]')].filter(visible);
-    for (const m of boxes) {
-      if (!/dial/i.test(sig(m) + ' ' + (m.textContent || '').slice(0, 300))) continue;
-      const i = [...m.querySelectorAll('input')].find(x => visible(x) && !/password|hidden|checkbox|radio|file/.test(x.type));
-      if (i) return i;
-    }
-    return [...document.querySelectorAll('input')].find(x => visible(x) && !/password|hidden|checkbox|radio|file/.test(x.type) && /dial|number|phone|mobile/.test(sig(x) + ' ' + (x.placeholder || '').toLowerCase()));
+    const c = q(store.get('selInput', '')) || document.getElementById('telNumber');
+    return c && visible(c) ? c : null;
   }
 
-  function findCallBtn(inp) {
-    const c = q(store.get('selCall', ''));
-    if (c && visible(c)) return c;
-    let root = inp.closest('.modal,[role=dialog]') || inp.parentElement;
-    for (let i = 0; i < 3 && root.parentElement && !root.querySelector('button,a'); i++) root = root.parentElement;
-    const ok = b => visible(b) && /call|dial|phone/.test(sig(b)) && !/hang|end|cancel|close|back|clear|delete/.test(sig(b));
-    return [...root.querySelectorAll('button,a')].find(ok) || [...root.querySelectorAll('div,span,i')].find(ok);
+  function findCallBtn() {
+    const c = q(store.get('selCall', '')) || document.querySelector('#dialerShowingModal .dialNow');
+    return c && visible(c) ? c : null;
   }
 
   function setValue(inp, v) {
@@ -147,7 +141,7 @@
     setValue(inp, dial);
     if (!store.get('autoCall', true)) { toast('Number বসানো হয়েছে: ' + dial); hidePanel(); return; }
     await sleep(300);
-    const btn = findCallBtn(inp);
+    const btn = findCallBtn();
     if (!btn) { toast('Call button পাওয়া যায়নি। ⚙ → "Call button দেখান" চাপুন।'); return; }
     hidePanel();
     btn.click();
@@ -245,6 +239,7 @@
   </div>
   <div class="toast" id="toast"></div>`;
   document.documentElement.appendChild(host);
+  host.__toggle = () => root.getElementById('fab').click();
 
   const $ = id => root.getElementById(id);
   let toastTimer;
@@ -253,7 +248,11 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.style.display = 'none'), ms);
   }
   function hidePanel() { $('panel').classList.remove('open'); }
-  function showPanel(refresh) { $('panel').classList.add('open'); if (refresh) render(); }
+  function showPanel(refresh) {
+    $('panel').classList.add('open');
+    if (refresh) render();
+    if (!scanPage().length) { loadAlapContacts(); setTimeout(render, 1200); }
+  }
 
   function render() {
     const term = $('s').value.trim().toLowerCase();
@@ -284,7 +283,7 @@
   $('fab').addEventListener('click', () => ($('panel').classList.contains('open') ? hidePanel() : showPanel(true)));
   $('x').addEventListener('click', hidePanel);
   $('s').addEventListener('input', render);
-  $('scan').addEventListener('click', () => { render(); toast('Rescan হয়েছে'); });
+  $('scan').addEventListener('click', () => { loadAlapContacts(); setTimeout(() => { render(); toast('Rescan হয়েছে'); }, 1200); });
   $('imp').addEventListener('click', () => { $('setBox').classList.remove('open'); $('impBox').classList.toggle('open'); });
   $('set').addEventListener('click', () => { $('impBox').classList.remove('open'); $('setBox').classList.toggle('open'); });
   $('file').addEventListener('change', e => {
