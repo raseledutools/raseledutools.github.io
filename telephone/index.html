@@ -35,7 +35,7 @@
   #dot { width:10px; height:10px; border-radius:50%; background:var(--red); flex:none; box-shadow:0 0 0 2px #0006; }
   #dot.on { background:var(--ok); } #dot.off { background:var(--red); }
   #stxt, #start { display:none !important; }
-  #reconn { display:none; position:fixed; z-index:9; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top) + 56px); max-width:92vw; padding:12px 18px; border:0; border-radius:26px; background:var(--red); color:#fff; font:600 15px/1.3 inherit; box-shadow:0 4px 18px #0008; animation:reconnPulse 1.6s ease-in-out infinite; }
+  #reconn { display:none; position:fixed; z-index:9; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top) + 56px); max-width:92vw; white-space:pre-line; padding:12px 18px; border:0; border-radius:26px; background:var(--red); color:#fff; font:600 15px/1.3 inherit; box-shadow:0 4px 18px #0008; animation:reconnPulse 1.6s ease-in-out infinite; }
   #reconn.show { display:block; } #reconn:disabled { opacity:.7; animation:none; }
   @keyframes reconnPulse { 0%,100% { transform:translateX(-50%) scale(1); } 50% { transform:translateX(-50%) scale(1.05); } }
 
@@ -3572,7 +3572,7 @@ function autoReconnect() {
   if (!REMOTE || base) { if (rb) rb.classList.remove('show'); return; }
   var now = Date.now();
   if (!offSince) offSince = now;
-  if (rb && srvSeen && now - offSince > 6000 && navigator.onLine !== false) { rb.classList.add('show'); rb.textContent = phHb && now - phHb > 150000 ? '📵 সার্ভার ফোন অনলাইনে নেই — তবু চেষ্টা করতে চাপুন' : '🔄 সংযোগ হচ্ছে না — এখানে চাপুন'; }
+  if (rb && srvSeen && now - offSince > 6000 && navigator.onLine !== false) { rb.classList.add('show'); rb.textContent = phHb && now - phHb > 150000 ? '📵 সার্ভার ফোন অনলাইনে নেই — তবু চেষ্টা করতে চাপুন' : '🔄 সংযোগ হচ্ছে না — এখানে চাপুন'; rb.textContent += '\n[' + (srv.state || 'state নেই') + ' · ' + (srv.url ? 'লিংক আছে' : 'লিংক নেই') + (probeWhy ? ' · ' + probeWhy : (srv.url ? ' · চেক চলছে' : '')) + ']'; }
   if (!srvSeen || userStopped || srv.state === 'stopped' || waitingAfter !== null || probing) return;
   if (navigator.onLine === false || now - lastAsk < 2000) return;
   if (srv.state === 'starting' && now - (+srv.at || 0) < 60000) return;      // the phone is already bringing the server up
