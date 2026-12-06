@@ -685,7 +685,7 @@ function apply(d) {
   if (d.mode) S.mode = d.mode;
   S.realDrive = d.realDrive;
   S.hasMode = !!d.mode;                      // an old server (not restarted after the update) sends no mode
-  S.owner = !!d.owner;
+  S.owner = !!d.owner; if (S.owner) setTimeout(controllerLogin, 300);
   if (d.full) S.msgs = {};
   d.msgs.forEach(function (m) { S.msgs[m.id] = m; });
   S.epoch = d.epoch; S.rev = d.rev; S.users = {}; S.groups = {};
@@ -825,6 +825,7 @@ function loggedOut() {
   endCall(false);
   layers.slice().forEach(function (l) { l.close(); });
   connected = false; screen = 'home'; render();
+  if (REMOTE) { lsSet('tel_pin', null); $('rpin').value = ''; controllerAsked = false; pinAsked = false; S.owner = false; SID = ''; SIDPIN = ''; srv = {}; srvSeen = false; discoverServer(); }
 }
 function logout() {
   api('logout').catch(function () {}).then(function () {
@@ -3304,7 +3305,7 @@ function goOffline() {
   // PIN already saved on this device: ask the phone to start by itself, once per visit
   if (userStopped || srv.state === 'stopped') { setStatus('off', 'সার্ভার বন্ধ করা আছে'); return; }      // off on purpose: only the controller's start button turns it on
   if (srvSeen && (srv.state !== 'starting' || Date.now() - (+srv.at || 0) > 120000) && navigator.onLine !== false && Date.now() - lastAsk > ASK_GAP && (lsGet('tel_pin') || '').length >= 4) askStart();
-  else if (srvSeen && me && token && !pinAsked && navigator.onLine !== false && (lsGet('tel_pin') || '').length < 4) { pinAsked = true; promptPin(); }   // PIN is asked once, then it is automatic
+  else if (srvSeen && me && token && !pinAsked && S.owner && navigator.onLine !== false && (lsGet('tel_pin') || '').length < 4) { pinAsked = true; promptPin(); }   // PIN is asked once, then it is automatic
 }
 // right after the phone published a new link: try it every 1.2 s until it answers (DNS needs a moment)
 function fastCheck(n) {
@@ -3369,9 +3370,27 @@ function serverLogin(msg) {                                   // no server yet: 
   }, true).btn('Cancel', 'outline', function () {});
   inp.focus();
 }
+function discoverServer() {                                    // no password: take the server that is running (or the newest one) from Firebase
+  ensureToken().then(function () { return fetch(DB + '/jsserver/s.json?shallow=true' + (idToken ? '&auth=' + encodeURIComponent(idToken) : ''), { cache: 'no-store' }); })
+    .then(function (r) { return r.json(); }).then(function (m) {
+      var ids = Object.keys(m || {}); if (!ids.length) return;
+      var g = function (id, n) { return fetch(jb(id, n), { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return null; }); };
+      return Promise.all(ids.map(function (id) { return Promise.all([g(id, 'server'), g(id, 'name')]).then(function (a) { return { id: id, s: a[0] || {}, name: (a[1] && a[1].name) || '' }; }); })).then(function (list) {
+        var best = null, score = function (x) { return (x.s.state === 'online' && x.s.url ? 1e15 : 0) + (+x.s.at || 0); };
+        list.forEach(function (x) { if (!best || score(x) > score(best)) best = x; });
+        if (!best || (lsGet('tel_pin') || '').length >= 4 || best.id === SID) return;
+        SID = best.id; SIDPIN = ''; srvName = best.name; srv = {}; srvSeen = false; listen(); phoneInfoP();
+      });
+    }).catch(function () { setTimeout(discoverServer, 5000); });
+}
+function controllerLogin() {                                   // a controller (owner) just logged in: only now the server password is asked, once
+  if (!REMOTE || !S.owner || controllerAsked || (lsGet('tel_pin') || '').length >= 4) return;
+  controllerAsked = true; serverLogin('আপনি Controller। সার্ভার চালু/বন্ধ ও কন্ট্রোলের জন্য সার্ভারের পাসওয়ার্ড দিন।');
+}
+var controllerAsked = false;
 function initSid() {
   var p = (lsGet('tel_pin') || '').trim();
-  if (p.length < 4) return serverLogin();
+  if (p.length < 4) return discoverServer();      // normal users never type a server password: the page finds the running server itself
   sidOf(p).then(function (s) { SID = s; SIDPIN = p; listen(); phoneInfoP(); });
 }
 function pinDialog(title, label, cb) {
@@ -3537,7 +3556,7 @@ function askStart(manual) {                           // sent ONLY when the serv
   if (manual === true) userStopped = false;
   lastAsk = Date.now();
   var pin = $('rpin').value.trim(), line = $('msgline');
-  if (pin.length < 4) { promptPin(); return; }
+  if (pin.length < 4) { if (S.owner) promptPin(); return; }
   if (pin !== SIDPIN) { return sidOf(pin).then(function (s) { SID = s; SIDPIN = pin; srv = {}; srvSeen = false; srvName = ''; listen(); phoneInfoP(); }); }   // another password = another server
   lsSet('tel_pin', pin); $('go').disabled = true; line.textContent = 'দেখা হচ্ছে…';
   (srv.url ? probe(srv.url) : Promise.resolve(false)).then(function (alive) {
@@ -3560,7 +3579,7 @@ function askStart(manual) {                           // sent ONLY when the serv
 function reconnectNow(manual) {
   if (!REMOTE || base) return;
   var pin = ($('rpin').value || lsGet('tel_pin') || '').trim();
-  if (pin.length < 4) { $('rpin').value = ''; promptPin(); return; }
+  if (pin.length < 4) { $('rpin').value = ''; if (S.owner) promptPin(); else { toast('সার্ভারের সাথে যুক্ত হওয়ার চেষ্টা চলছে…'); check(); } return; }
   $('rpin').value = pin;
   if (manual) { clearTimeout(waitTimer); waitingAfter = null; userStopped = false; $('go').disabled = false; }
   lastAsk = 0; reconnN++;
@@ -3708,6 +3727,7 @@ if (REMOTE) {
   $('srv').onclick = function () { if (base) return toast('সার্ভার চালু আছে'); lastAsk = 0; askStart(true); };
   $('rpin').onkeydown = function (e) { if (e.key === 'Enter') askStart(); };
   initSid(); setInterval(check, 6000);
+  setInterval(function () { if (!base && (lsGet('tel_pin') || '').length < 4 && !(srv.state === 'online' && srv.url)) discoverServer(); }, 15000);
   /* instant connect: the last working link is tried at once, in parallel with Firebase (no waiting for it) */
   var cached = safeUrl(lsGet('tel_last') || '');
   if (cached) probe(cached).then(function (ok) {
