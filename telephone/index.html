@@ -35,6 +35,9 @@
   #dot { width:10px; height:10px; border-radius:50%; background:var(--red); flex:none; box-shadow:0 0 0 2px #0006; }
   #dot.on { background:var(--ok); } #dot.off { background:var(--red); }
   #stxt, #start { display:none !important; }
+  #reconn { display:none; position:fixed; z-index:9; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top) + 56px); max-width:92vw; padding:12px 18px; border:0; border-radius:26px; background:var(--red); color:#fff; font:600 15px/1.3 inherit; box-shadow:0 4px 18px #0008; animation:reconnPulse 1.6s ease-in-out infinite; }
+  #reconn.show { display:block; } #reconn:disabled { opacity:.7; animation:none; }
+  @keyframes reconnPulse { 0%,100% { transform:translateX(-50%) scale(1); } 50% { transform:translateX(-50%) scale(1.05); } }
 
 
   #view { flex:1; min-height:0; display:flex; flex-direction:column; position:relative; }
@@ -307,6 +310,7 @@
   </div>
   <div id="view"></div>
 </div>
+<button id="reconn" type="button">🔄 সংযোগ হচ্ছে না — এখানে চাপুন</button>
 <div id="toast" hidden></div>
 
 <script>
@@ -1010,7 +1014,7 @@ function homeMenu() {
   d.btn('✏  Change my name', 'ghost', function () {
     askText('Your name', u.name || '', 'Save', function (v) { lsSet('chatName', v); act('profile', { name: v }, 'Saved'); });
   });
-  if (REMOTE) {
+  if (REMOTE && S.owner) {                                   // server on / off / + CCTV: only the controller (owner) sees these
     d.btn('🖥  শুধু সার্ভার চালু (CCTV বন্ধ)', 'ghost', function () { ctlMode('server'); });
     d.btn('⏻  সার্ভার বন্ধ (CCTV-ও বন্ধ)', 'ghost', function () { ctlMode('off'); });
     d.btn('🖥📹  সার্ভার + CCTV দুটোই চালু', 'ghost', function () { ctlMode('both'); });
@@ -1221,34 +1225,16 @@ function openCamera() {
     if (pc) { try { pc.close(); } catch (e) {} pc = null; }
     try { vid.srcObject = null; } catch (e) {}
   }
-  /* diagnostic: which kinds of network address each side offered, and how far the connection got */
-  var rtcDiag = '';
-  function candSummary(d) {
-    if (!d || !d.sdp) return 'নেই';
-    var seen = [];
-    d.sdp.split(/\r?\n/).forEach(function (l) {
-      var m = /^a=candidate:\S+ \d+ (\S+) \d+ (\S+) \d+ typ (\S+)/.exec(l);
-      if (!m) return;
-      var a = /\.local$/.test(m[2]) ? 'mdns' : m[2], t = m[3] + '/' + m[1].toLowerCase() + ' ' + a;
-      if (seen.indexOf(t) < 0) seen.push(t);
-    });
-    return seen.length ? seen.slice(0, 8).join(', ') : 'একটাও না';
-  }
-  function diagOf(p, why) {
-    return '\n\n[পরীক্ষা] ' + why + ' · ice=' + p.iceConnectionState + ' · conn=' + p.connectionState +
-      '\nএই ডিভাইস: ' + candSummary(p.localDescription) + '\nক্যামেরা ফোন: ' + candSummary(p.remoteDescription);
-  }
   function rtcStart() {
     closeRtc();
     var mine = pc = new RTCPeerConnection({ iceServers: S.ice || [] }), up = false, dead = false;
-    function bad(m, ms, why) {
+    function bad(m, ms) {
       if (dead) return; dead = true;
-      if (!up && m) rtcDiag = diagOf(mine, why || mine.connectionState);        // read before the connection is closed
       if (pc === mine) closeRtc(); else { try { mine.close(); } catch (e) {} }
       if (!alive) return;
       if (!up) rtcTries++;
-      if (rtcTries >= 3) say('WebRTC যুক্ত হচ্ছে না।\nমোবাইল ডাটায় TURN সার্ভার লাগতে পারে। সার্ভার ফোনে "JPEG" দিয়ে শেয়ার করে দেখুন।' + rtcDiag);
-      else if (m) say(m + (up ? '' : rtcDiag));
+      if (rtcTries >= 3) say('WebRTC যুক্ত হচ্ছে না।\nমোবাইল ডাটায় TURN সার্ভার লাগতে পারে। সার্ভার ফোনে "JPEG" দিয়ে শেয়ার করে দেখুন।');
+      else if (m) say(m);
       kind = '';
       next(rtcTries >= 3 ? 5000 : (ms || 2500));
     }
@@ -1262,7 +1248,7 @@ function openCamera() {
       if (dead || pc !== mine) return;
       var st = mine.connectionState;
       if (st === 'connected') {
-        up = true; rtcDiag = ''; rtcTries = 0; got = Date.now(); rtcFrames = 0; say(''); vid.style.visibility = 'visible'; place();
+        up = true; rtcTries = 0; got = Date.now(); rtcFrames = 0; say(''); vid.style.visibility = 'visible'; place();
         clearInterval(rtcTimer);
         rtcTimer = setInterval(function () {
           if (dead || pc !== mine) return;
@@ -1279,7 +1265,7 @@ function openCamera() {
       } else if (st === 'failed' || st === 'closed') bad('সংযোগ ছিঁড়ে গেছে, আবার চেষ্টা হচ্ছে…', 1500);
       else if (st === 'disconnected') setTimeout(function () { if (!dead && pc === mine && mine.connectionState === 'disconnected') bad('সংযোগ ছিঁড়ে গেছে, আবার চেষ্টা হচ্ছে…', 1500); }, 5000);
     };
-    if (!up) say('WebRTC যুক্ত হচ্ছে…' + rtcDiag);
+    if (!up) say('WebRTC যুক্ত হচ্ছে…');
     mine.createOffer().then(function (o) { return mine.setLocalDescription(o); })
       .then(function () { return iceDone(mine, 6000); })
       .then(function () {
@@ -1297,10 +1283,10 @@ function openCamera() {
         if (j.on === false) { dead = true; closeRtc(); kind = ''; say(offText); got = 0; return next(3000); }
         if (!j.sdp) throw 'noanswer';
         return mine.setRemoteDescription({ type: 'answer', sdp: j.sdp }).then(function () {
-          setTimeout(function () { if (!dead && pc === mine && !up) bad('WebRTC যুক্ত হচ্ছে না, আবার চেষ্টা হচ্ছে…', 1000, '12s timeout'); }, 12000);
+          setTimeout(function () { if (!dead && pc === mine && !up) bad('WebRTC যুক্ত হচ্ছে না, আবার চেষ্টা হচ্ছে…', 1000); }, 12000);
         });
       })
-      .catch(function (e) { if (e === 'stop' || dead) return; if (e === 'retry') return bad('', 300); bad('সংযোগ হচ্ছে না, আবার চেষ্টা হচ্ছে…', 2500, String((e && e.message) || e)); });
+      .catch(function (e) { if (e === 'stop' || dead) return; if (e === 'retry') return bad('', 300); bad('সংযোগ হচ্ছে না, আবার চেষ্টা হচ্ছে…', 2500); });
   }
   /* owner controls: camera side, light, size, mode (WebRTC <-> JPEG), intercom, settings. Zoom is digital and works for everyone. */
   function setCfg(patch) {
@@ -3210,6 +3196,7 @@ window.addEventListener('pagehide', function () { if (call) endCall(true); });
 var DB = 'https://rasfocus-c746d-default-rtdb.firebaseio.com';
 var KEY = 'AIzaSyBcsyn2COOfawUn0MVvQsM08_FUdlDd8Mw';
 var idToken = null, refreshToken = null, tokenExp = 0, es = null, srv = {}, waitingAfter = null, waitTimer = null, probing = false;
+var offSince = 0, reconnN = 0;
 var srvSeen = false, lastAsk = 0, ASK_GAP = 45000, userStopped = false;   // userStopped: the server was switched off on purpose, do not start it again by itself      // phone state received; start request already sent by itself
 function post(url, body, type) { return fetch(url, { method: 'POST', headers: { 'Content-Type': type }, body: body }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }); }
 function ensureToken() {
@@ -3260,11 +3247,13 @@ function check() {
   })();
 }
 function goOnline(u) {
+  offSince = 0; reconnN = 0; var rb = $('reconn'); if (rb) { rb.classList.remove('show'); rb.disabled = false; }
   var fresh = base !== u; base = u; lsSet('tel_last', u); pushSync();
   setStatus('on', 'সার্ভার চালু আছে'); $('start').hidden = true; $('msgline').textContent = '';
   if (fresh || !syncCtl) { startSync(); refresh(); }
 }
 function goOffline() {
+  if (!offSince) offSince = Date.now();
   if (base) { base = null; startSync(); }
   setStatus('off', 'সার্ভার বন্ধ'); $('start').hidden = false;
   if (waitingAfter !== null) return;
@@ -3349,7 +3338,8 @@ function stopRemote() {                                // the controller switche
     if (pin.length >= 4) send(pin); else pinDialog('সার্ভার PIN', 'বন্ধ করুন', send);
   }).btn('Cancel', 'outline', function () {});
 }
-function ctlMode(cmd) {                               // controller: server / CCTV mode from anywhere (through Firebase, same PIN as start / stop)
+function ctlMode(cmd) {
+  if (!S.owner) { toast('শুধু মালিক (Controller) পারবেন'); return; }                               // controller: server / CCTV mode from anywhere (through Firebase, same PIN as start / stop)
   var T = { off: ['সার্ভার বন্ধ করবেন?', 'চ্যাট আর CC Camera সব বন্ধ হয়ে যাবে। আবার চালু করতে সেটিং থেকে বা পেজের ডটে চাপুন।', 'ফোনকে সার্ভার ও CCTV বন্ধ করতে বলা হয়েছে'],
             server: ['শুধু সার্ভার চালু', 'সার্ভার চালু থাকবে, CCTV বন্ধ থাকবে।', 'ফোনকে শুধু সার্ভার চালু রাখতে বলা হয়েছে'],
             both: ['সার্ভার + CCTV চালু', 'সার্ভার চালু হবে, তারপর CC Camera চালু হবে।', 'ফোনকে সার্ভার ও CCTV চালু করতে বলা হয়েছে'] }[cmd];
@@ -3391,9 +3381,38 @@ function askStart(manual) {                           // sent ONLY when the serv
   });
 }
 
+/* auto reconnect: while the phone is not reachable the page itself asks it to connect every 2 s (no waiting for a click);
+   if it is still not connected after 6 s a big button shows, one tap sends the request at once */
+function reconnectNow(manual) {
+  if (!REMOTE || base) return;
+  var pin = ($('rpin').value || lsGet('tel_pin') || '').trim();
+  if (pin.length < 4) { $('rpin').value = ''; promptPin(); return; }
+  $('rpin').value = pin;
+  if (manual) { clearTimeout(waitTimer); waitingAfter = null; userStopped = false; $('go').disabled = false; }
+  lastAsk = 0; reconnN++;
+  if (srv.url) check();
+  askStart(manual === true);
+}
+function autoReconnect() {
+  var rb = $('reconn');
+  if (!REMOTE || base) { if (rb) rb.classList.remove('show'); return; }
+  var now = Date.now();
+  if (!offSince) offSince = now;
+  if (rb && srvSeen && now - offSince > 6000 && navigator.onLine !== false) rb.classList.add('show');
+  if (!srvSeen || userStopped || srv.state === 'stopped' || waitingAfter !== null || probing) return;
+  if (navigator.onLine === false || now - lastAsk < 2000) return;
+  if (srv.state === 'starting' && now - (+srv.at || 0) < 60000) return;      // the phone is already bringing the server up
+  if ((($('rpin').value || lsGet('tel_pin') || '').trim()).length < 4) return;  // no PIN yet: the button / dialog asks for it
+  reconnectNow(false);
+}
+if (REMOTE) {
+  setInterval(autoReconnect, 2000);
+  $('reconn').onclick = function () { var b = this; b.disabled = true; setTimeout(function () { b.disabled = false; }, 4000); toast('ফোনকে সংযোগ করতে বলা হচ্ছে…'); reconnectNow(true); };
+}
+
 /* ============================== web push (web page only; the app has its own PushService) ============================== */
 var wpOk = REMOTE && !window.JSApp && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-var wpFor = '', wpBusy = false, wpWait = 0, wpOn = false, wpErr = '';
+var wpFor = '', wpBusy = false, wpWait = 0, wpOn = false;
 function wpBytes(s) { return Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), function (c) { return c.charCodeAt(0); }); }
 function wpActive(reg) {                      // not serviceWorker.ready: that may hand back the worker of the site root
   var w = reg.installing || reg.waiting;
@@ -3407,7 +3426,7 @@ function wpSync() {                           // give the server phone this brow
   wpBusy = true;
   var url = base, auth = { Authorization: 'Bearer ' + token };
   fetch(url + '/tel/push/key', { headers: auth, cache: 'no-store' }).then(function (r) {
-    if (r.status === 404) { wpFor = tag; wpErr = 'সার্ভার ফোনের JS Server অ্যাপ আপডেট করে সার্ভার আবার চালু করুন।'; return; }
+    if (r.status === 404) { wpFor = tag; return; }            // the server phone has the old app
     if (!r.ok) throw new Error('http ' + r.status);
     return r.json().then(function (j) {
       var key = wpBytes(j.key);
@@ -3422,10 +3441,10 @@ function wpSync() {                           // give the server phone this brow
       }).then(function (sub) {
         if (url !== base || auth.Authorization !== 'Bearer ' + token) return;
         return fetch(url + '/tel/push/sub', { method: 'POST', headers: { Authorization: auth.Authorization, 'Content-Type': 'application/json' }, body: JSON.stringify(sub.toJSON()) })
-          .then(function (r2) { if (!r2.ok) throw new Error('http ' + r2.status); wpFor = tag; wpOn = true; wpErr = ''; });
+          .then(function (r2) { if (!r2.ok) throw new Error('http ' + r2.status); wpFor = tag; wpOn = true; });
       });
     });
-  }).catch(function (e) { wpWait = Date.now() + 30000; wpErr = String(e.message || e); console.log('push: ' + wpErr); })
+  }).catch(function (e) { wpWait = Date.now() + 30000; console.log('push: ' + e.message); })
     .then(function () { wpBusy = false; });
 }
 function wpOff() {                            // logged out: this browser must stop getting the messages
@@ -3436,72 +3455,17 @@ function wpOff() {                            // logged out: this browser must s
     return reg.pushManager.getSubscription().then(function (s) { if (s) return s.unsubscribe(); });
   }).catch(function () {});
 }
-var WP_HELP = 'ব্রাউজার Allow-এর প্রশ্নটা দেখায়নি বা ব্লক করেছে। Chrome-এ: ঠিকানার পাশের 🔒 / ⚙ আইকন (বা ⋮ → Settings → Site settings → Notifications) → এই সাইট → Allow, তারপর পেজ রিফ্রেশ করুন।';
-/* ask for everything this page needs (notifications, microphone, camera) with ONE tap, one after the other:
-   browsers only show these questions after a tap, and Android Chrome hides a notification question that was not asked by a tap */
-function wpPerm(name) {
-  if (!navigator.permissions || !navigator.permissions.query) return Promise.resolve('prompt');
-  return navigator.permissions.query({ name: name }).then(function (r) { return r.state; }).catch(function () { return 'prompt'; });
+function wpAsk() {                            // the browser only allows the question after a tap
+  if (!wpOk || Notification.permission !== 'default') return;
+  var d = dialog('🔔 নোটিফিকেশন চালু করুন', 'Allow দিলে নতুন মেসেজ আর কলের নোটিফিকেশন আসবে, পেজ বন্ধ থাকলেও।');
+  d.btn('🔔  Subscribe / Allow', 'primary', function () {
+    Notification.requestPermission().then(function (p) {
+      if (p === 'granted') { toast('নোটিফিকেশন চালু হয়েছে'); wpSync(); }
+      else if (p === 'denied') toast('ব্রাউজারে নোটিফিকেশন ব্লক করা আছে');
+    });
+  }).btn('পরে', 'outline', function () {});
 }
-function wpMedia() {                          // microphone + camera question for calls; the stream is released straight away
-  var md = navigator.mediaDevices;
-  if (!md || !md.getUserMedia) return Promise.resolve();
-  var done = function (st) { try { st.getTracks().forEach(function (t) { t.stop(); }); } catch (x) {} };
-  return md.getUserMedia({ audio: true, video: true }).then(done)
-    .catch(function () { return md.getUserMedia({ audio: true }).then(done).catch(function () {}); });
-}
-function wpAllowAll() {
-  var after = function (p) {
-    if (p === 'granted') {
-      toast('নোটিফিকেশন চালু হয়েছে');
-      if (!/Android|Mobi|iPhone/i.test(navigator.userAgent) && !lsGet('tel_bghint')) {       // PC: a fully closed Chrome cannot receive anything
-        lsSet('tel_bghint', '1');
-        setTimeout(function () { wpInfo('PC-তে Chrome পুরো বন্ধ থাকলেও নোটিফিকেশন পেতে: Chrome Settings → System → "Google Chrome বন্ধ থাকলে ব্যাকগ্রাউন্ডে অ্যাপ চালু রাখুন" অন করুন। (ঠিকানা: chrome://settings/system)'); }, 1500);
-      }
-    } else wpInfo(WP_HELP);
-    wpSync();
-  };
-  if (!wpOk || Notification.permission === 'granted') return wpMedia().then(function () { wpSync(); });
-  var q = Notification.requestPermission(), p = q && q.then ? q : Promise.resolve(Notification.permission);
-  return p.then(function (r) { r = r || Notification.permission; return wpMedia().then(function () { after(Notification.permission === 'granted' ? 'granted' : r); }); });
-}
-function wpAsk() {
-  if (!wpOk) return;
-  Promise.all([wpPerm('notifications'), wpPerm('microphone'), wpPerm('camera')]).then(function (st) {
-    if (st.indexOf('prompt') < 0 && Notification.permission !== 'default') return;
-    var d = dialog('🔔 অনুমতি দিন', 'নতুন মেসেজ আর কলের নোটিফিকেশন (রিং সহ), আর কলের জন্য মাইক্রোফোন/ক্যামেরা। নিচের বাটনে একবার চাপুন, তারপর ব্রাউজার যে প্রশ্ন করে সবগুলোতে Allow দিন।');
-    d.btn('✅  সব Allow করুন', 'primary', function () { wpAllowAll(); }).btn('পরে', 'outline', function () {});
-  });
-}
-/* a Subscribe button that stays on screen until this browser really is subscribed (the popup above comes only once,
-   and never when the browser already has an answer: allowed or blocked) */
-function wpInfo(text) { dialog('🔔 নোটিফিকেশন', text).btn('ঠিক আছে', 'primary', function () {}); }
-function wpTap() {
-  if (!wpOk) return wpInfo('এই ব্রাউজারে নোটিফিকেশন চলে না। Chrome বা Edge দিয়ে খুলুন (Incognito নয়)।');
-  if (Notification.permission === 'denied') return wpInfo('নোটিফিকেশন ব্লক করা আছে। ঠিকানার পাশের 🔒 / ⚙ আইকনে চাপুন → Notifications → Allow, তারপর পেজ রিফ্রেশ করুন।');
-  var go = function () {
-    if (!token || token === 'offline') return wpInfo('Allow হয়েছে। এখন নম্বর আর PIN দিয়ে login করুন।');
-    if (!base) return wpInfo('Allow হয়েছে। সার্ভার চালু হলে নিজে থেকে subscribe হবে।');
-    wpFor = ''; wpWait = 0; wpErr = ''; wpSync(); toast('Subscribe করা হচ্ছে…');
-    setTimeout(function () {
-      if (wpOn) toast('নোটিফিকেশন চালু হয়েছে ✓');
-      else wpInfo('Subscribe হয়নি' + (wpErr ? ': ' + wpErr : '। একটু পরে আবার চাপুন।'));
-    }, 6000);
-  };
-  if (Notification.permission === 'granted') return go();
-  wpAllowAll().then(function () { if (Notification.permission === 'granted') go(); });
-}
-if (REMOTE && !window.JSApp) {
-  var wpBtn = h('button', { type: 'button', text: '🔔 Subscribe', onclick: wpTap });
-  wpBtn.style.cssText = 'position:fixed;left:12px;bottom:84px;z-index:40;padding:10px 16px;border:0;border-radius:24px;background:#8b7bff;color:#111;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer';
-  document.body.appendChild(wpBtn);
-  setInterval(function () { wpBtn.hidden = wpOn; }, 1000);
-}
-if (wpOk) {
-  setInterval(wpSync, 5000); setTimeout(wpAsk, 800);
-  /* the push worker woke us: fetch the call / message now (a hidden tab is slow otherwise) and ring */
-  navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.t) { try { kick(); } catch (x) {} setTimeout(checkCalls, 500); setTimeout(checkCalls, 1500); } });
-}
+if (wpOk) { setInterval(wpSync, 5000); setTimeout(wpAsk, 800); }
 
 /* ============================== start ============================== */
 if (me && token) { loadLocal(); loadOutbox(); loadSent(); loadMedia(); }
