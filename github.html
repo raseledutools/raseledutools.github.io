@@ -281,13 +281,14 @@ window.closeSidebar=function(){};
       rowCard(icon+o.name+" #"+o.run_number,(o.head_branch||"")+"  •  "+o.event+"  •  "+day(o.created_at),k||o.status,k==="success"?GREEN:k==="failure"?RED:AMBER,TXT,()=>runMenu(o));
     });
   }
+  async function dlAsset(r,as){toast("⬇ "+as.name+" ডাউনলোড হচ্ছে…");try{const res=await call("GET","/repos/"+r+"/releases/assets/"+as.id,null,"application/octet-stream");const blob=await res.blob();const l=el("a");l.href=URL.createObjectURL(blob);l.download=as.name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),60000);toast("✓ "+as.name)}catch(e){fail(e)}}
   function renderReleases(a){
     if(!a.length)return msg("কোনো release নেই");
     a.forEach(o=>{
       const c=card(),top=el("div","gh-top"),tag=el("div","gh-title",o.tag_name,GREEN),r=repo;
       add(top,tag,o.prerelease?pill("Pre-release",AMBER):null);c.oncontextmenu=e=>{if(e.target.closest("a"))return;e.preventDefault();modal("Delete release?",[el("p",null,o.tag_name+" release মুছে যাবে (tag থেকে যাবে)।")],"Delete",()=>{act("DELETE","/repos/"+r+"/releases/"+o.id,null,"✓ Release মুছে গেছে",true)})};
       add(c,top,o.name?el("div",null,o.name):null,el("div","gh-dim",day(o.published_at)));
-      (o.assets||[]).forEach(as=>{const l=el("a","gh-asset");l.href=as.browser_download_url;l.target="_blank";l.rel="noopener";add(c,add(l,el("span",null,"⬇  "+as.name),el("span",null,mb(as.size))))});
+      (o.assets||[]).forEach(as=>{const l=el("a","gh-asset");l.href=as.browser_download_url;l.target="_blank";l.rel="noopener";const info=repos.find(x=>x.full_name===r);if(!info||info.private)l.onclick=e=>{e.preventDefault();dlAsset(r,as)};add(c,add(l,el("span",null,"⬇  "+as.name),el("span",null,mb(as.size))))});
     });
   }
   function renderCommits(a){
