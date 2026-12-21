@@ -1,14 +1,15 @@
 {
-  "line_top": "GOVERNMENT OF THE PEOPLE'S REPUBLIC OF BANGLADESH",
-  "organization": "BANGLADESH RAILWAY",
-  "line_sub": "Training and Certification",
+  "workshop": "Diesel Electric Locomotive Workshop",
+  "organization": "Bangladesh Railway",
+  "line_sub": "Kamalapur, Dhaka",
   "title": "CERTIFICATE",
-  "subtitle": "OF COMPLETION",
-  "presented_line": "This certificate is proudly presented to",
-  "body_line": "has successfully completed the course / program of",
+  "training_start": "2026-10-01",
+  "training_end": "2026-12-31",
   "serial_prefix": "BR",
-  "signature_left": "Course Coordinator",
-  "signature_right": "Authorized Signatory",
+  "signature_left_name": "Md. Sarowar Hossain",
+  "signature_left_title": "Time Office In-Charge",
+  "signature_right_name": "Zahirul Islam",
+  "signature_right_title": "Works Manager (Diesel)",
   "logo_left": "logo-left.png",
   "logo_right": "logo-right.png"
 }

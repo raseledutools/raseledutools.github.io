@@ -72,13 +72,12 @@ PREAMBLE = r"""
 \usepackage{tikz}
 \usepackage{xcolor}
 \usepackage{adjustbox}
+\usepackage{graphicx}
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
 \setmainfont{TeX Gyre Pagella}
-\newfontfamily\namefont{TeX Gyre Chorus}
 \definecolor{brgreen}{HTML}{0B4F3C}
 \definecolor{brgold}{HTML}{B8912F}
-\definecolor{brgoldlight}{HTML}{E4C873}
 \definecolor{brink}{HTML}{1F2A2E}
 \usetikzlibrary{calc}
 
@@ -87,7 +86,6 @@ PREAMBLE = r"""
   \IfFileExists{#3}{\node at (#1mm,#2mm) {\includegraphics[height=30mm,width=30mm,keepaspectratio]{#3}};}
   {\draw[brgold!60,dashed,line width=0.6pt] (#1mm,#2mm) circle (14mm);
    \node[brgold!70,font=\scriptsize] at (#1mm,#2mm) {LOGO};}}
-\usepackage{graphicx}
 
 \newcommand{\diamondrule}[3]{% y, half-width, colour
   \draw[#3,line width=0.8pt] (-#2mm,#1mm) -- (-4mm,#1mm);
@@ -96,87 +94,84 @@ PREAMBLE = r"""
   \fill[#3] (-6.5mm,#1mm) circle (0.9mm);
   \fill[#3] (6.5mm,#1mm) circle (0.9mm);}
 
-\newcommand{\cornerorn}[3]{% x, y, rotation
-  \begin{scope}[shift={(#1mm,#2mm)},rotate=#3]
-    \draw[brgold,line width=1.2pt] (0,0) -- (22mm,0);
-    \draw[brgold,line width=1.2pt] (0,0) -- (0,22mm);
-    \draw[brgold,line width=0.6pt] (3mm,3mm) -- (17mm,3mm);
-    \draw[brgold,line width=0.6pt] (3mm,3mm) -- (3mm,17mm);
-    \fill[brgold] (3mm,3mm) ++(0,2.2mm) -- ++(2.2mm,-2.2mm) -- ++(-2.2mm,-2.2mm) -- ++(-2.2mm,2.2mm) -- cycle;
-    \fill[brgreen] (0,0) circle (1.6mm);
-  \end{scope}}
-
-\newcommand{\seal}[2]{% x, y
+% corner rosette
+\newcommand{\rosette}[2]{% x, y
   \begin{scope}[shift={(#1mm,#2mm)}]
-    \foreach \a in {0,15,...,345}{\fill[brgold] (\a:12.5mm) circle (1.15mm);}
-    \fill[brgold] (0,0) circle (11.5mm);
-    \fill[brgoldlight] (0,0) circle (10mm);
-    \draw[brgreen,line width=0.8pt] (0,0) circle (8.6mm);
-    \draw[brgreen,line width=0.4pt] (0,0) circle (7.6mm);
-    \node[brgreen] at (0,1.6mm) {\fontsize{22}{22}\selectfont $\star$};
-    \node[brgreen,font=\fontsize{4.6}{5}\selectfont\bfseries] at (0,-4.2mm) {OFFICIAL SEAL};
+    \foreach \a in {0,45,...,315}{\draw[brgold,line width=0.6pt] (\a:1.5mm) .. controls (\a+20:5mm) and (\a-20:5mm) .. (\a:1.5mm);}
+    \foreach \a in {0,45,...,315}{\fill[brgold] (\a:5.2mm) circle (0.45mm);}
+    \fill[brgreen] (0,0) circle (1.5mm);
+    \fill[brgold] (0,0) circle (0.7mm);
   \end{scope}}
 
 \newcommand{\certpage}[8]{% serial, name, father, mother, dob, course, roll, issued
 \null
 \begin{tikzpicture}[remember picture,overlay,shift={(current page.center)},x=1mm,y=1mm]
-  % ---------- frame ----------
-  \draw[brgreen,line width=2.6pt] (-141mm,-94mm) rectangle (141mm,94mm);
-  \draw[brgold,line width=0.9pt]  (-138mm,-91mm) rectangle (138mm,91mm);
-  \draw[brgreen,line width=0.5pt] (-135.5mm,-88.5mm) rectangle (135.5mm,88.5mm);
-  \cornerorn{-135.5}{-88.5}{0}
-  \cornerorn{135.5}{-88.5}{90}
-  \cornerorn{135.5}{88.5}{180}
-  \cornerorn{-135.5}{88.5}{270}
-  % ---------- header ----------
+  % ---------- lace border ----------
+  \draw[brgreen,line width=2pt] (-143mm,-96mm) rectangle (143mm,96mm);
+  \foreach \x in {-136,-132,...,132}{
+    \draw[brgold,line width=0.55pt] (\x mm,96mm) arc[start angle=180,end angle=360,radius=2mm];
+    \draw[brgold,line width=0.55pt] (\x mm,-96mm) arc[start angle=180,end angle=0,radius=2mm];
+    \fill[brgreen] (\x mm+2mm,95.1mm) circle (0.4mm);
+    \fill[brgreen] (\x mm+2mm,-95.1mm) circle (0.4mm);}
+  \foreach \y in {88,84,...,-84}{
+    \draw[brgold,line width=0.55pt] (-143mm,\y mm) arc[start angle=90,end angle=-90,radius=2mm];
+    \draw[brgold,line width=0.55pt] (143mm,\y mm) arc[start angle=90,end angle=270,radius=2mm];
+    \fill[brgreen] (-142.1mm,\y mm-2mm) circle (0.4mm);
+    \fill[brgreen] (142.1mm,\y mm-2mm) circle (0.4mm);}
+  \draw[brgold,line width=0.8pt]  (-138mm,-91mm) rectangle (138mm,91mm);
+  \draw[brgreen,line width=0.4pt] (-136mm,-89mm) rectangle (136mm,89mm);
+  \rosette{-139.5}{-92.5}
+  \rosette{139.5}{-92.5}
+  \rosette{139.5}{92.5}
+  \rosette{-139.5}{92.5}
+  % ---------- header: workshop, then railway ----------
   \logoslot{-104}{70}{@@LOGOLEFT@@}
   \logoslot{104}{70}{@@LOGORIGHT@@}
-  \node[brink,font=\fontsize{9.5}{11}\selectfont\scshape] at (0,82) {@@LINETOP@@};
-  \node[brgreen,font=\fontsize{27}{30}\selectfont\bfseries] at (0,71) {@@ORGANIZATION@@};
-  \node[brgold,font=\fontsize{10}{12}\selectfont\itshape] at (0,61) {@@LINESUB@@};
-  \diamondrule{54}{62}{brgold}
+  \node[brgreen,inner sep=0pt] at (0,79) {\adjustbox{max width=168mm}{\fontsize{25}{28}\selectfont\bfseries @@WORKSHOP@@}};
+  \node[brgold!85!black,font=\fontsize{17}{20}\selectfont\bfseries] at (0,68) {@@ORGANIZATION@@};
+  \node[brink!80,font=\fontsize{10.5}{12}\selectfont\itshape] at (0,60.5) {@@LINESUB@@};
+  \diamondrule{53}{66}{brgold}
   % ---------- title ----------
-  \node[brgreen,font=\fontsize{42}{46}\selectfont\bfseries] at (0,41) {\addfontfeature{LetterSpace=14}@@TITLE@@};
-  \node[brgold,font=\fontsize{13}{15}\selectfont\bfseries] at (0,28.5) {\addfontfeature{LetterSpace=22}@@SUBTITLE@@};
-  \node[brink!80,font=\fontsize{12}{14}\selectfont\itshape] at (0,18.5) {@@PRESENTEDLINE@@};
-  % ---------- name ----------
-  \node[brgreen,inner sep=0pt] at (0,5.5) {\adjustbox{max width=205mm}{\namefont\fontsize{40}{44}\selectfont #2}};
-  \draw[brgold,line width=1pt] (-92mm,-5.5mm) -- (92mm,-5.5mm);
-  \draw[brgold,line width=0.4pt] (-92mm,-6.6mm) -- (92mm,-6.6mm);
-  % ---------- details ----------
-  \node[brink,font=\fontsize{12}{15}\selectfont,align=center,text width=230mm,anchor=north] at (0,-10) {%
-    Son/Daughter of \textbf{#3} \,and\, \textbf{#4}\\[1.2mm]
-    Date of Birth: \textbf{#5}\ROLLPART};
-  \node[brink!80,font=\fontsize{12}{14}\selectfont\itshape] at (0,-34) {@@BODYLINE@@};
-  \node[brgreen,font=\fontsize{19}{22}\selectfont\bfseries,align=center,text width=225mm] at (0,-43.5) {#6};
-  % ---------- footer ----------
-  \seal{0}{-68}
-  \draw[brink,line width=0.6pt] (-112mm,-72mm) -- (-52mm,-72mm);
-  \draw[brink,line width=0.6pt] (52mm,-72mm) -- (112mm,-72mm);
-  \node[brink,font=\fontsize{10.5}{12}\selectfont\bfseries] at (-82,-77) {@@SIGLEFT@@};
-  \node[brink,font=\fontsize{10.5}{12}\selectfont\bfseries] at (82,-77) {@@SIGRIGHT@@};
-  \node[brink!70,font=\fontsize{8.5}{10}\selectfont] at (0,-83.5) {Certificate No: \textbf{#1} \quad$\cdot$\quad Date of Issue: \textbf{#8}};
+  \node[brink,font=\fontsize{38}{42}\selectfont\bfseries] at (0,39) {\addfontfeature{LetterSpace=16}@@TITLE@@};
+  \diamondrule{27.5}{40}{brgold}
+  % ---------- body ----------
+  \node[brink,font=\fontsize{15}{29}\selectfont\itshape,text width=228mm,align=justify,anchor=north] at (0,23) {%
+    \hspace*{12mm}This certificate is proudly presented to {\upshape\bfseries #2}, Son/Daughter of {\upshape\bfseries #3} and {\upshape\bfseries #4}, Date of Birth {\upshape\bfseries #5}\ROLLPART. The trainee has successfully completed the Industrial Training Programme on {\upshape\bfseries #6} in this workshop from {\upshape\bfseries @@TSTART@@} to {\upshape\bfseries @@TEND@@}. During the training period, under the supervision and monitoring of the workshop staff, the trainee worked on the maintenance, repair and overhaul of diesel electric locomotives.\par
+    \vspace{5mm}\hspace*{12mm}We wish the trainee every success in life.};
+  % ---------- footer: two signatures ----------
+  \draw[brink,line width=0.6pt] (-118mm,-66mm) -- (-58mm,-66mm);
+  \draw[brink,line width=0.6pt] (58mm,-66mm) -- (118mm,-66mm);
+  \node[brink,font=\fontsize{11}{13}\selectfont\bfseries] at (-88,-71) {@@SIGLEFTNAME@@};
+  \node[brink,font=\fontsize{10}{12}\selectfont] at (-88,-76.5) {@@SIGLEFTTITLE@@};
+  \node[brink!80,font=\fontsize{8.5}{10}\selectfont\itshape] at (-88,-81.5) {@@WORKSHOP@@};
+  \node[brink,font=\fontsize{11}{13}\selectfont\bfseries] at (88,-71) {@@SIGRIGHTNAME@@};
+  \node[brink,font=\fontsize{10}{12}\selectfont] at (88,-76.5) {@@SIGRIGHTTITLE@@};
+  \node[brink!80,font=\fontsize{8.5}{10}\selectfont\itshape] at (88,-81.5) {@@WORKSHOP@@};
+  \node[brink!80,font=\fontsize{9}{11}\selectfont] at (0,-72) {Certificate No: \textbf{#1}};
+  \node[brink!80,font=\fontsize{9}{11}\selectfont] at (0,-77.5) {Date of Issue: \textbf{#8}};
 \end{tikzpicture}
 \newpage}
 """
 
 def build_tex(rows, start_no, cfg, issued, logo_dir):
     pre = PREAMBLE
-    def put(key, val): 
+    def put(key, val):
         nonlocal pre
         pre = pre.replace(key, val)
     ll = os.path.join(logo_dir, cfg.get("logo_left", "logo-left.png")).replace("\\", "/")
     lr = os.path.join(logo_dir, cfg.get("logo_right", "logo-right.png")).replace("\\", "/")
-    for k, v in [("@@LOGOLEFT@@", ll), ("@@LOGORIGHT@@", lr), ("@@LINETOP@@", tex(cfg["line_top"])), ("@@ORGANIZATION@@", tex(cfg["organization"])),
-                 ("@@LINESUB@@", tex(cfg["line_sub"])), ("@@TITLE@@", tex(cfg["title"])), ("@@SUBTITLE@@", tex(cfg["subtitle"])),
-                 ("@@PRESENTEDLINE@@", tex(cfg["presented_line"])), ("@@BODYLINE@@", tex(cfg["body_line"])),
-                 ("@@SIGLEFT@@", tex(cfg["signature_left"])), ("@@SIGRIGHT@@", tex(cfg["signature_right"]))]:
+    for k, v in [("@@LOGOLEFT@@", ll), ("@@LOGORIGHT@@", lr), ("@@WORKSHOP@@", tex(cfg["workshop"])),
+                 ("@@ORGANIZATION@@", tex(cfg["organization"])), ("@@LINESUB@@", tex(cfg["line_sub"])),
+                 ("@@TITLE@@", tex(cfg["title"])),
+                 ("@@TSTART@@", pretty_date(cfg["training_start"])), ("@@TEND@@", pretty_date(cfg["training_end"])),
+                 ("@@SIGLEFTNAME@@", tex(cfg["signature_left_name"])), ("@@SIGLEFTTITLE@@", tex(cfg["signature_left_title"])),
+                 ("@@SIGRIGHTNAME@@", tex(cfg["signature_right_name"])), ("@@SIGRIGHTTITLE@@", tex(cfg["signature_right_title"]))]:
         put(k, v)
     out = [pre, r"\begin{document}"]
     for i, r in enumerate(rows):
         no = "%s-%06d" % (cfg.get("serial_prefix", "BR"), start_no + i)
         roll = tex(r.get("roll", ""))
-        out.append(r"\def\ROLLPART{%s}" % ((r"\\[1.2mm] Roll / ID: \textbf{%s}" % roll) if roll else ""))
+        out.append(r"\def\ROLLPART{%s}" % ((r", Roll / ID No.~{\upshape\bfseries %s}" % roll) if roll else ""))
         out.append(r"\certpage{%s}{%s}{%s}{%s}{%s}{%s}{%s}{%s}" % (
             no, tex(r.get("nameEn") or r.get("nameBn")), tex(r.get("father")), tex(r.get("mother")),
             pretty_date(r.get("dob", "")), tex(r.get("course")), roll, tex(issued)))
@@ -186,7 +181,7 @@ def build_tex(rows, start_no, cfg, issued, logo_dir):
 def sample(n):
     names = ["MD. RASEL MIA", "FATEMA KHATUN SULTANA AKTER", "ABDUR RAHMAN CHOWDHURY"]
     return [{"nameEn": names[i % 3], "father": "Md. Abdul Karim", "mother": "Mst. Rahima Begum", "dob": "2000-05-%02d" % (i % 27 + 1),
-             "course": "Basic Railway Signalling and Telecommunication", "roll": str(100 + i), "createdMs": str(1000 + i)} for i in range(n)]
+             "course": "Diesel Locomotive Maintenance", "roll": str(100 + i), "createdMs": str(1000 + i)} for i in range(n)]
 
 def main():
     ap = argparse.ArgumentParser()
