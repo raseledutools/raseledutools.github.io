@@ -105,7 +105,7 @@ td .en{font-size:12px;color:#6b6b80}
     </div>
 
     <div class="bar">
-      <input type="search" id="q" placeholder="Search name, mobile, course, district">
+      <input type="search" id="q" placeholder="Search name, mobile, department, institute, roll, district">
       <select id="fCourse"><option value="">All courses</option></select>
       <select id="fStatus">
         <option value="">All status</option>
@@ -119,7 +119,7 @@ td .en{font-size:12px;color:#6b6b80}
     <div class="tw"><table>
       <thead><tr>
         <th>#</th><th>Name</th><th>Father / Mother</th><th>Date of birth</th><th>Mobile / Email</th>
-        <th>Course / Roll</th><th>District / Address</th><th>Submitted</th><th>Status</th><th></th>
+        <th>Department / Institute</th><th>Roll / Reg.</th><th>District / Address</th><th>Submitted</th><th>Status</th><th></th>
       </tr></thead>
       <tbody id="tb"></tbody>
     </table></div>
@@ -195,7 +195,7 @@ function filtered() {
     if (c && r.course !== c) return false;
     if (s && (r.status || 'new') !== s) return false;
     if (!q) return true;
-    return [r.nameBn, r.nameEn, r.father, r.mother, r.phone, r.email, r.course, r.roll, r.district, r.address].join(' ').toLowerCase().includes(q);
+    return [r.nameBn, r.nameEn, r.father, r.mother, r.phone, r.email, r.course, r.institute, r.roll, r.registration, r.district, r.address].join(' ').toLowerCase().includes(q);
   });
 }
 
@@ -215,7 +215,8 @@ function render() {
     '<td>' + esc(r.father) + '<div class="en">' + esc(r.mother) + '</div></td>' +
     '<td>' + esc(fmtDob(r.dob)) + '</td>' +
     '<td>' + esc(r.phone) + '<div class="en">' + esc(r.email) + '</div></td>' +
-    '<td>' + esc(r.course) + '<div class="en">' + esc(r.roll) + '</div></td>' +
+    '<td>' + esc(r.course) + '<div class="en">' + esc(r.institute) + '</div></td>' +
+    '<td>' + esc(r.roll) + '<div class="en">' + esc(r.registration) + '</div></td>' +
     '<td>' + esc(r.district) + '<div class="en">' + esc(r.address) + '</div>' + (r.note ? '<div class="en">📝 ' + esc(r.note) + '</div>' : '') + '</td>' +
     '<td class="en" style="white-space:nowrap">' + esc(fmtTime(dateOf(r))) + '</td>' +
     '<td>' + tag(r) + '</td>' +
@@ -224,7 +225,7 @@ function render() {
   $('cards').innerHTML = list.map(r =>
     '<div class="c"><h4>' + esc(r.nameEn || r.nameBn) + '</h4>' +
     kv('Father', r.father) + kv('Mother', r.mother) + kv('Born', fmtDob(r.dob)) + kv('Mobile', r.phone) + kv('Email', r.email) +
-    kv('Course', r.course) + kv('Roll/ID', r.roll) + kv('District', r.district) + kv('Address', r.address) + kv('Note', r.note) +
+    kv('Department', r.course) + kv('Institute', r.institute) + kv('Roll', r.roll) + kv('Registration', r.registration) + kv('District', r.district) + kv('Address', r.address) + kv('Note', r.note) +
     '<div class="ft"><span class="en">' + esc(fmtTime(dateOf(r))) + '</span><span>' + tag(r) + ' <button class="del" data-del="' + r.id + '">🗑</button></span></div></div>').join('');
 }
 const kv = (k, v) => v ? '<div class="kv"><span>' + k + '</span><span>' + esc(v) + '</span></div>' : '';
@@ -251,8 +252,8 @@ $('csvBtn').onclick = async () => {
   if (!list.length) return toast('Nothing to export');
   try {
     const XLSX = await import('https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs');
-    const head = ['No', 'Full Name', "Father's Name", "Mother's Name", 'Date of Birth', 'Mobile', 'Email', 'Course', 'Roll/ID', 'District', 'Address', 'Note', 'Submitted', 'Status'];
-    const data = list.map((r, i) => [i + 1, r.nameEn || r.nameBn, r.father, r.mother, fmtDob(r.dob), r.phone, r.email, r.course, r.roll, r.district, r.address, r.note,
+    const head = ['No', 'Full Name', "Father's Name", "Mother's Name", 'Date of Birth', 'Mobile', 'Email', 'Diploma / Department', 'Institute', 'Roll', 'Registration', 'District', 'Address', 'Note', 'Submitted', 'Status'];
+    const data = list.map((r, i) => [i + 1, r.nameEn || r.nameBn, r.father, r.mother, fmtDob(r.dob), r.phone, r.email, r.course, r.institute, r.roll, r.registration, r.district, r.address, r.note,
       fmtTime(dateOf(r)), r.status === 'done' ? 'Done' : 'Pending'].map(v => typeof v === 'number' ? v : String(v == null ? '' : v)));   // text keeps the leading 0 of phone numbers
     const ws = XLSX.utils.aoa_to_sheet([head, ...data]);
     ws['!cols'] = head.map((h, c) => ({ wch: Math.min(40, Math.max(h.length, ...data.map(r => String(r[c]).length)) + 2) }));

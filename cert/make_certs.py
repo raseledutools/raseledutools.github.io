@@ -103,7 +103,7 @@ PREAMBLE = r"""
     \fill[brgold] (0,0) circle (0.7mm);
   \end{scope}}
 
-\newcommand{\certpage}[8]{% serial, name, father, mother, dob, course, roll, issued
+\newcommand{\certpage}[4]{% serial, name, course, issued
 \null
 \begin{tikzpicture}[remember picture,overlay,shift={(current page.center)},x=1mm,y=1mm]
   % ---------- lace border ----------
@@ -136,8 +136,8 @@ PREAMBLE = r"""
   \diamondrule{27.5}{40}{brgold}
   % ---------- body ----------
   \node[brink,font=\fontsize{15}{29}\selectfont\itshape,text width=228mm,align=justify,anchor=north] at (0,23) {%
-    \hspace*{12mm}This certificate is proudly presented to {\upshape\bfseries #2}, Son/Daughter of {\upshape\bfseries #3} and {\upshape\bfseries #4}, Date of Birth {\upshape\bfseries #5}\ROLLPART. The trainee has successfully completed the Industrial Training Programme on {\upshape\bfseries #6} in this workshop from {\upshape\bfseries @@TSTART@@} to {\upshape\bfseries @@TEND@@}. During the training period, under the supervision and monitoring of the workshop staff, the trainee worked on the maintenance, repair and overhaul of diesel electric locomotives.\par
-    \vspace{5mm}\hspace*{12mm}We wish the trainee every success in life.};
+    \hyphenpenalty=10000 \exhyphenpenalty=10000 \tolerance=2000 \hspace*{12mm}This certificate is proudly presented to {\upshape\bfseries #2}\ROLLPART\REGPART\ {\upshape\bfseries #3}\INSTPART. Has successfully completed Industrial Training Programme in this workshop from {\upshape\bfseries @@TSTART@@} to {\upshape\bfseries @@TEND@@}. During his working period supervision \& monitoring of all the locomotive maintenance work \& troubleshooting at the different sections of this workshop.\par
+    \vspace{5mm}\hspace*{12mm}We wish his/her every success in life.};
   % ---------- footer: two signatures ----------
   \draw[brink,line width=0.6pt] (-118mm,-66mm) -- (-58mm,-66mm);
   \draw[brink,line width=0.6pt] (58mm,-66mm) -- (118mm,-66mm);
@@ -148,7 +148,7 @@ PREAMBLE = r"""
   \node[brink,font=\fontsize{10}{12}\selectfont] at (88,-76.5) {@@SIGRIGHTTITLE@@};
   \node[brink!80,font=\fontsize{8.5}{10}\selectfont\itshape] at (88,-81.5) {@@WORKSHOP@@};
   \node[brink!80,font=\fontsize{9}{11}\selectfont] at (0,-72) {Certificate No: \textbf{#1}};
-  \node[brink!80,font=\fontsize{9}{11}\selectfont] at (0,-77.5) {Date of Issue: \textbf{#8}};
+  \node[brink!80,font=\fontsize{9}{11}\selectfont] at (0,-77.5) {Date of Issue: \textbf{#4}};
 \end{tikzpicture}
 \newpage}
 """
@@ -163,25 +163,25 @@ def build_tex(rows, start_no, cfg, issued, logo_dir):
     for k, v in [("@@LOGOLEFT@@", ll), ("@@LOGORIGHT@@", lr), ("@@WORKSHOP@@", tex(cfg["workshop"])),
                  ("@@ORGANIZATION@@", tex(cfg["organization"])), ("@@LINESUB@@", tex(cfg["line_sub"])),
                  ("@@TITLE@@", tex(cfg["title"])),
-                 ("@@TSTART@@", pretty_date(cfg["training_start"])), ("@@TEND@@", pretty_date(cfg["training_end"])),
+                 ("@@TSTART@@", pretty_date(cfg["training_start"]).replace(" ", "~")), ("@@TEND@@", pretty_date(cfg["training_end"]).replace(" ", "~")),
                  ("@@SIGLEFTNAME@@", tex(cfg["signature_left_name"])), ("@@SIGLEFTTITLE@@", tex(cfg["signature_left_title"])),
                  ("@@SIGRIGHTNAME@@", tex(cfg["signature_right_name"])), ("@@SIGRIGHTTITLE@@", tex(cfg["signature_right_title"]))]:
         put(k, v)
     out = [pre, r"\begin{document}"]
     for i, r in enumerate(rows):
         no = "%s-%06d" % (cfg.get("serial_prefix", "BR"), start_no + i)
-        roll = tex(r.get("roll", ""))
-        out.append(r"\def\ROLLPART{%s}" % ((r", Roll / ID No.~{\upshape\bfseries %s}" % roll) if roll else ""))
-        out.append(r"\certpage{%s}{%s}{%s}{%s}{%s}{%s}{%s}{%s}" % (
-            no, tex(r.get("nameEn") or r.get("nameBn")), tex(r.get("father")), tex(r.get("mother")),
-            pretty_date(r.get("dob", "")), tex(r.get("course")), roll, tex(issued)))
+        roll, reg, inst = tex(r.get("roll", "")), tex(r.get("registration", "")), tex(r.get("institute", ""))
+        out.append(r"\def\ROLLPART{%s}" % ((r" Roll: {\upshape\bfseries %s}" % roll) if roll else ""))
+        out.append(r"\def\REGPART{%s}" % ((r" Registration No: {\upshape\bfseries %s}" % reg) if reg else ""))
+        out.append(r"\def\INSTPART{%s}" % ((r", {\upshape\bfseries %s}" % inst) if inst else ""))
+        out.append(r"\certpage{%s}{%s}{%s}{%s}" % (no, tex(r.get("nameEn") or r.get("nameBn")), tex(r.get("course")), tex(issued)))
     out.append(r"\end{document}")
     return "\n".join(out)
 
 def sample(n):
     names = ["MD. RASEL MIA", "FATEMA KHATUN SULTANA AKTER", "ABDUR RAHMAN CHOWDHURY"]
     return [{"nameEn": names[i % 3], "father": "Md. Abdul Karim", "mother": "Mst. Rahima Begum", "dob": "2000-05-%02d" % (i % 27 + 1),
-             "course": "Diesel Locomotive Maintenance", "roll": str(100 + i), "createdMs": str(1000 + i)} for i in range(n)]
+             "course": "Diploma in Engineering (Electrical and Electronic) Department", "institute": "Dhaka Polytechnic Institute", "roll": str(168366 + i), "registration": str(1500978390 + i), "createdMs": str(1000 + i)} for i in range(n)]
 
 def main():
     ap = argparse.ArgumentParser()

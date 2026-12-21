@@ -89,23 +89,38 @@ button.clr{background:none;border:0;color:#7B2FF7;font-size:15px;font-weight:600
   </div>
 
   <div class="card q" data-f="course">
-    <label class="t" for="course">Course / Program Name<i>*</i></label>
-    <input type="text" id="course" maxlength="100" placeholder="Your answer" list="courseList">
+    <label class="t" for="course">Diploma / Department<i>*</i></label>
+    <div class="hint">e.g. Diploma in Engineering (Electrical and Electronic) Department</div>
+    <input type="text" id="course" maxlength="120" placeholder="Your answer" list="courseList">
     <datalist id="courseList"></datalist>
+    <div class="msg">This is a required question</div>
+  </div>
+
+  <div class="card q" data-f="institute">
+    <label class="t" for="institute">Polytechnic / Institute Name<i>*</i></label>
+    <div class="hint">e.g. Dhaka Polytechnic Institute</div>
+    <input type="text" id="institute" maxlength="120" placeholder="Your answer" list="instituteList">
+    <datalist id="instituteList"></datalist>
     <div class="msg">This is a required question</div>
   </div>
 
   <div class="row">
     <div class="card q" data-f="roll">
-      <label class="t" for="roll">Roll / ID Number</label>
-      <input type="text" id="roll" maxlength="30" placeholder="Optional">
-      <div class="msg"></div>
-    </div>
-    <div class="card q" data-f="district">
-      <label class="t" for="district">District<i>*</i></label>
-      <input type="text" id="district" maxlength="40" placeholder="Your answer">
+      <label class="t" for="roll">Roll Number<i>*</i></label>
+      <input type="text" id="roll" maxlength="30" placeholder="Your answer">
       <div class="msg">This is a required question</div>
     </div>
+    <div class="card q" data-f="registration">
+      <label class="t" for="registration">Registration Number<i>*</i></label>
+      <input type="text" id="registration" maxlength="30" placeholder="Your answer">
+      <div class="msg">This is a required question</div>
+    </div>
+  </div>
+
+  <div class="card q" data-f="district">
+    <label class="t" for="district">District<i>*</i></label>
+    <input type="text" id="district" maxlength="40" placeholder="Your answer">
+    <div class="msg">This is a required question</div>
   </div>
 
   <div class="card q" data-f="address">
@@ -154,8 +169,8 @@ const COL = ['artifacts', 'rasel-mia-universal-sync', 'public', 'data', 'cert_fo
 const authReady = signInAnonymously(auth).catch(e => { console.error('Auth', e); });
 
 const $ = id => document.getElementById(id);
-const FIELDS = ['nameEn','father','mother','dob','phone','email','course','roll','district','address','note'];
-const REQUIRED = ['nameEn','father','mother','dob','phone','course','district'];
+const FIELDS = ['nameEn','father','mother','dob','phone','email','course','institute','roll','registration','district','address','note'];
+const REQUIRED = ['nameEn','father','mother','dob','phone','course','institute','roll','registration','district'];
 const today = new Date().toISOString().slice(0, 10);
 $('dob').max = today;
 
@@ -163,6 +178,8 @@ $('dob').max = today;
 try {
   const old = JSON.parse(localStorage.getItem('certform_courses') || '[]');
   $('courseList').innerHTML = old.map(c => '<option value="' + c.replace(/"/g, '&quot;') + '">').join('');
+  const oi = JSON.parse(localStorage.getItem('certform_institutes') || '[]');
+  $('instituteList').innerHTML = oi.map(c => '<option value="' + c.replace(/"/g, '&quot;') + '">').join('');
 } catch (_) {}
 
 function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 3500); }
@@ -216,6 +233,8 @@ $('frm').addEventListener('submit', async (e) => {
     try {
       const old = JSON.parse(localStorage.getItem('certform_courses') || '[]');
       if (!old.includes(data.course)) { old.unshift(data.course); localStorage.setItem('certform_courses', JSON.stringify(old.slice(0, 10))); }
+      const oi = JSON.parse(localStorage.getItem('certform_institutes') || '[]');
+      if (!oi.includes(data.institute)) { oi.unshift(data.institute); localStorage.setItem('certform_institutes', JSON.stringify(oi.slice(0, 10))); }
     } catch (_) {}
     $('frm').style.display = 'none'; $('done').style.display = 'block'; window.scrollTo(0, 0);
   } catch (err) {
