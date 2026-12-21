@@ -63,12 +63,6 @@ button.clr{background:none;border:0;color:#7B2FF7;font-size:15px;font-weight:600
     <div class="msg">This is a required question</div>
   </div>
 
-  <div class="card q" data-f="mother">
-    <label class="t" for="mother">Mother's Name<i>*</i></label>
-    <input type="text" id="mother" maxlength="80" placeholder="Your answer">
-    <div class="msg">This is a required question</div>
-  </div>
-
   <div class="card q" data-f="dob">
     <label class="t" for="dob">Date of Birth<i>*</i></label>
     <input type="date" id="dob" max="">
@@ -117,18 +111,6 @@ button.clr{background:none;border:0;color:#7B2FF7;font-size:15px;font-weight:600
     </div>
   </div>
 
-  <div class="card q" data-f="district">
-    <label class="t" for="district">District<i>*</i></label>
-    <input type="text" id="district" maxlength="40" placeholder="Your answer">
-    <div class="msg">This is a required question</div>
-  </div>
-
-  <div class="card q" data-f="address">
-    <label class="t" for="address">Address (Village / Area, Thana)</label>
-    <textarea id="address" maxlength="250" placeholder="Optional"></textarea>
-    <div class="msg"></div>
-  </div>
-
   <div class="card q" data-f="note">
     <label class="t" for="note">Anything else you want to tell us</label>
     <textarea id="note" maxlength="300" placeholder="Optional"></textarea>
@@ -169,8 +151,8 @@ const COL = ['artifacts', 'rasel-mia-universal-sync', 'public', 'data', 'cert_fo
 const authReady = signInAnonymously(auth).catch(e => { console.error('Auth', e); });
 
 const $ = id => document.getElementById(id);
-const FIELDS = ['nameEn','father','mother','dob','phone','email','course','institute','roll','registration','district','address','note'];
-const REQUIRED = ['nameEn','father','mother','dob','phone','course','institute','roll','registration','district'];
+const FIELDS = ['nameEn','father','dob','phone','email','course','institute','roll','registration','note'];
+const REQUIRED = ['nameEn','father','dob','phone','course','institute','roll','registration'];
 const today = new Date().toISOString().slice(0, 10);
 $('dob').max = today;
 
