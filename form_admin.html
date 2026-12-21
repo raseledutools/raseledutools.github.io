@@ -318,7 +318,15 @@ async function pollRun() {
     if (!run) { pollT = setTimeout(pollRun, 6000); return; }
     if (run.status !== 'completed') { pst('Building PDF... (' + run.status.replace('_', ' ') + ')'); pollT = setTimeout(pollRun, 8000); return; }
     if (run.conclusion === 'success') { await loadPdfs(); toast('PDF is ready'); }
-    else pst('Build failed (' + run.conclusion + '). Open GitHub > Actions > "Build certificates PDF" to see the log.');
+    else {
+      let step = '';
+      try {
+        const j = await (await gh('GET', '/repos/' + GH_REPO + '/actions/runs/' + run.id + '/jobs')).json();
+        const bad = (j.jobs || []).flatMap(x => x.steps || []).find(x => x.conclusion === 'failure');
+        if (bad) step = ' at step "' + bad.name + '"';
+      } catch (_) {}
+      $('pdfStatus').innerHTML = 'Build failed' + esc(step) + ' (' + esc(run.conclusion) + '). <a href="' + esc(run.html_url) + '" target="_blank" rel="noopener" style="color:#5a1fd1;font-weight:700">Open the log on GitHub</a>';
+    }
   } catch (e) { pst('Status check failed: ' + e.message); }
 }
 $('pdfBuild').onclick = async () => {
