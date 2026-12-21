@@ -53,7 +53,7 @@ button.clr{background:none;border:0;color:#7B2FF7;font-size:15px;font-weight:600
   <div class="card q" data-f="nameEn">
     <label class="t" for="nameEn">Full Name<i>*</i></label>
     <div class="hint">Use CAPITAL letters, as it should appear on the certificate</div>
-    <input type="text" id="nameEn" maxlength="80" placeholder="Your answer">
+    <input type="text" id="nameEn" maxlength="80" placeholder="Your answer" autocapitalize="characters" style="text-transform:uppercase">
     <div class="msg">This is a required question</div>
   </div>
 
@@ -155,6 +155,11 @@ const FIELDS = ['nameEn','father','dob','phone','email','course','institute','ro
 const REQUIRED = ['nameEn','father','dob','phone','course','institute','roll','registration'];
 const today = new Date().toISOString().slice(0, 10);
 $('dob').max = today;
+// Full name is always written in CAPITAL letters, even if typed in small letters (cursor position is kept)
+$('nameEn').addEventListener('input', function () {
+  const a = this.selectionStart, b = this.selectionEnd, u = this.value.toUpperCase();
+  if (u !== this.value) { this.value = u; try { this.setSelectionRange(a, b); } catch (_) {} }
+});
 
 // Course suggestions typed by earlier people (saved on this device only) so repeat entries are quick
 try {
@@ -204,7 +209,7 @@ $('frm').addEventListener('submit', async (e) => {
   const data = {};
   FIELDS.forEach(f => data[f] = $(f).value.trim());
   data.phone = normPhone(data.phone);
-  data.nameEn = data.nameEn.replace(/\s+/g, ' ');
+  data.nameEn = data.nameEn.replace(/\s+/g, ' ').toUpperCase();
   data.status = 'new';
   data.createdAt = serverTimestamp();
   data.createdMs = Date.now();

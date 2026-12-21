@@ -156,7 +156,9 @@ PREAMBLE = r"""
   \node[brink!80,font=\fontsize{12}{14}\selectfont\itshape] at (0,58.5) {@@LINESUB@@};
   \diamondrule{51.5}{66}{brgold}
   % ---------- title ----------
-  \node[brink,font=\sansb\fontsize{34}{42}\selectfont\bfseries] at (0,38) {\addfontfeature{LetterSpace=16}@@TITLE@@};
+  \node[brgreen,font=\sansb\fontsize{34}{42}\selectfont\bfseries] at (0,38) {\addfontfeature{LetterSpace=22}@@TITLE@@};
+  \draw[brgold,line width=0.8pt] (-88mm,38mm) -- (-70mm,38mm); \fill[brgold] (-92mm,38mm) -- (-90mm,40mm) -- (-88mm,38mm) -- (-90mm,36mm) -- cycle;
+  \draw[brgold,line width=0.8pt] (88mm,38mm) -- (70mm,38mm); \fill[brgold] (92mm,38mm) -- (90mm,40mm) -- (88mm,38mm) -- (90mm,36mm) -- cycle;
   \diamondrule{27.5}{40}{brgold}
   % ---------- body ----------
   \node[brink,font=\chancery\fontsize{21}{35}\selectfont,text width=236mm,align=justify,anchor=north] at (0,23) {%
