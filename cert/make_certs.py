@@ -135,9 +135,9 @@ PREAMBLE = r"""
   \node[brink,font=\fontsize{38}{42}\selectfont\bfseries] at (0,39) {\addfontfeature{LetterSpace=16}@@TITLE@@};
   \diamondrule{27.5}{40}{brgold}
   % ---------- body ----------
-  \node[brink,font=\fontsize{15}{29}\selectfont\itshape,text width=228mm,align=justify,anchor=north] at (0,23) {%
-    \hyphenpenalty=10000 \exhyphenpenalty=10000 \tolerance=2000 \hspace*{12mm}This certificate is proudly presented to {\upshape\bfseries #2}\ROLLPART\REGPART\ {\upshape\bfseries #3}\INSTPART. Has successfully completed Industrial Training Programme in this workshop from {\upshape\bfseries @@TSTART@@} to {\upshape\bfseries @@TEND@@}. During his working period supervision \& monitoring of all the locomotive maintenance work \& troubleshooting at the different sections of this workshop.\par
-    \vspace{5mm}\hspace*{12mm}We wish his/her every success in life.};
+  \node[brink,font=\fontsize{17}{32}\selectfont\itshape,text width=232mm,align=justify,anchor=north] at (0,23) {%
+    \hyphenpenalty=10000 \exhyphenpenalty=10000 \tolerance=3000 \hspace*{8mm}This certificate is proudly presented to #2\ROLLPART\REGPART\ #3\INSTPART. Has successfully completed Industrial Training Programme in this workshop from @@TSTART@@ to @@TEND@@.\par
+    \vspace{6mm}\hspace*{8mm}We wish his/her every success in life.};
   % ---------- footer: two signatures ----------
   \draw[brink,line width=0.6pt] (-118mm,-66mm) -- (-58mm,-66mm);
   \draw[brink,line width=0.6pt] (58mm,-66mm) -- (118mm,-66mm);
@@ -171,9 +171,9 @@ def build_tex(rows, start_no, cfg, issued, logo_dir):
     for i, r in enumerate(rows):
         no = "%s-%06d" % (cfg.get("serial_prefix", "BR"), start_no + i)
         roll, reg, inst = tex(r.get("roll", "")), tex(r.get("registration", "")), tex(r.get("institute", ""))
-        out.append(r"\def\ROLLPART{%s}" % ((r" Roll: {\upshape\bfseries %s}" % roll) if roll else ""))
-        out.append(r"\def\REGPART{%s}" % ((r" Registration No: {\upshape\bfseries %s}" % reg) if reg else ""))
-        out.append(r"\def\INSTPART{%s}" % ((r", {\upshape\bfseries %s}" % inst) if inst else ""))
+        out.append(r"\def\ROLLPART{%s}" % ((r" Roll: %s" % roll) if roll else ""))
+        out.append(r"\def\REGPART{%s}" % ((r" Registration No: %s" % reg) if reg else ""))
+        out.append(r"\def\INSTPART{%s}" % ((r", %s" % inst) if inst else ""))
         out.append(r"\certpage{%s}{%s}{%s}{%s}" % (no, tex(r.get("nameEn") or r.get("nameBn")), tex(r.get("course")), tex(issued)))
     out.append(r"\end{document}")
     return "\n".join(out)
