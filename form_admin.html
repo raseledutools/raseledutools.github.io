@@ -268,18 +268,23 @@ $('printBtn').onclick = () => window.print();
 const GH_REPO = 'raseledutools/raseledutools.github.io';
 const ghToken = () => { try { return localStorage.getItem('gh_token') || ''; } catch (_) { return ''; } };
 async function gh(method, path, body, accept) {
-  const t = ghToken();
+  const t = ghToken().replace(/^Bearer\s+/i, '').replace(/\s+/g, '');
   if (!t) throw new Error('Set your GitHub token first');
   const r = await fetch('https://api.github.com' + path, { method, headers: { Authorization: 'Bearer ' + t, Accept: accept || 'application/vnd.github+json', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
-  if (!r.ok) { let m = ''; try { m = (await r.json()).message; } catch (_) {} throw new Error(r.status + ' ' + (m || r.statusText)); }
+  if (r.status === 401) {
+    try { localStorage.removeItem('gh_token'); } catch (_) {}
+    throw new Error('Your GitHub token is invalid or expired (Bad credentials). It was removed - tap "GitHub token" and paste a fresh one.');
+  }
+  if (!r.ok) { let m = ''; try { m = (await r.json()).message; } catch (_) {} throw new Error(r.status + ' ' + (m || r.statusText) + (r.status === 403 || r.status === 404 ? ' - the token needs access to this repo with "repo" and "workflow" permission' : '')); }
   return r;
 }
 const pst = t => { $('pdfStatus').textContent = t; };
 let pdfAssets = [], pollT = null;
 $('pdfToken').onclick = () => {
-  const v = prompt('Paste your GitHub token (repo + workflow access). It stays only in this browser.', ghToken());
+  const v = prompt('Paste a GitHub token with "repo" + "workflow" access (github.com > Settings > Developer settings > Tokens). It stays only in this browser.', '');
   if (v === null) return;
-  try { v.trim() ? localStorage.setItem('gh_token', v.trim()) : localStorage.removeItem('gh_token'); } catch (_) {}
+  const tk = v.replace(/^Bearer\s+/i, '').replace(/\s+/g, '');
+  try { tk ? localStorage.setItem('gh_token', tk) : localStorage.removeItem('gh_token'); } catch (_) {}
   loadPdfs();
 };
 async function loadPdfs() {
