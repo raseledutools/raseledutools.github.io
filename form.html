@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#7B2FF7">
-<title>সার্টিফিকেট ফর্ম - Rasel Edu Tools</title>
+<title>Certificate Form - Rasel Edu Tools</title>
 <link rel="icon" href="favicon.ico">
 <style>
 *{box-sizing:border-box}
@@ -45,98 +45,92 @@ button.clr{background:none;border:0;color:#7B2FF7;font-size:15px;font-weight:600
 
 <form id="frm" novalidate autocomplete="on">
   <div class="card head">
-    <h1>সার্টিফিকেট তথ্য ফর্ম</h1>
-    <p>সার্টিফিকেটে যা যা লাগবে শুধু সেই তথ্যগুলো নিচে সঠিকভাবে লিখুন। নাম ও বানান সার্টিফিকেটে যেভাবে ছাপা হবে ঠিক সেভাবে দিন।</p>
-    <div class="req-note">* চিহ্নিত ঘর পূরণ করা বাধ্যতামূলক</div>
-  </div>
-
-  <div class="card q" data-f="nameBn">
-    <label class="t" for="nameBn">নাম (বাংলায়)<i>*</i></label>
-    <input type="text" id="nameBn" maxlength="80" placeholder="আপনার উত্তর" autocomplete="name">
-    <div class="msg">এই প্রশ্নটি আবশ্যক</div>
+    <h1>Certificate Information Form</h1>
+    <p>Please fill in the details below carefully in English. Write your name exactly as it should be printed on the certificate.</p>
+    <div class="req-note">* Required</div>
   </div>
 
   <div class="card q" data-f="nameEn">
-    <label class="t" for="nameEn">Name (in English)<i>*</i></label>
-    <div class="hint">Capital letters এ লিখলে ভালো হয়</div>
-    <input type="text" id="nameEn" maxlength="80" placeholder="আপনার উত্তর">
-    <div class="msg">এই প্রশ্নটি আবশ্যক</div>
+    <label class="t" for="nameEn">Full Name<i>*</i></label>
+    <div class="hint">Use CAPITAL letters, as it should appear on the certificate</div>
+    <input type="text" id="nameEn" maxlength="80" placeholder="Your answer">
+    <div class="msg">This is a required question</div>
   </div>
 
   <div class="card q" data-f="father">
-    <label class="t" for="father">পিতার নাম<i>*</i></label>
-    <input type="text" id="father" maxlength="80" placeholder="আপনার উত্তর">
-    <div class="msg">এই প্রশ্নটি আবশ্যক</div>
+    <label class="t" for="father">Father's Name<i>*</i></label>
+    <input type="text" id="father" maxlength="80" placeholder="Your answer">
+    <div class="msg">This is a required question</div>
   </div>
 
   <div class="card q" data-f="mother">
-    <label class="t" for="mother">মাতার নাম<i>*</i></label>
-    <input type="text" id="mother" maxlength="80" placeholder="আপনার উত্তর">
-    <div class="msg">এই প্রশ্নটি আবশ্যক</div>
+    <label class="t" for="mother">Mother's Name<i>*</i></label>
+    <input type="text" id="mother" maxlength="80" placeholder="Your answer">
+    <div class="msg">This is a required question</div>
   </div>
 
   <div class="card q" data-f="dob">
-    <label class="t" for="dob">জন্ম তারিখ<i>*</i></label>
+    <label class="t" for="dob">Date of Birth<i>*</i></label>
     <input type="date" id="dob" max="">
-    <div class="msg">সঠিক জন্ম তারিখ দিন</div>
+    <div class="msg">Enter a valid date of birth</div>
   </div>
 
   <div class="card q" data-f="phone">
-    <label class="t" for="phone">মোবাইল নম্বর<i>*</i></label>
-    <div class="hint">১১ ডিজিটের নম্বর, যেমন 01712345678</div>
-    <input type="tel" id="phone" maxlength="14" inputmode="numeric" placeholder="আপনার উত্তর" autocomplete="tel">
-    <div class="msg">সঠিক মোবাইল নম্বর দিন (যেমন 01712345678)</div>
+    <label class="t" for="phone">Mobile Number<i>*</i></label>
+    <div class="hint">11-digit number, e.g. 01712345678</div>
+    <input type="tel" id="phone" maxlength="14" inputmode="numeric" placeholder="Your answer" autocomplete="tel">
+    <div class="msg">Enter a valid mobile number (e.g. 01712345678)</div>
   </div>
 
   <div class="card q" data-f="email">
-    <label class="t" for="email">ইমেইল</label>
-    <input type="email" id="email" maxlength="100" placeholder="আপনার উত্তর (ঐচ্ছিক)" autocomplete="email">
-    <div class="msg">সঠিক ইমেইল দিন</div>
+    <label class="t" for="email">Email</label>
+    <input type="email" id="email" maxlength="100" placeholder="Your answer (optional)" autocomplete="email">
+    <div class="msg">Enter a valid email address</div>
   </div>
 
   <div class="card q" data-f="course">
-    <label class="t" for="course">কোর্স / প্রোগ্রামের নাম<i>*</i></label>
-    <input type="text" id="course" maxlength="100" placeholder="আপনার উত্তর" list="courseList">
+    <label class="t" for="course">Course / Program Name<i>*</i></label>
+    <input type="text" id="course" maxlength="100" placeholder="Your answer" list="courseList">
     <datalist id="courseList"></datalist>
-    <div class="msg">এই প্রশ্নটি আবশ্যক</div>
+    <div class="msg">This is a required question</div>
   </div>
 
   <div class="row">
     <div class="card q" data-f="roll">
-      <label class="t" for="roll">রোল / আইডি নম্বর</label>
-      <input type="text" id="roll" maxlength="30" placeholder="ঐচ্ছিক">
+      <label class="t" for="roll">Roll / ID Number</label>
+      <input type="text" id="roll" maxlength="30" placeholder="Optional">
       <div class="msg"></div>
     </div>
     <div class="card q" data-f="district">
-      <label class="t" for="district">জেলা<i>*</i></label>
-      <input type="text" id="district" maxlength="40" placeholder="আপনার উত্তর">
-      <div class="msg">এই প্রশ্নটি আবশ্যক</div>
+      <label class="t" for="district">District<i>*</i></label>
+      <input type="text" id="district" maxlength="40" placeholder="Your answer">
+      <div class="msg">This is a required question</div>
     </div>
   </div>
 
   <div class="card q" data-f="address">
-    <label class="t" for="address">ঠিকানা (গ্রাম / মহল্লা, থানা)</label>
-    <textarea id="address" maxlength="250" placeholder="ঐচ্ছিক"></textarea>
+    <label class="t" for="address">Address (Village / Area, Thana)</label>
+    <textarea id="address" maxlength="250" placeholder="Optional"></textarea>
     <div class="msg"></div>
   </div>
 
   <div class="card q" data-f="note">
-    <label class="t" for="note">অন্য কিছু জানাতে চাইলে</label>
-    <textarea id="note" maxlength="300" placeholder="ঐচ্ছিক"></textarea>
+    <label class="t" for="note">Anything else you want to tell us</label>
+    <textarea id="note" maxlength="300" placeholder="Optional"></textarea>
     <div class="msg"></div>
   </div>
 
   <div class="sub">
-    <button type="submit" class="go" id="sendBtn">জমা দিন</button>
-    <button type="button" class="clr" id="clrBtn">ফর্ম মুছে ফেলুন</button>
+    <button type="submit" class="go" id="sendBtn">Submit</button>
+    <button type="button" class="clr" id="clrBtn">Clear form</button>
   </div>
 </form>
 
 <div class="card head done" id="done">
   <div class="tick">&#10003;</div>
-  <h2>আপনার তথ্য জমা হয়েছে</h2>
-  <p style="color:#555;margin:0 0 14px">ধন্যবাদ! আপনার উত্তর সফলভাবে সংরক্ষিত হয়েছে।</p>
-  <a id="again">আরেকটি উত্তর জমা দিন</a>
+  <h2>Your information has been submitted</h2>
+  <p style="color:#555;margin:0 0 14px">Thank you! Your response has been recorded.</p>
+  <a id="again">Submit another response</a>
 </div>
 
 <div class="foot">Rasel Edu Tools</div>
@@ -160,8 +154,8 @@ const COL = ['artifacts', 'rasel-mia-universal-sync', 'public', 'data', 'cert_fo
 const authReady = signInAnonymously(auth).catch(e => { console.error('Auth', e); });
 
 const $ = id => document.getElementById(id);
-const FIELDS = ['nameBn','nameEn','father','mother','dob','phone','email','course','roll','district','address','note'];
-const REQUIRED = ['nameBn','nameEn','father','mother','dob','phone','course','district'];
+const FIELDS = ['nameEn','father','mother','dob','phone','email','course','roll','district','address','note'];
+const REQUIRED = ['nameEn','father','mother','dob','phone','course','district'];
 const today = new Date().toISOString().slice(0, 10);
 $('dob').max = today;
 
@@ -194,7 +188,7 @@ function check(f) {
 FIELDS.forEach(f => $(f).addEventListener('input', () => { if ($(f).closest('.q').classList.contains('err')) check(f); }));
 
 function resetForm() { $('frm').reset(); document.querySelectorAll('.q.err').forEach(q => q.classList.remove('err')); }
-$('clrBtn').onclick = () => { if (confirm('সব লেখা মুছে ফেলবেন?')) resetForm(); };
+$('clrBtn').onclick = () => { if (confirm('Clear all your answers?')) resetForm(); };
 $('again').onclick = () => { $('done').style.display = 'none'; $('frm').style.display = ''; resetForm(); window.scrollTo(0, 0); };
 
 $('frm').addEventListener('submit', async (e) => {
@@ -207,7 +201,7 @@ $('frm').addEventListener('submit', async (e) => {
   const last = Number(sessionStorage.getItem('certform_last') || 0);
   if (Date.now() - last < 8000) return;
 
-  const btn = $('sendBtn'); btn.disabled = true; btn.textContent = 'জমা হচ্ছে...';
+  const btn = $('sendBtn'); btn.disabled = true; btn.textContent = 'Submitting...';
   const data = {};
   FIELDS.forEach(f => data[f] = $(f).value.trim());
   data.phone = normPhone(data.phone);
@@ -226,8 +220,8 @@ $('frm').addEventListener('submit', async (e) => {
     $('frm').style.display = 'none'; $('done').style.display = 'block'; window.scrollTo(0, 0);
   } catch (err) {
     console.error(err);
-    toast('জমা হয়নি, ইন্টারনেট দেখে আবার চেষ্টা করুন');
-  } finally { btn.disabled = false; btn.textContent = 'জমা দিন'; }
+    toast('Could not submit. Check your internet and try again');
+  } finally { btn.disabled = false; btn.textContent = 'Submit'; }
 });
 </script>
 </body>

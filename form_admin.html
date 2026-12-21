@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#7B2FF7">
-<title>ফর্ম লিস্ট (Admin) - Rasel Edu Tools</title>
+<title>Form List (Admin) - Rasel Edu Tools</title>
 <link rel="icon" href="favicon.ico">
 <style>
 *{box-sizing:border-box}
@@ -59,10 +59,10 @@ td .en{font-size:12px;color:#6b6b80}
 </head>
 <body>
 <div class="top">
-  <b>ফর্ম লিস্ট</b>
-  <a href="form.html" target="_blank">ফর্ম দেখুন</a>
-  <button id="copyLink">লিংক কপি</button>
-  <a href="index.html">হোম</a>
+  <b>Form Responses</b>
+  <a href="form.html" target="_blank">View form</a>
+  <button id="copyLink">Copy link</button>
+  <a href="index.html">Home</a>
 </div>
 
 <div class="page">
@@ -76,33 +76,33 @@ td .en{font-size:12px;color:#6b6b80}
 
   <div id="app">
     <div class="stats">
-      <div class="st"><small>মোট জমা</small><div id="sTotal">0</div></div>
-      <div class="st"><small>আজকে</small><div id="sToday">0</div></div>
-      <div class="st"><small>নতুন (বাকি)</small><div id="sNew">0</div></div>
-      <div class="st"><small>সম্পন্ন</small><div id="sDone">0</div></div>
+      <div class="st"><small>Total</small><div id="sTotal">0</div></div>
+      <div class="st"><small>Today</small><div id="sToday">0</div></div>
+      <div class="st"><small>Pending</small><div id="sNew">0</div></div>
+      <div class="st"><small>Done</small><div id="sDone">0</div></div>
     </div>
 
     <div class="bar">
-      <input type="search" id="q" placeholder="নাম, মোবাইল, কোর্স, জেলা দিয়ে খুঁজুন">
-      <select id="fCourse"><option value="">সব কোর্স</option></select>
+      <input type="search" id="q" placeholder="Search name, mobile, course, district">
+      <select id="fCourse"><option value="">All courses</option></select>
       <select id="fStatus">
-        <option value="">সব অবস্থা</option>
-        <option value="new">নতুন</option>
-        <option value="done">সম্পন্ন</option>
+        <option value="">All status</option>
+        <option value="new">Pending</option>
+        <option value="done">Done</option>
       </select>
       <button class="btn pri" id="csvBtn">Excel / CSV</button>
-      <button class="btn" id="printBtn">প্রিন্ট</button>
+      <button class="btn" id="printBtn">Print</button>
     </div>
 
     <div class="tw"><table>
       <thead><tr>
-        <th>#</th><th>নাম</th><th>পিতা / মাতা</th><th>জন্ম তারিখ</th><th>মোবাইল / ইমেইল</th>
-        <th>কোর্স / রোল</th><th>জেলা / ঠিকানা</th><th>সময়</th><th>অবস্থা</th><th></th>
+        <th>#</th><th>Name</th><th>Father / Mother</th><th>Date of birth</th><th>Mobile / Email</th>
+        <th>Course / Roll</th><th>District / Address</th><th>Submitted</th><th>Status</th><th></th>
       </tr></thead>
       <tbody id="tb"></tbody>
     </table></div>
     <div class="cards" id="cards"></div>
-    <div class="empty" id="empty" style="display:none">কোনো তথ্য পাওয়া যায়নি</div>
+    <div class="empty" id="empty" style="display:none">No responses found</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -136,15 +136,15 @@ function unlock() {
 if (sessionStorage.getItem('admin_logged_in') === 'true') unlock();
 function tryLogin() {
   if ($('pw').value === SECRET_PASSWORD) { sessionStorage.setItem('admin_logged_in', 'true'); unlock(); }
-  else { $('pwErr').textContent = 'ভুল পাসওয়ার্ড'; $('pw').value = ''; }
+  else { $('pwErr').textContent = 'Wrong password'; $('pw').value = ''; }
 }
 $('pwBtn').onclick = tryLogin;
 $('pw').addEventListener('keypress', e => { if (e.key === 'Enter') tryLogin(); });
 
 $('copyLink').onclick = async () => {
   const link = new URL('form.html', location.href).href;
-  try { await navigator.clipboard.writeText(link); toast('ফর্মের লিংক কপি হয়েছে'); }
-  catch (_) { prompt('এই লিংকটি কপি করুন', link); }
+  try { await navigator.clipboard.writeText(link); toast('Form link copied'); }
+  catch (_) { prompt('Copy this link', link); }
 };
 
 let rows = [];
@@ -157,13 +157,13 @@ async function start() {
   onSnapshot(query(collection(db, ...COL), orderBy('createdMs', 'desc')), snap => {
     rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     fillCourses(); render();
-  }, err => { console.error(err); toast('ডেটা লোড হয়নি: ' + (err.code || err.message)); });
+  }, err => { console.error(err); toast('Could not load data: ' + (err.code || err.message)); });
 }
 
 function fillCourses() {
   const cur = $('fCourse').value;
   const set = [...new Set(rows.map(r => (r.course || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  $('fCourse').innerHTML = '<option value="">সব কোর্স</option>' + set.map(c => '<option>' + esc(c) + '</option>').join('');
+  $('fCourse').innerHTML = '<option value="">All courses</option>' + set.map(c => '<option>' + esc(c) + '</option>').join('');
   if (set.includes(cur)) $('fCourse').value = cur;
 }
 
@@ -186,10 +186,10 @@ function render() {
   $('sNew').textContent = rows.length - rows.filter(r => r.status === 'done').length;
   $('empty').style.display = list.length ? 'none' : 'block';
 
-  const tag = r => '<button class="tag ' + ((r.status || 'new') === 'done' ? 'done' : 'new') + '" data-st="' + r.id + '">' + ((r.status || 'new') === 'done' ? '✔ সম্পন্ন' : 'নতুন') + '</button>';
+  const tag = r => '<button class="tag ' + ((r.status || 'new') === 'done' ? 'done' : 'new') + '" data-st="' + r.id + '">' + ((r.status || 'new') === 'done' ? '✔ Done' : 'Pending') + '</button>';
   $('tb').innerHTML = list.map((r, i) =>
     '<tr><td class="n">' + (i + 1) + '</td>' +
-    '<td><div class="bn">' + esc(r.nameBn) + '</div><div class="en">' + esc(r.nameEn) + '</div></td>' +
+    '<td><div class="bn">' + esc(r.nameEn || r.nameBn) + '</div></td>' +
     '<td>' + esc(r.father) + '<div class="en">' + esc(r.mother) + '</div></td>' +
     '<td>' + esc(fmtDob(r.dob)) + '</td>' +
     '<td>' + esc(r.phone) + '<div class="en">' + esc(r.email) + '</div></td>' +
@@ -197,12 +197,12 @@ function render() {
     '<td>' + esc(r.district) + '<div class="en">' + esc(r.address) + '</div>' + (r.note ? '<div class="en">📝 ' + esc(r.note) + '</div>' : '') + '</td>' +
     '<td class="en" style="white-space:nowrap">' + esc(fmtTime(dateOf(r))) + '</td>' +
     '<td>' + tag(r) + '</td>' +
-    '<td><button class="del" data-del="' + r.id + '" title="মুছুন">🗑</button></td></tr>').join('');
+    '<td><button class="del" data-del="' + r.id + '" title="Delete">🗑</button></td></tr>').join('');
 
   $('cards').innerHTML = list.map(r =>
-    '<div class="c"><h4>' + esc(r.nameBn) + '</h4><div class="en">' + esc(r.nameEn) + '</div>' +
-    kv('পিতা', r.father) + kv('মাতা', r.mother) + kv('জন্ম', fmtDob(r.dob)) + kv('মোবাইল', r.phone) + kv('ইমেইল', r.email) +
-    kv('কোর্স', r.course) + kv('রোল/আইডি', r.roll) + kv('জেলা', r.district) + kv('ঠিকানা', r.address) + kv('নোট', r.note) +
+    '<div class="c"><h4>' + esc(r.nameEn || r.nameBn) + '</h4>' +
+    kv('Father', r.father) + kv('Mother', r.mother) + kv('Born', fmtDob(r.dob)) + kv('Mobile', r.phone) + kv('Email', r.email) +
+    kv('Course', r.course) + kv('Roll/ID', r.roll) + kv('District', r.district) + kv('Address', r.address) + kv('Note', r.note) +
     '<div class="ft"><span class="en">' + esc(fmtTime(dateOf(r))) + '</span><span>' + tag(r) + ' <button class="del" data-del="' + r.id + '">🗑</button></span></div></div>').join('');
 }
 const kv = (k, v) => v ? '<div class="kv"><span>' + k + '</span><span>' + esc(v) + '</span></div>' : '';
@@ -214,24 +214,24 @@ document.addEventListener('click', async e => {
   if (st) {
     const r = rows.find(x => x.id === st.dataset.st); if (!r) return;
     try { await updateDoc(doc(db, ...COL, r.id), { status: r.status === 'done' ? 'new' : 'done' }); }
-    catch (err) { toast('বদলানো যায়নি'); }
+    catch (err) { toast('Could not update'); }
   }
   if (del) {
     const r = rows.find(x => x.id === del.dataset.del); if (!r) return;
-    if (!confirm('"' + (r.nameBn || r.nameEn) + '" এর তথ্য মুছে ফেলবেন?')) return;
-    try { await deleteDoc(doc(db, ...COL, r.id)); toast('মুছে ফেলা হয়েছে'); }
-    catch (err) { toast('মোছা যায়নি'); }
+    if (!confirm('Delete the response of "' + (r.nameEn || r.nameBn) + '"?')) return;
+    try { await deleteDoc(doc(db, ...COL, r.id)); toast('Deleted'); }
+    catch (err) { toast('Could not delete'); }
   }
 });
 
 $('csvBtn').onclick = () => {
   const list = filtered();
-  if (!list.length) return toast('এক্সপোর্ট করার মতো তথ্য নেই');
-  const head = ['ক্রম', 'নাম (বাংলা)', 'Name (English)', 'পিতার নাম', 'মাতার নাম', 'জন্ম তারিখ', 'মোবাইল', 'ইমেইল', 'কোর্স', 'রোল/আইডি', 'জেলা', 'ঠিকানা', 'নোট', 'জমার সময়', 'অবস্থা'];
+  if (!list.length) return toast('Nothing to export');
+  const head = ['No', 'Full Name', "Father's Name", "Mother's Name", 'Date of Birth', 'Mobile', 'Email', 'Course', 'Roll/ID', 'District', 'Address', 'Note', 'Submitted', 'Status'];
   const cell = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
   const lines = [head.map(cell).join(',')].concat(list.map((r, i) => [
-    i + 1, r.nameBn, r.nameEn, r.father, r.mother, fmtDob(r.dob), '\t' + (r.phone || ''), r.email, r.course, r.roll, r.district, r.address, r.note,
-    fmtTime(dateOf(r)), r.status === 'done' ? 'সম্পন্ন' : 'নতুন'
+    i + 1, r.nameEn || r.nameBn, r.father, r.mother, fmtDob(r.dob), '\t' + (r.phone || ''), r.email, r.course, r.roll, r.district, r.address, r.note,
+    fmtTime(dateOf(r)), r.status === 'done' ? 'Done' : 'Pending'
   ].map(cell).join(',')));
   const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a');
