@@ -17,15 +17,27 @@ def http(url, data=None, headers=None):
         with urllib.request.urlopen(req, timeout=60) as r:
             return json.load(r)
     except urllib.error.HTTPError as e:
-        raise SystemExit("HTTP %s from %s: %s" % (e.code, url.split("?")[0], e.read().decode()[:400]))
+        msg = "HTTP %s from %s: %s" % (e.code, url.split("?")[0], e.read().decode()[:400])
+        if "firestore" in url:
+            print("::error::" + " ".join(msg.split()))   # shows up in the run's annotations
+        raise SystemExit(msg)
+
+def auth_headers():
+    """Anonymous token if the project allows it; otherwise read without one (Firestore rules decide)."""
+    try:
+        tok = http("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + API_KEY, {"returnSecureToken": True})["idToken"]
+        return {"Authorization": "Bearer " + tok}
+    except SystemExit as e:
+        print("Anonymous sign-in unavailable, trying without it:", e)
+        return {}
 
 def fetch_all():
-    tok = http("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + API_KEY, {"returnSecureToken": True})["idToken"]
+    headers = auth_headers()
     rows, page = [], ""
     while True:
         url = "https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents/%s?pageSize=300%s" % (
             PROJECT, DOC_PATH, ("&pageToken=" + page) if page else "")
-        d = http(url, headers={"Authorization": "Bearer " + tok})
+        d = http(url, headers=headers)
         for doc in d.get("documents", []):
             row = {}
             for k, v in doc.get("fields", {}).items():
@@ -40,6 +52,7 @@ TEX_MAP = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r
            "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}"}
 def tex(s):
     s = re.sub(r"\s+", " ", str(s or "")).strip()
+    s = re.sub(r"[\x00-\x1f\x7f-\x9f]", "", s)   # control characters stop XeLaTeX
     return "".join(TEX_MAP.get(c, c) for c in s)
 
 def pretty_date(iso):
