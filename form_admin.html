@@ -55,6 +55,15 @@ td .en{font-size:12px;color:#6b6b80}
 }
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#323232;color:#fff;padding:10px 18px;border-radius:8px;font-size:14px;display:none;z-index:9}
 @media print{.top,.bar,.stats,.del,.gate,#toast{display:none!important}.tw{display:block!important;border:0}.cards{display:none!important}body{background:#fff}table{min-width:0;font-size:11px}}
+.pdfp{background:#fff;border:1px solid #e3dcf5;border-radius:12px;padding:14px;margin-bottom:12px}
+.pdfp h3{margin:0 0 4px;font-size:16px}
+.pdfp .sub{color:#6b6b80;font-size:13px;margin-bottom:10px}
+.pdfp .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pdfp input[type=number]{width:80px;padding:9px;border:1px solid #d7d3e6;border-radius:10px;font-size:14px}
+.pdfp .st{font-size:13px;color:#5a1fd1;margin-top:8px;min-height:18px}
+.pdfp .files{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.files button{background:#f6f2ff;border:1px solid #cfc3f0;color:#5a1fd1;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer}
+@media print{.pdfp{display:none!important}}
 </style>
 </head>
 <body>
@@ -75,6 +84,19 @@ td .en{font-size:12px;color:#6b6b80}
   </div>
 
   <div id="app">
+    <div class="pdfp">
+      <h3>Certificates PDF</h3>
+      <div class="sub">Builds an A4 landscape certificate for every response (LaTeX). The PDF is private &mdash; only you can download it.</div>
+      <div class="ctl">
+        <label style="font-size:13px">Per PDF file <input type="number" id="pdfChunk" min="1" max="1000" value="30"></label>
+        <button class="btn pri" id="pdfBuild">Build PDF</button>
+        <button class="btn" id="pdfRefresh">Refresh</button>
+        <button class="btn" id="pdfToken">GitHub token</button>
+      </div>
+      <div class="st" id="pdfStatus"></div>
+      <div class="files" id="pdfFiles"></div>
+    </div>
+
     <div class="stats">
       <div class="st"><small>Total</small><div id="sTotal">0</div></div>
       <div class="st"><small>Today</small><div id="sToday">0</div></div>
@@ -241,6 +263,71 @@ $('csvBtn').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
 $('printBtn').onclick = () => window.print();
+
+/* ---------- Certificates PDF: GitHub Actions builds it, admin downloads it (token is the same one the GitHub page uses) ---------- */
+const GH_REPO = 'raseledutools/raseledutools.github.io';
+const ghToken = () => { try { return localStorage.getItem('gh_token') || ''; } catch (_) { return ''; } };
+async function gh(method, path, body, accept) {
+  const t = ghToken();
+  if (!t) throw new Error('Set your GitHub token first');
+  const r = await fetch('https://api.github.com' + path, { method, headers: { Authorization: 'Bearer ' + t, Accept: accept || 'application/vnd.github+json', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  if (!r.ok) { let m = ''; try { m = (await r.json()).message; } catch (_) {} throw new Error(r.status + ' ' + (m || r.statusText)); }
+  return r;
+}
+const pst = t => { $('pdfStatus').textContent = t; };
+let pdfAssets = [], pollT = null;
+$('pdfToken').onclick = () => {
+  const v = prompt('Paste your GitHub token (repo + workflow access). It stays only in this browser.', ghToken());
+  if (v === null) return;
+  try { v.trim() ? localStorage.setItem('gh_token', v.trim()) : localStorage.removeItem('gh_token'); } catch (_) {}
+  loadPdfs();
+};
+async function loadPdfs() {
+  $('pdfFiles').innerHTML = '';
+  if (!ghToken()) { pst('Tap "GitHub token" once to enable PDF building and download.'); return; }
+  try {
+    const rels = await (await gh('GET', '/repos/' + GH_REPO + '/releases?per_page=30')).json();
+    const rel = rels.find(x => x.name === 'Certificates');
+    if (!rel) { pst('No PDF built yet. Tap "Build PDF".'); return; }
+    pdfAssets = (rel.assets || []).filter(a => a.name.endsWith('.pdf')).sort((a, b) => a.name.localeCompare(b.name));
+    pst('Last build: ' + new Date(rel.created_at).toLocaleString() + ' - ' + pdfAssets.length + ' file(s). ' + (rel.body || ''));
+    $('pdfFiles').innerHTML = pdfAssets.map(a => '<button data-asset="' + a.id + '">⬇ ' + esc(a.name.replace('certificates_', '').replace('.pdf', '')) + ' (' + (a.size / 1048576).toFixed(1) + ' MB)</button>').join('');
+  } catch (e) { pst('Could not load: ' + e.message); }
+}
+$('pdfFiles').addEventListener('click', async e => {
+  const b = e.target.closest('[data-asset]'); if (!b) return;
+  const a = pdfAssets.find(x => String(x.id) === b.dataset.asset); if (!a) return;
+  pst('Downloading ' + a.name + ' ...');
+  try {
+    const blob = await (await gh('GET', '/repos/' + GH_REPO + '/releases/assets/' + a.id, null, 'application/octet-stream')).blob();
+    const l = document.createElement('a'); l.href = URL.createObjectURL(blob); l.download = a.name;
+    document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(l.href), 60000);
+    pst('Downloaded ' + a.name);
+  } catch (err) { pst('Download failed: ' + err.message); }
+});
+async function pollRun() {
+  clearTimeout(pollT);
+  try {
+    const d = await (await gh('GET', '/repos/' + GH_REPO + '/actions/workflows/certificates.yml/runs?per_page=1')).json();
+    const run = d.workflow_runs && d.workflow_runs[0];
+    if (!run) { pollT = setTimeout(pollRun, 6000); return; }
+    if (run.status !== 'completed') { pst('Building PDF... (' + run.status.replace('_', ' ') + ')'); pollT = setTimeout(pollRun, 8000); return; }
+    if (run.conclusion === 'success') { await loadPdfs(); toast('PDF is ready'); }
+    else pst('Build failed (' + run.conclusion + '). Open GitHub > Actions > "Build certificates PDF" to see the log.');
+  } catch (e) { pst('Status check failed: ' + e.message); }
+}
+$('pdfBuild').onclick = async () => {
+  const n = Math.max(1, Math.min(1000, parseInt($('pdfChunk').value, 10) || 30));
+  if (!rows.length) return toast('No responses yet');
+  try {
+    pst('Starting build...');
+    await gh('POST', '/repos/' + GH_REPO + '/actions/workflows/certificates.yml/dispatches', { ref: 'main', inputs: { chunk_size: String(n) } });
+    pollT = setTimeout(pollRun, 6000);
+  } catch (e) { pst('Could not start: ' + e.message); }
+};
+$('pdfRefresh').onclick = () => { loadPdfs(); };
+loadPdfs();
+
 </script>
 </body>
 </html>

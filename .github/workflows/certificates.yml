@@ -1,0 +1,45 @@
+name: Build certificates PDF
+
+on:
+  workflow_dispatch:
+    inputs:
+      chunk_size:
+        description: 'Certificates per PDF file'
+        required: false
+        default: '30'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: certificates
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install LaTeX
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends texlive-xetex texlive-latex-extra texlive-fonts-recommended fonts-texgyre
+
+      - name: Build certificate PDFs from the form responses
+        run: python3 cert/make_certs.py --out build --chunk "${{ github.event.inputs.chunk_size || '30' }}"
+
+      - name: Publish as a private draft release (visible only to repo writers)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # remove the previous build, then upload the new one
+          gh api "repos/${{ github.repository }}/releases?per_page=100" --paginate \
+            -q '.[] | select(.name=="Certificates") | .id' | while read id; do
+              gh api -X DELETE "repos/${{ github.repository }}/releases/$id"
+            done
+          gh release create "certificates-${{ github.run_number }}" build/*.pdf \
+            --draft --title "Certificates" \
+            --notes "Built $(date -u +'%Y-%m-%d %H:%M UTC') - $(python3 -c "import json;print(json.load(open('build/manifest.json'))['total'])") certificates"
