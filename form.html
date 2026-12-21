@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7B2FF7">
+<title>সার্টিফিকেট ফর্ম - Rasel Edu Tools</title>
+<link rel="icon" href="favicon.ico">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#efe9fb;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali","Kalpurush",sans-serif;color:#1f1f2e;line-height:1.5;padding:16px 12px 60px}
+.wrap{max-width:680px;margin:0 auto}
+.card{background:#fff;border-radius:12px;border:1px solid #dcd3f2;padding:20px 22px;margin-bottom:14px;box-shadow:0 1px 3px rgba(60,30,120,.08)}
+.head{border-top:10px solid #7B2FF7;padding-top:18px}
+.head h1{margin:0 0 8px;font-size:26px;font-weight:800}
+.head p{margin:0;color:#555;font-size:15px}
+.req-note{color:#d93025;font-size:13px;margin-top:12px}
+.q label.t{display:block;font-size:16px;font-weight:600;margin-bottom:4px}
+.q .hint{font-size:13px;color:#6b6b80;margin-bottom:10px}
+.q label.t i{color:#d93025;font-style:normal;margin-left:3px}
+input[type=text],input[type=tel],input[type=email],input[type=date],textarea,select{width:100%;border:0;border-bottom:2px solid #d7d3e6;padding:10px 2px;font-size:16px;font-family:inherit;background:transparent;outline:none;transition:.2s;border-radius:0}
+textarea{resize:vertical;min-height:70px}
+input:focus,textarea:focus,select:focus{border-bottom-color:#7B2FF7}
+.q.err{border-color:#d93025}
+.q .msg{display:none;color:#d93025;font-size:13px;margin-top:8px}
+.q.err .msg{display:block}
+.row{display:flex;gap:16px}
+.row>div{flex:1;min-width:0}
+@media(max-width:520px){.row{flex-direction:column;gap:0}}
+.sub{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}
+button.go{background:#7B2FF7;color:#fff;border:0;border-radius:8px;padding:12px 30px;font-size:16px;font-weight:700;cursor:pointer}
+button.go:disabled{opacity:.6;cursor:wait}
+button.clr{background:none;border:0;color:#7B2FF7;font-size:15px;font-weight:600;cursor:pointer;padding:10px}
+.done{display:none;text-align:center;padding:34px 22px}
+.done .tick{width:70px;height:70px;border-radius:50%;background:#e6f7ec;color:#1e9e50;font-size:38px;line-height:70px;margin:0 auto 14px}
+.done h2{margin:0 0 6px}
+.done a{color:#7B2FF7;font-weight:600;cursor:pointer}
+.foot{text-align:center;color:#8a84a3;font-size:12px;margin-top:20px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#323232;color:#fff;padding:10px 18px;border-radius:8px;font-size:14px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<form id="frm" novalidate autocomplete="on">
+  <div class="card head">
+    <h1>সার্টিফিকেট তথ্য ফর্ম</h1>
+    <p>সার্টিফিকেটে যা যা লাগবে শুধু সেই তথ্যগুলো নিচে সঠিকভাবে লিখুন। নাম ও বানান সার্টিফিকেটে যেভাবে ছাপা হবে ঠিক সেভাবে দিন।</p>
+    <div class="req-note">* চিহ্নিত ঘর পূরণ করা বাধ্যতামূলক</div>
+  </div>
+
+  <div class="card q" data-f="nameBn">
+    <label class="t" for="nameBn">নাম (বাংলায়)<i>*</i></label>
+    <input type="text" id="nameBn" maxlength="80" placeholder="আপনার উত্তর" autocomplete="name">
+    <div class="msg">এই প্রশ্নটি আবশ্যক</div>
+  </div>
+
+  <div class="card q" data-f="nameEn">
+    <label class="t" for="nameEn">Name (in English)<i>*</i></label>
+    <div class="hint">Capital letters এ লিখলে ভালো হয়</div>
+    <input type="text" id="nameEn" maxlength="80" placeholder="আপনার উত্তর">
+    <div class="msg">এই প্রশ্নটি আবশ্যক</div>
+  </div>
+
+  <div class="card q" data-f="father">
+    <label class="t" for="father">পিতার নাম<i>*</i></label>
+    <input type="text" id="father" maxlength="80" placeholder="আপনার উত্তর">
+    <div class="msg">এই প্রশ্নটি আবশ্যক</div>
+  </div>
+
+  <div class="card q" data-f="mother">
+    <label class="t" for="mother">মাতার নাম<i>*</i></label>
+    <input type="text" id="mother" maxlength="80" placeholder="আপনার উত্তর">
+    <div class="msg">এই প্রশ্নটি আবশ্যক</div>
+  </div>
+
+  <div class="card q" data-f="dob">
+    <label class="t" for="dob">জন্ম তারিখ<i>*</i></label>
+    <input type="date" id="dob" max="">
+    <div class="msg">সঠিক জন্ম তারিখ দিন</div>
+  </div>
+
+  <div class="card q" data-f="phone">
+    <label class="t" for="phone">মোবাইল নম্বর<i>*</i></label>
+    <div class="hint">১১ ডিজিটের নম্বর, যেমন 01712345678</div>
+    <input type="tel" id="phone" maxlength="14" inputmode="numeric" placeholder="আপনার উত্তর" autocomplete="tel">
+    <div class="msg">সঠিক মোবাইল নম্বর দিন (যেমন 01712345678)</div>
+  </div>
+
+  <div class="card q" data-f="email">
+    <label class="t" for="email">ইমেইল</label>
+    <input type="email" id="email" maxlength="100" placeholder="আপনার উত্তর (ঐচ্ছিক)" autocomplete="email">
+    <div class="msg">সঠিক ইমেইল দিন</div>
+  </div>
+
+  <div class="card q" data-f="course">
+    <label class="t" for="course">কোর্স / প্রোগ্রামের নাম<i>*</i></label>
+    <input type="text" id="course" maxlength="100" placeholder="আপনার উত্তর" list="courseList">
+    <datalist id="courseList"></datalist>
+    <div class="msg">এই প্রশ্নটি আবশ্যক</div>
+  </div>
+
+  <div class="row">
+    <div class="card q" data-f="roll">
+      <label class="t" for="roll">রোল / আইডি নম্বর</label>
+      <input type="text" id="roll" maxlength="30" placeholder="ঐচ্ছিক">
+      <div class="msg"></div>
+    </div>
+    <div class="card q" data-f="district">
+      <label class="t" for="district">জেলা<i>*</i></label>
+      <input type="text" id="district" maxlength="40" placeholder="আপনার উত্তর">
+      <div class="msg">এই প্রশ্নটি আবশ্যক</div>
+    </div>
+  </div>
+
+  <div class="card q" data-f="address">
+    <label class="t" for="address">ঠিকানা (গ্রাম / মহল্লা, থানা)</label>
+    <textarea id="address" maxlength="250" placeholder="ঐচ্ছিক"></textarea>
+    <div class="msg"></div>
+  </div>
+
+  <div class="card q" data-f="note">
+    <label class="t" for="note">অন্য কিছু জানাতে চাইলে</label>
+    <textarea id="note" maxlength="300" placeholder="ঐচ্ছিক"></textarea>
+    <div class="msg"></div>
+  </div>
+
+  <div class="sub">
+    <button type="submit" class="go" id="sendBtn">জমা দিন</button>
+    <button type="button" class="clr" id="clrBtn">ফর্ম মুছে ফেলুন</button>
+  </div>
+</form>
+
+<div class="card head done" id="done">
+  <div class="tick">&#10003;</div>
+  <h2>আপনার তথ্য জমা হয়েছে</h2>
+  <p style="color:#555;margin:0 0 14px">ধন্যবাদ! আপনার উত্তর সফলভাবে সংরক্ষিত হয়েছে।</p>
+  <a id="again">আরেকটি উত্তর জমা দিন</a>
+</div>
+
+<div class="foot">Rasel Edu Tools</div>
+</div>
+<div id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDGd3KAo45UuqmeGFALziz_oKm3htEASHY",
+  authDomain: "mywebtools-f8d53.firebaseapp.com",
+  projectId: "mywebtools-f8d53"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const COL = ['artifacts', 'rasel-mia-universal-sync', 'public', 'data', 'cert_form_submissions'];
+const authReady = signInAnonymously(auth).catch(e => { console.error('Auth', e); });
+
+const $ = id => document.getElementById(id);
+const FIELDS = ['nameBn','nameEn','father','mother','dob','phone','email','course','roll','district','address','note'];
+const REQUIRED = ['nameBn','nameEn','father','mother','dob','phone','course','district'];
+const today = new Date().toISOString().slice(0, 10);
+$('dob').max = today;
+
+// Course suggestions typed by earlier people (saved on this device only) so repeat entries are quick
+try {
+  const old = JSON.parse(localStorage.getItem('certform_courses') || '[]');
+  $('courseList').innerHTML = old.map(c => '<option value="' + c.replace(/"/g, '&quot;') + '">').join('');
+} catch (_) {}
+
+function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 3500); }
+
+// Bangla digits -> English so phone/date checks and the admin list stay consistent
+const bn2en = s => s.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+function normPhone(v) {
+  let p = bn2en(v).replace(/[^\d+]/g, '');
+  if (p.startsWith('+880')) p = '0' + p.slice(4);
+  else if (p.startsWith('880')) p = '0' + p.slice(3);
+  return p;
+}
+function check(f) {
+  const el = $(f), v = el.value.trim();
+  let ok = true;
+  if (REQUIRED.includes(f) && !v) ok = false;
+  if (ok && f === 'phone') ok = /^01[3-9]\d{8}$/.test(normPhone(v));
+  if (ok && f === 'email' && v) ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  if (ok && f === 'dob') ok = v >= '1900-01-01' && v <= today;
+  el.closest('.q').classList.toggle('err', !ok);
+  return ok;
+}
+FIELDS.forEach(f => $(f).addEventListener('input', () => { if ($(f).closest('.q').classList.contains('err')) check(f); }));
+
+function resetForm() { $('frm').reset(); document.querySelectorAll('.q.err').forEach(q => q.classList.remove('err')); }
+$('clrBtn').onclick = () => { if (confirm('সব লেখা মুছে ফেলবেন?')) resetForm(); };
+$('again').onclick = () => { $('done').style.display = 'none'; $('frm').style.display = ''; resetForm(); window.scrollTo(0, 0); };
+
+$('frm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  let bad = null;
+  FIELDS.forEach(f => { if (!check(f) && !bad) bad = f; });
+  if (bad) { $(bad).scrollIntoView({ behavior: 'smooth', block: 'center' }); $(bad).focus(); return; }
+
+  // Same person pressing submit twice from the same phone: ignore quickly
+  const last = Number(sessionStorage.getItem('certform_last') || 0);
+  if (Date.now() - last < 8000) return;
+
+  const btn = $('sendBtn'); btn.disabled = true; btn.textContent = 'জমা হচ্ছে...';
+  const data = {};
+  FIELDS.forEach(f => data[f] = $(f).value.trim());
+  data.phone = normPhone(data.phone);
+  data.nameEn = data.nameEn.replace(/\s+/g, ' ');
+  data.status = 'new';
+  data.createdAt = serverTimestamp();
+  data.createdMs = Date.now();
+  try {
+    await authReady;
+    await addDoc(collection(db, ...COL), data);
+    sessionStorage.setItem('certform_last', String(Date.now()));
+    try {
+      const old = JSON.parse(localStorage.getItem('certform_courses') || '[]');
+      if (!old.includes(data.course)) { old.unshift(data.course); localStorage.setItem('certform_courses', JSON.stringify(old.slice(0, 10))); }
+    } catch (_) {}
+    $('frm').style.display = 'none'; $('done').style.display = 'block'; window.scrollTo(0, 0);
+  } catch (err) {
+    console.error(err);
+    toast('জমা হয়নি, ইন্টারনেট দেখে আবার চেষ্টা করুন');
+  } finally { btn.disabled = false; btn.textContent = 'জমা দিন'; }
+});
+</script>
+</body>
+</html>
