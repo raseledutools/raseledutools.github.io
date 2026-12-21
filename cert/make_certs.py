@@ -147,17 +147,17 @@ PREAMBLE = r"""
   \rosette{139.5}{92.5}
   \rosette{-139.5}{92.5}
   % ---------- header: workshop, then railway ----------
-  \logoslot{-104}{70}{@@LOGOLEFT@@}
-  \logoslot{104}{70}{@@LOGORIGHT@@}
-  \node[brgreen,inner sep=0pt] at (0,79) {\adjustbox{max width=168mm}{\sansb\fontsize{23}{28}\selectfont\bfseries @@WORKSHOP@@}};
-  \node[brgold!85!black,font=\sansb\fontsize{15}{20}\selectfont\bfseries] at (0,68) {@@ORGANIZATION@@};
-  \node[brink!80,font=\fontsize{10.5}{12}\selectfont\itshape] at (0,60.5) {@@LINESUB@@};
-  \diamondrule{53}{66}{brgold}
+  \logoslot{-113}{70}{@@LOGOLEFT@@}
+  \logoslot{113}{70}{@@LOGORIGHT@@}
+  \node[brgreen,inner sep=0pt] at (0,78.5) {\adjustbox{max width=188mm}{\sansb\fontsize{34}{40}\selectfont\bfseries @@WORKSHOP@@}};
+  \node[brgold!85!black,font=\sansb\fontsize{18}{22}\selectfont\bfseries] at (0,66.5) {@@ORGANIZATION@@};
+  \node[brink!80,font=\fontsize{12}{14}\selectfont\itshape] at (0,58.5) {@@LINESUB@@};
+  \diamondrule{51.5}{66}{brgold}
   % ---------- title ----------
-  \node[brink,font=\sansb\fontsize{34}{42}\selectfont\bfseries] at (0,39) {\addfontfeature{LetterSpace=16}@@TITLE@@};
+  \node[brink,font=\sansb\fontsize{34}{42}\selectfont\bfseries] at (0,38) {\addfontfeature{LetterSpace=16}@@TITLE@@};
   \diamondrule{27.5}{40}{brgold}
   % ---------- body ----------
-  \node[brink,font=\chancery\fontsize{19}{33}\selectfont,text width=232mm,align=justify,anchor=north] at (0,23) {%
+  \node[brink,font=\chancery\fontsize{21}{35}\selectfont,text width=236mm,align=justify,anchor=north] at (0,23) {%
     \hyphenpenalty=10000 \exhyphenpenalty=10000 \tolerance=3000 \hspace*{8mm}This certificate is proudly presented to #2\ROLLPART\REGPART\ #3\INSTPART. Has successfully completed Industrial Training Programme in this workshop from @@TSTART@@ to @@TEND@@.\par
     \vspace{6mm}\hspace*{8mm}We wish his/her every success in life.};
   % ---------- footer: two signatures ----------
