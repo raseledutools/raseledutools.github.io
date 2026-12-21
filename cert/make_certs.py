@@ -76,9 +76,13 @@ PREAMBLE = r"""
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
 \setmainfont{TeX Gyre Pagella}
+\newfontfamily\sansb{TeX Gyre Adventor}
+\newfontfamily\chancery{TeX Gyre Chorus}
 \definecolor{brgreen}{HTML}{0B4F3C}
 \definecolor{brgold}{HTML}{B8912F}
 \definecolor{brink}{HTML}{1F2A2E}
+\definecolor{lace}{HTML}{8C8872}
+\definecolor{lacefill}{HTML}{F1EEE2}
 \usetikzlibrary{calc}
 
 % ---- logo slot: shows the image if the file exists, otherwise a dashed placeholder ----
@@ -94,32 +98,50 @@ PREAMBLE = r"""
   \fill[#3] (-6.5mm,#1mm) circle (0.9mm);
   \fill[#3] (6.5mm,#1mm) circle (0.9mm);}
 
+% lace flower
+\newcommand{\flower}[2]{% x, y (mm)
+  \begin{scope}[shift={(#1mm,#2mm)}]
+    \foreach \a in {0,60,...,300}{\draw[lace,line width=0.35pt,rotate=\a] (1.5mm,0) ellipse (1.35mm and 0.62mm);}
+    \draw[lace,line width=0.35pt] (0,0) circle (0.55mm);
+    \fill[lace] (0,0) circle (0.22mm);
+  \end{scope}}
+
 % corner rosette
 \newcommand{\rosette}[2]{% x, y
   \begin{scope}[shift={(#1mm,#2mm)}]
-    \foreach \a in {0,45,...,315}{\draw[brgold,line width=0.6pt] (\a:1.5mm) .. controls (\a+20:5mm) and (\a-20:5mm) .. (\a:1.5mm);}
-    \foreach \a in {0,45,...,315}{\fill[brgold] (\a:5.2mm) circle (0.45mm);}
-    \fill[brgreen] (0,0) circle (1.5mm);
-    \fill[brgold] (0,0) circle (0.7mm);
+    \foreach \a in {0,45,...,315}{\draw[lace,line width=0.6pt] (\a:1.5mm) .. controls (\a+20:5mm) and (\a-20:5mm) .. (\a:1.5mm);}
+    \foreach \a in {0,45,...,315}{\fill[lace] (\a:5.2mm) circle (0.45mm);}
+    \fill[lacefill] (0,0) circle (1.9mm);\draw[lace,line width=0.5pt] (0,0) circle (1.9mm);
+    \fill[lace] (0,0) circle (0.7mm);
   \end{scope}}
 
 \newcommand{\certpage}[4]{% serial, name, course, issued
 \null
 \begin{tikzpicture}[remember picture,overlay,shift={(current page.center)},x=1mm,y=1mm]
-  % ---------- lace border ----------
-  \draw[brgreen,line width=2pt] (-143mm,-96mm) rectangle (143mm,96mm);
-  \foreach \x in {-136,-132,...,132}{
-    \draw[brgold,line width=0.55pt] (\x mm,96mm) arc[start angle=180,end angle=360,radius=2mm];
-    \draw[brgold,line width=0.55pt] (\x mm,-96mm) arc[start angle=180,end angle=0,radius=2mm];
-    \fill[brgreen] (\x mm+2mm,95.1mm) circle (0.4mm);
-    \fill[brgreen] (\x mm+2mm,-95.1mm) circle (0.4mm);}
-  \foreach \y in {88,84,...,-84}{
-    \draw[brgold,line width=0.55pt] (-143mm,\y mm) arc[start angle=90,end angle=-90,radius=2mm];
-    \draw[brgold,line width=0.55pt] (143mm,\y mm) arc[start angle=90,end angle=270,radius=2mm];
-    \fill[brgreen] (-142.1mm,\y mm-2mm) circle (0.4mm);
-    \fill[brgreen] (142.1mm,\y mm-2mm) circle (0.4mm);}
-  \draw[brgold,line width=0.8pt]  (-138mm,-91mm) rectangle (138mm,91mm);
-  \draw[brgreen,line width=0.4pt] (-136mm,-89mm) rectangle (136mm,89mm);
+  % ---------- lace border (cream band with flower lace) ----------
+  \fill[lacefill] (-144mm,-97mm) rectangle (144mm,97mm);
+  \fill[white] (-135mm,-88mm) rectangle (135mm,88mm);
+  \draw[lace,line width=0.9pt] (-144mm,-97mm) rectangle (144mm,97mm);
+  \draw[lace,line width=0.5pt] (-135mm,-88mm) rectangle (135mm,88mm);
+  \draw[lace,line width=0.3pt] (-133.6mm,-86.6mm) rectangle (133.6mm,86.6mm);
+  % scalloped edges, outer and inner
+  \foreach \x in {-141,-138,...,138}{
+    \draw[lace,line width=0.35pt] (\x mm,97mm) arc[start angle=180,end angle=360,radius=1.5mm];
+    \draw[lace,line width=0.35pt] (\x mm,-97mm) arc[start angle=180,end angle=0,radius=1.5mm];}
+  \foreach \y in {94,91,...,-91}{
+    \draw[lace,line width=0.35pt] (-144mm,\y mm) arc[start angle=90,end angle=-90,radius=1.5mm];
+    \draw[lace,line width=0.35pt] (144mm,\y mm) arc[start angle=90,end angle=270,radius=1.5mm];}
+  \foreach \x in {-132,-129,...,132}{
+    \draw[lace,line width=0.35pt] (\x mm,-88mm) arc[start angle=180,end angle=360,radius=1.5mm];
+    \draw[lace,line width=0.35pt] (\x mm,88mm) arc[start angle=180,end angle=0,radius=1.5mm];}
+  \foreach \y in {85,82,...,-82}{
+    \draw[lace,line width=0.35pt] (-135mm,\y mm) arc[start angle=90,end angle=270,radius=1.5mm];
+    \draw[lace,line width=0.35pt] (135mm,\y mm) arc[start angle=90,end angle=-90,radius=1.5mm];}
+  % flower row on the band
+  \foreach \x in {-132,-126,...,132}{\flower{\x}{92.5}\flower{\x}{-92.5}}
+  \foreach \y in {-84,-78,...,84}{\flower{-139.5}{\y}\flower{139.5}{\y}}
+  \foreach \x in {-129,-123,...,129}{\fill[lace] (\x mm,92.5mm) circle (0.28mm);\fill[lace] (\x mm,-92.5mm) circle (0.28mm);}
+  \foreach \y in {-81,-75,...,81}{\fill[lace] (-139.5mm,\y mm) circle (0.28mm);\fill[lace] (139.5mm,\y mm) circle (0.28mm);}
   \rosette{-139.5}{-92.5}
   \rosette{139.5}{-92.5}
   \rosette{139.5}{92.5}
@@ -127,24 +149,24 @@ PREAMBLE = r"""
   % ---------- header: workshop, then railway ----------
   \logoslot{-104}{70}{@@LOGOLEFT@@}
   \logoslot{104}{70}{@@LOGORIGHT@@}
-  \node[brgreen,inner sep=0pt] at (0,79) {\adjustbox{max width=168mm}{\fontsize{25}{28}\selectfont\bfseries @@WORKSHOP@@}};
-  \node[brgold!85!black,font=\fontsize{17}{20}\selectfont\bfseries] at (0,68) {@@ORGANIZATION@@};
+  \node[brgreen,inner sep=0pt] at (0,79) {\adjustbox{max width=168mm}{\sansb\fontsize{23}{28}\selectfont\bfseries @@WORKSHOP@@}};
+  \node[brgold!85!black,font=\sansb\fontsize{15}{20}\selectfont\bfseries] at (0,68) {@@ORGANIZATION@@};
   \node[brink!80,font=\fontsize{10.5}{12}\selectfont\itshape] at (0,60.5) {@@LINESUB@@};
   \diamondrule{53}{66}{brgold}
   % ---------- title ----------
-  \node[brink,font=\fontsize{38}{42}\selectfont\bfseries] at (0,39) {\addfontfeature{LetterSpace=16}@@TITLE@@};
+  \node[brink,font=\sansb\fontsize{34}{42}\selectfont\bfseries] at (0,39) {\addfontfeature{LetterSpace=16}@@TITLE@@};
   \diamondrule{27.5}{40}{brgold}
   % ---------- body ----------
-  \node[brink,font=\fontsize{17}{32}\selectfont\itshape,text width=232mm,align=justify,anchor=north] at (0,23) {%
+  \node[brink,font=\chancery\fontsize{19}{33}\selectfont,text width=232mm,align=justify,anchor=north] at (0,23) {%
     \hyphenpenalty=10000 \exhyphenpenalty=10000 \tolerance=3000 \hspace*{8mm}This certificate is proudly presented to #2\ROLLPART\REGPART\ #3\INSTPART. Has successfully completed Industrial Training Programme in this workshop from @@TSTART@@ to @@TEND@@.\par
     \vspace{6mm}\hspace*{8mm}We wish his/her every success in life.};
   % ---------- footer: two signatures ----------
   \draw[brink,line width=0.6pt] (-118mm,-66mm) -- (-58mm,-66mm);
   \draw[brink,line width=0.6pt] (58mm,-66mm) -- (118mm,-66mm);
-  \node[brink,font=\fontsize{11}{13}\selectfont\bfseries] at (-88,-71) {@@SIGLEFTNAME@@};
+  \node[brink,font=\sansb\fontsize{10}{13}\selectfont\bfseries] at (-88,-71) {@@SIGLEFTNAME@@};
   \node[brink,font=\fontsize{10}{12}\selectfont] at (-88,-76.5) {@@SIGLEFTTITLE@@};
   \node[brink!80,font=\fontsize{8.5}{10}\selectfont\itshape] at (-88,-81.5) {@@WORKSHOP@@};
-  \node[brink,font=\fontsize{11}{13}\selectfont\bfseries] at (88,-71) {@@SIGRIGHTNAME@@};
+  \node[brink,font=\sansb\fontsize{10}{13}\selectfont\bfseries] at (88,-71) {@@SIGRIGHTNAME@@};
   \node[brink,font=\fontsize{10}{12}\selectfont] at (88,-76.5) {@@SIGRIGHTTITLE@@};
   \node[brink!80,font=\fontsize{8.5}{10}\selectfont\itshape] at (88,-81.5) {@@WORKSHOP@@};
   \node[brink!80,font=\fontsize{9}{11}\selectfont] at (0,-72) {Certificate No: \textbf{#1}};
