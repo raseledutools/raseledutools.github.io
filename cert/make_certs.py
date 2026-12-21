@@ -146,6 +146,8 @@ PREAMBLE = r"""
   \rosette{139.5}{-92.5}
   \rosette{139.5}{92.5}
   \rosette{-139.5}{92.5}
+  % ---------- very light watermark (railway emblem, centred) ----------
+  \IfFileExists{@@LOGORIGHT@@}{\node[opacity=0.05] at (0,-4mm) {\includegraphics[height=100mm,keepaspectratio]{@@LOGORIGHT@@}};}{}
   % ---------- header: workshop, then railway ----------
   \logoslot{-113}{70}{@@LOGOLEFT@@}
   \logoslot{113}{70}{@@LOGORIGHT@@}
