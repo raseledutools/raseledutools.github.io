@@ -112,7 +112,7 @@ td .en{font-size:12px;color:#6b6b80}
         <option value="new">Pending</option>
         <option value="done">Done</option>
       </select>
-      <button class="btn pri" id="csvBtn">Excel / CSV</button>
+      <button class="btn pri" id="csvBtn">Download Excel</button>
       <button class="btn" id="printBtn">Print</button>
     </div>
 
@@ -246,21 +246,21 @@ document.addEventListener('click', async e => {
   }
 });
 
-$('csvBtn').onclick = () => {
-  const list = filtered();
+$('csvBtn').onclick = async () => {
+  const list = filtered().slice().sort((a, b) => (a.createdMs || 0) - (b.createdMs || 0));   // oldest first, like the certificates
   if (!list.length) return toast('Nothing to export');
-  const head = ['No', 'Full Name', "Father's Name", "Mother's Name", 'Date of Birth', 'Mobile', 'Email', 'Course', 'Roll/ID', 'District', 'Address', 'Note', 'Submitted', 'Status'];
-  const cell = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-  const lines = [head.map(cell).join(',')].concat(list.map((r, i) => [
-    i + 1, r.nameEn || r.nameBn, r.father, r.mother, fmtDob(r.dob), '\t' + (r.phone || ''), r.email, r.course, r.roll, r.district, r.address, r.note,
-    fmtTime(dateOf(r)), r.status === 'done' ? 'Done' : 'Pending'
-  ].map(cell).join(',')));
-  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'form-list-' + new Date().toISOString().slice(0, 10) + '.csv';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  try {
+    const XLSX = await import('https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs');
+    const head = ['No', 'Full Name', "Father's Name", "Mother's Name", 'Date of Birth', 'Mobile', 'Email', 'Course', 'Roll/ID', 'District', 'Address', 'Note', 'Submitted', 'Status'];
+    const data = list.map((r, i) => [i + 1, r.nameEn || r.nameBn, r.father, r.mother, fmtDob(r.dob), r.phone, r.email, r.course, r.roll, r.district, r.address, r.note,
+      fmtTime(dateOf(r)), r.status === 'done' ? 'Done' : 'Pending'].map(v => typeof v === 'number' ? v : String(v == null ? '' : v)));   // text keeps the leading 0 of phone numbers
+    const ws = XLSX.utils.aoa_to_sheet([head, ...data]);
+    ws['!cols'] = head.map((h, c) => ({ wch: Math.min(40, Math.max(h.length, ...data.map(r => String(r[c]).length)) + 2) }));
+    ws['!autofilter'] = { ref: ws['!ref'] };
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Responses');
+    XLSX.writeFile(wb, 'form-list-' + new Date().toISOString().slice(0, 10) + '.xlsx');
+  } catch (e) { toast('Excel export failed: ' + e.message); }
 };
 $('printBtn').onclick = () => window.print();
 
