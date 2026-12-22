@@ -84,6 +84,7 @@ PREAMBLE = r"""
 \setlength{\parindent}{0pt}
 \setmainfont{TeX Gyre Pagella}
 \newfontfamily\sansb{TeX Gyre Adventor}
+\newfontfamily\chancery{TeX Gyre Chorus}
 \definecolor{brgreen}{HTML}{0B4F3C}
 \definecolor{brgold}{HTML}{B8912F}
 \definecolor{brink}{HTML}{1F2A2E}
@@ -169,11 +170,11 @@ PREAMBLE = r"""
   \draw[brgold,line width=0.8pt] (88mm,38mm) -- (70mm,38mm); \fill[brgold] (92mm,38mm) -- (90mm,40mm) -- (88mm,38mm) -- (90mm,36mm) -- cycle;
   \diamondrule{27.5}{40}{brgold}
   % ---------- body ----------
-  \node[brink,font=\fontsize{15}{24}\selectfont,anchor=north,inner sep=0pt] at (0,23) {%
+  \node[brink,font=\chancery\fontsize{20}{31}\selectfont,anchor=north,inner sep=0pt] at (0,23) {%
     % long names/institutes: scale the whole text down so it never reaches the footer
     \adjustbox{max totalheight=82mm}{\begin{minipage}{228mm}\centering%
     \hyphenpenalty=10000 \exhyphenpenalty=10000 \tolerance=3000 This certificate is proudly presented to\par
-    \vspace{3mm}{\adjustbox{max width=200mm}{\fontsize{28}{34}\selectfont\bfseries\color{brgreen}#2}}\par
+    \vspace{3mm}{\adjustbox{max width=200mm}{\rmfamily\fontsize{28}{34}\selectfont\bfseries\itshape\color{brgreen}#2}}\par
     \vspace{1mm}{\color{brgold}\rule{130mm}{0.7pt}}\par
     \vspace{3mm}\DETAILS a student of #3\INSTPART, has successfully completed Industrial Training Programme in this workshop from @@TSTART@@ to @@TEND@@.\par
     \vspace{5mm}We wish his/her every success in life.\par\end{minipage}}};
