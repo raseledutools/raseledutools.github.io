@@ -206,13 +206,13 @@ def build_tex(rows, start_no, cfg, issued, logo_dir):
     out = [pre, r"\begin{document}"]
     for i, r in enumerate(rows):
         no = "%s-%06d" % (cfg.get("serial_prefix", "BR"), start_no + i)
-        roll, reg, inst = tex(r.get("roll", "")), tex(r.get("registration", "")), tex(r.get("institute", ""))
+        roll, reg, inst = tex(r.get("roll", "")), tex(r.get("registration", "")), tex(cfg.get("institute") or r.get("institute", ""))
         father, mother = tex(r.get("father", "")), tex(r.get("mother", ""))
         details = [t for t in (father and "Father's Name:~" + father, mother and "Mother's Name:~" + mother,
                                roll and "Board Roll:~" + roll, reg and "Registration No:~" + reg) if t]
         out.append(r"\def\DETAILS{%s}" % ((", ".join(details) + ", ") if details else ""))
         out.append(r"\def\INSTPART{%s}" % ((r", %s" % inst) if inst else ""))
-        out.append(r"\certpage{%s}{%s}{%s}{%s}" % (no, tex(r.get("nameEn") or r.get("nameBn")), tex(department(r.get("course"))), tex(issued)))
+        out.append(r"\certpage{%s}{%s}{%s}{%s}" % (no, tex(r.get("nameEn") or r.get("nameBn")), tex(department(cfg.get("course") or r.get("course"))), tex(issued)))
     out.append(r"\end{document}")
     return "\n".join(out)
 

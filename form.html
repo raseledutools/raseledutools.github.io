@@ -88,22 +88,6 @@ button.clr{background:none;border:0;color:#7B2FF7;font-size:15px;font-weight:600
     <div class="msg">Enter a valid email address</div>
   </div>
 
-  <div class="card q" data-f="course">
-    <label class="t" for="course">Diploma / Department<i>*</i></label>
-    <div class="hint">e.g. Diploma in Engineering (Electrical and Electronic) Department</div>
-    <input type="text" id="course" maxlength="120" placeholder="Your answer" list="courseList">
-    <datalist id="courseList"></datalist>
-    <div class="msg">This is a required question</div>
-  </div>
-
-  <div class="card q" data-f="institute">
-    <label class="t" for="institute">Polytechnic / Institute Name<i>*</i></label>
-    <div class="hint">e.g. Dhaka Polytechnic Institute</div>
-    <input type="text" id="institute" maxlength="120" placeholder="Your answer" list="instituteList">
-    <datalist id="instituteList"></datalist>
-    <div class="msg">This is a required question</div>
-  </div>
-
   <div class="row">
     <div class="card q" data-f="roll">
       <label class="t" for="roll">Board Roll<i>*</i></label>
@@ -157,8 +141,8 @@ const COL = ['artifacts', 'rasel-mia-universal-sync', 'public', 'data', 'cert_fo
 const authReady = signInAnonymously(auth).catch(e => { console.error('Auth', e); });
 
 const $ = id => document.getElementById(id);
-const FIELDS = ['nameEn','father','mother','dob','phone','email','course','institute','roll','registration','note'];
-const REQUIRED = ['nameEn','father','mother','dob','phone','course','institute','roll','registration'];
+const FIELDS = ['nameEn','father','mother','dob','phone','email','roll','registration','note'];
+const REQUIRED = ['nameEn','father','mother','dob','phone','roll','registration'];
 const today = new Date().toISOString().slice(0, 10);
 $('dob').max = today;
 // Full name is always written in CAPITAL letters, even if typed in small letters (cursor position is kept)
@@ -167,13 +151,8 @@ $('nameEn').addEventListener('input', function () {
   if (u !== this.value) { this.value = u; try { this.setSelectionRange(a, b); } catch (_) {} }
 });
 
-// Course suggestions typed by earlier people (saved on this device only) so repeat entries are quick
-try {
-  const old = JSON.parse(localStorage.getItem('certform_courses') || '[]');
-  $('courseList').innerHTML = old.map(c => '<option value="' + c.replace(/"/g, '&quot;') + '">').join('');
-  const oi = JSON.parse(localStorage.getItem('certform_institutes') || '[]');
-  $('instituteList').innerHTML = oi.map(c => '<option value="' + c.replace(/"/g, '&quot;') + '">').join('');
-} catch (_) {}
+// Department and institute are the same for everyone: they come from cert/config.json
+const fixed = fetch('cert/config.json', { cache: 'no-store' }).then(r => r.json()).catch(() => ({}));
 
 function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 3500); }
 
@@ -216,6 +195,9 @@ $('frm').addEventListener('submit', async (e) => {
   FIELDS.forEach(f => data[f] = $(f).value.trim());
   data.phone = normPhone(data.phone);
   data.nameEn = data.nameEn.replace(/\s+/g, ' ').toUpperCase();
+  const cfg = await fixed;
+  data.course = cfg.course || '';
+  data.institute = cfg.institute || '';
   data.status = 'new';
   data.createdAt = serverTimestamp();
   data.createdMs = Date.now();
@@ -223,12 +205,6 @@ $('frm').addEventListener('submit', async (e) => {
     await authReady;
     await addDoc(collection(db, ...COL), data);
     sessionStorage.setItem('certform_last', String(Date.now()));
-    try {
-      const old = JSON.parse(localStorage.getItem('certform_courses') || '[]');
-      if (!old.includes(data.course)) { old.unshift(data.course); localStorage.setItem('certform_courses', JSON.stringify(old.slice(0, 10))); }
-      const oi = JSON.parse(localStorage.getItem('certform_institutes') || '[]');
-      if (!oi.includes(data.institute)) { oi.unshift(data.institute); localStorage.setItem('certform_institutes', JSON.stringify(oi.slice(0, 10))); }
-    } catch (_) {}
     $('frm').style.display = 'none'; $('done').style.display = 'block'; window.scrollTo(0, 0);
   } catch (err) {
     console.error(err);
