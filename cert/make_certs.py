@@ -155,7 +155,7 @@ PREAMBLE = r"""
   \rosette{-139.5}{92.5}
   \end{scope}
   % ---------- very light watermark (railway emblem, centred) ----------
-  \IfFileExists{@@LOGORIGHT@@}{\node[opacity=0.05] at (0,-4mm) {\includegraphics[height=100mm,keepaspectratio]{@@LOGORIGHT@@}};}{}
+  \IfFileExists{@@LOGORIGHT@@}{\node[opacity=0.08] at (0,-4mm) {\includegraphics[height=100mm,keepaspectratio]{@@LOGORIGHT@@}};}{}
   % ---------- header: workshop, then railway ----------
   \logoslot{-111}{68}{@@LOGOLEFT@@}
   \logoslot{111}{68}{@@LOGORIGHT@@}
