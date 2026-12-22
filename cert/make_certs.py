@@ -162,19 +162,15 @@ PREAMBLE = r"""
   \diamondrule{27.5}{40}{brgold}
   % ---------- body ----------
   \node[brink,font=\chancery\fontsize{21}{35}\selectfont,text width=236mm,align=justify,anchor=north] at (0,23) {%
-    \hyphenpenalty=10000 \exhyphenpenalty=10000 \tolerance=3000 \hspace*{8mm}This certificate is proudly presented to #2\ROLLPART\REGPART\ #3\INSTPART. Has successfully completed Industrial Training Programme in this workshop from @@TSTART@@ to @@TEND@@.\par
+    \hyphenpenalty=10000 \exhyphenpenalty=10000 \tolerance=3000 \hspace*{8mm}This certificate is proudly presented to #2\FATHERPART\MOTHERPART\ROLLPART\REGPART\ #3\INSTPART. Has successfully completed Industrial Training Programme in this workshop from @@TSTART@@ to @@TEND@@.\par
     \vspace{6mm}\hspace*{8mm}We wish his/her every success in life.};
-  % ---------- footer: two signatures ----------
-  \draw[brink,line width=0.6pt] (-118mm,-66mm) -- (-58mm,-66mm);
+  % ---------- footer: certificate no. left, signature right ----------
+  \node[brink!80,font=\fontsize{9}{11}\selectfont] at (-88,-71) {Certificate No: \textbf{#1}};
+  \node[brink!80,font=\fontsize{9}{11}\selectfont] at (-88,-76.5) {Date of Issue: \textbf{#4}};
   \draw[brink,line width=0.6pt] (58mm,-66mm) -- (118mm,-66mm);
-  \node[brink,font=\sansb\fontsize{10}{13}\selectfont\bfseries] at (-88,-71) {@@SIGLEFTNAME@@};
-  \node[brink,font=\fontsize{10}{12}\selectfont] at (-88,-76.5) {@@SIGLEFTTITLE@@};
-  \node[brink!80,font=\fontsize{8.5}{10}\selectfont\itshape] at (-88,-81.5) {@@WORKSHOP@@};
   \node[brink,font=\sansb\fontsize{10}{13}\selectfont\bfseries] at (88,-71) {@@SIGRIGHTNAME@@};
   \node[brink,font=\fontsize{10}{12}\selectfont] at (88,-76.5) {@@SIGRIGHTTITLE@@};
-  \node[brink!80,font=\fontsize{8.5}{10}\selectfont\itshape] at (88,-81.5) {@@WORKSHOP@@};
-  \node[brink!80,font=\fontsize{9}{11}\selectfont] at (0,-72) {Certificate No: \textbf{#1}};
-  \node[brink!80,font=\fontsize{9}{11}\selectfont] at (0,-77.5) {Date of Issue: \textbf{#4}};
+  \node[brink!80,font=\fontsize{8.5}{10}\selectfont\itshape] at (88,-81.5) {@@SIGPLACE@@};
 \end{tikzpicture}
 \newpage}
 """
@@ -190,14 +186,17 @@ def build_tex(rows, start_no, cfg, issued, logo_dir):
                  ("@@ORGANIZATION@@", tex(cfg["organization"])), ("@@LINESUB@@", tex(cfg["line_sub"])),
                  ("@@TITLE@@", tex(cfg["title"])),
                  ("@@TSTART@@", pretty_date(cfg["training_start"]).replace(" ", "~")), ("@@TEND@@", pretty_date(cfg["training_end"]).replace(" ", "~")),
-                 ("@@SIGLEFTNAME@@", tex(cfg["signature_left_name"])), ("@@SIGLEFTTITLE@@", tex(cfg["signature_left_title"])),
+                 ("@@SIGPLACE@@", tex(cfg["signature_place"])),
                  ("@@SIGRIGHTNAME@@", tex(cfg["signature_right_name"])), ("@@SIGRIGHTTITLE@@", tex(cfg["signature_right_title"]))]:
         put(k, v)
     out = [pre, r"\begin{document}"]
     for i, r in enumerate(rows):
         no = "%s-%06d" % (cfg.get("serial_prefix", "BR"), start_no + i)
         roll, reg, inst = tex(r.get("roll", "")), tex(r.get("registration", "")), tex(r.get("institute", ""))
-        out.append(r"\def\ROLLPART{%s}" % ((r" Roll: %s" % roll) if roll else ""))
+        father, mother = tex(r.get("father", "")), tex(r.get("mother", ""))
+        out.append(r"\def\FATHERPART{%s}" % ((r", Father's Name:~%s" % father) if father else ""))
+        out.append(r"\def\MOTHERPART{%s}" % ((r", Mother's Name:~%s" % mother) if mother else ""))
+        out.append(r"\def\ROLLPART{%s}" % (((", " if (father or mother) else " ") + "Roll: %s" % roll) if roll else ""))
         out.append(r"\def\REGPART{%s}" % ((r" Registration No: %s" % reg) if reg else ""))
         out.append(r"\def\INSTPART{%s}" % ((r", %s" % inst) if inst else ""))
         out.append(r"\certpage{%s}{%s}{%s}{%s}" % (no, tex(r.get("nameEn") or r.get("nameBn")), tex(r.get("course")), tex(issued)))

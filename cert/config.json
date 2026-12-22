@@ -6,10 +6,9 @@
   "training_start": "2026-10-01",
   "training_end": "2026-12-31",
   "serial_prefix": "BR",
-  "signature_left_name": "Md. Sarowar Hossain",
-  "signature_left_title": "Workshop In-Charge",
   "signature_right_name": "Jahirul Islam",
   "signature_right_title": "Works Manager (Diesel)",
+  "signature_place": "Diesel Electric Locomotive Workshop, Dhaka",
   "logo_left": "logo-left.png",
   "logo_right": "logo-right.png"
 }
