@@ -151,26 +151,28 @@ PREAMBLE = r"""
   % ---------- header: workshop, then railway ----------
   \logoslot{-113}{70}{@@LOGOLEFT@@}
   \logoslot{113}{70}{@@LOGORIGHT@@}
-  \node[brgreen,inner sep=0pt] at (0,78.5) {\adjustbox{max width=188mm}{\sansb\fontsize{34}{40}\selectfont\bfseries @@WORKSHOP@@}};
+  \node[brgreen,inner sep=0pt] at (0,78.5) {\adjustbox{max width=176mm}{\sansb\fontsize{30}{36}\selectfont\bfseries @@WORKSHOP@@}};
   \node[brgold!85!black,font=\sansb\fontsize{18}{22}\selectfont\bfseries] at (0,66.5) {@@ORGANIZATION@@};
   \node[brink!80,font=\fontsize{12}{14}\selectfont\itshape] at (0,58.5) {@@LINESUB@@};
   \diamondrule{51.5}{66}{brgold}
   % ---------- title ----------
-  \node[brgreen,font=\sansb\fontsize{34}{42}\selectfont\bfseries] at (0,38) {\addfontfeature{LetterSpace=22}@@TITLE@@};
+  \node[brgreen,font=\sansb\fontsize{29}{36}\selectfont\bfseries] at (0,38) {\addfontfeature{LetterSpace=22}@@TITLE@@};
   \draw[brgold,line width=0.8pt] (-88mm,38mm) -- (-70mm,38mm); \fill[brgold] (-92mm,38mm) -- (-90mm,40mm) -- (-88mm,38mm) -- (-90mm,36mm) -- cycle;
   \draw[brgold,line width=0.8pt] (88mm,38mm) -- (70mm,38mm); \fill[brgold] (92mm,38mm) -- (90mm,40mm) -- (88mm,38mm) -- (90mm,36mm) -- cycle;
   \diamondrule{27.5}{40}{brgold}
   % ---------- body ----------
-  \node[brink,font=\chancery\fontsize{21}{35}\selectfont,text width=236mm,align=justify,anchor=north] at (0,23) {%
-    \hyphenpenalty=10000 \exhyphenpenalty=10000 \tolerance=3000 \hspace*{8mm}This certificate is proudly presented to #2\FATHERPART\MOTHERPART\ROLLPART\REGPART\ #3\INSTPART. Has successfully completed Industrial Training Programme in this workshop from @@TSTART@@ to @@TEND@@.\par
-    \vspace{6mm}\hspace*{8mm}We wish his/her every success in life.};
+  \node[brink,font=\chancery\fontsize{21}{35}\selectfont,anchor=north,inner sep=0pt] at (0,23) {%
+    % long names/institutes: scale the whole text down so it never reaches the footer
+    \adjustbox{max totalheight=84mm}{\begin{minipage}{236mm}\centering%
+    \hyphenpenalty=10000 \exhyphenpenalty=10000 \tolerance=3000 This certificate is proudly presented to {\rmfamily\bfseries\itshape #2}\FATHERPART\MOTHERPART\ROLLPART\REGPART, a student of #3\INSTPART, has successfully completed Industrial Training Programme in this workshop from @@TSTART@@ to @@TEND@@.\par
+    \vspace{6mm}We wish his/her every success in life.\par\end{minipage}}};
   % ---------- footer: certificate no. left, signature right ----------
-  \node[brink!80,font=\fontsize{9}{11}\selectfont] at (-88,-71) {Certificate No: \textbf{#1}};
-  \node[brink!80,font=\fontsize{9}{11}\selectfont] at (-88,-76.5) {Date of Issue: \textbf{#4}};
+  \node[brink!80,font=\fontsize{11}{13}\selectfont] at (-88,-71) {Certificate No: \textbf{#1}};
+  \node[brink!80,font=\fontsize{11}{13}\selectfont] at (-88,-76.5) {Date of Issue: \textbf{#4}};
   \draw[brink,line width=0.6pt] (58mm,-66mm) -- (118mm,-66mm);
-  \node[brink,font=\sansb\fontsize{10}{13}\selectfont\bfseries] at (88,-71) {@@SIGRIGHTNAME@@};
-  \node[brink,font=\fontsize{10}{12}\selectfont] at (88,-76.5) {@@SIGRIGHTTITLE@@};
-  \node[brink!80,font=\fontsize{8.5}{10}\selectfont\itshape] at (88,-81.5) {@@SIGPLACE@@};
+  \node[brink,font=\sansb\fontsize{12}{15}\selectfont\bfseries] at (88,-71) {@@SIGRIGHTNAME@@};
+  \node[brink,font=\fontsize{11.5}{14}\selectfont] at (88,-76.5) {@@SIGRIGHTTITLE@@};
+  \node[brink!80,font=\fontsize{10}{12}\selectfont\itshape] at (88,-81.5) {@@SIGPLACE@@};
 \end{tikzpicture}
 \newpage}
 """
@@ -196,8 +198,8 @@ def build_tex(rows, start_no, cfg, issued, logo_dir):
         father, mother = tex(r.get("father", "")), tex(r.get("mother", ""))
         out.append(r"\def\FATHERPART{%s}" % ((r", Father's Name:~%s" % father) if father else ""))
         out.append(r"\def\MOTHERPART{%s}" % ((r", Mother's Name:~%s" % mother) if mother else ""))
-        out.append(r"\def\ROLLPART{%s}" % (((", " if (father or mother) else " ") + "Roll: %s" % roll) if roll else ""))
-        out.append(r"\def\REGPART{%s}" % ((r" Registration No: %s" % reg) if reg else ""))
+        out.append(r"\def\ROLLPART{%s}" % (((", " if (father or mother) else " ") + "Board Roll:~%s" % roll) if roll else ""))
+        out.append(r"\def\REGPART{%s}" % ((r", Registration No:~%s" % reg) if reg else ""))
         out.append(r"\def\INSTPART{%s}" % ((r", %s" % inst) if inst else ""))
         out.append(r"\certpage{%s}{%s}{%s}{%s}" % (no, tex(r.get("nameEn") or r.get("nameBn")), tex(r.get("course")), tex(issued)))
     out.append(r"\end{document}")
