@@ -61,6 +61,13 @@ def pretty_date(iso):
     except Exception:
         return tex(iso)
 
+def department(course):
+    """'Mechanical' -> 'Mechanical Technology'; full names are left as typed."""
+    c = str(course or "").strip()
+    if c and not re.search(r"technology|engineering|department", c, re.I):
+        c += " Technology"
+    return c
+
 def title_case(name):
     # ALL-CAPS names stay as typed; the template prints them as given.
     return name
@@ -77,7 +84,6 @@ PREAMBLE = r"""
 \setlength{\parindent}{0pt}
 \setmainfont{TeX Gyre Pagella}
 \newfontfamily\sansb{TeX Gyre Adventor}
-\newfontfamily\chancery{TeX Gyre Chorus}
 \definecolor{brgreen}{HTML}{0B4F3C}
 \definecolor{brgold}{HTML}{B8912F}
 \definecolor{brink}{HTML}{1F2A2E}
@@ -87,8 +93,8 @@ PREAMBLE = r"""
 
 % ---- logo slot: shows the image if the file exists, otherwise a dashed placeholder ----
 \newcommand{\logoslot}[3]{% x, y, file
-  \IfFileExists{#3}{\node at (#1mm,#2mm) {\includegraphics[height=30mm,width=30mm,keepaspectratio]{#3}};}
-  {\draw[brgold!60,dashed,line width=0.6pt] (#1mm,#2mm) circle (14mm);
+  \IfFileExists{#3}{\node at (#1mm,#2mm) {\includegraphics[height=26mm,width=26mm,keepaspectratio]{#3}};}
+  {\draw[brgold!60,dashed,line width=0.6pt] (#1mm,#2mm) circle (12mm);
    \node[brgold!70,font=\scriptsize] at (#1mm,#2mm) {LOGO};}}
 
 \newcommand{\diamondrule}[3]{% y, half-width, colour
@@ -118,7 +124,8 @@ PREAMBLE = r"""
 \newcommand{\certpage}[4]{% serial, name, course, issued
 \null
 \begin{tikzpicture}[remember picture,overlay,shift={(current page.center)},x=1mm,y=1mm]
-  % ---------- lace border (cream band with flower lace) ----------
+  % ---------- lace border (cream band with flower lace), 6mm from every page edge ----------
+  \begin{scope}[xscale=0.98958,yscale=1.02062]
   \fill[lacefill] (-144mm,-97mm) rectangle (144mm,97mm);
   \fill[white] (-135mm,-88mm) rectangle (135mm,88mm);
   \draw[lace,line width=0.9pt] (-144mm,-97mm) rectangle (144mm,97mm);
@@ -146,11 +153,12 @@ PREAMBLE = r"""
   \rosette{139.5}{-92.5}
   \rosette{139.5}{92.5}
   \rosette{-139.5}{92.5}
+  \end{scope}
   % ---------- very light watermark (railway emblem, centred) ----------
   \IfFileExists{@@LOGORIGHT@@}{\node[opacity=0.05] at (0,-4mm) {\includegraphics[height=100mm,keepaspectratio]{@@LOGORIGHT@@}};}{}
   % ---------- header: workshop, then railway ----------
-  \logoslot{-113}{70}{@@LOGOLEFT@@}
-  \logoslot{113}{70}{@@LOGORIGHT@@}
+  \logoslot{-111}{68}{@@LOGOLEFT@@}
+  \logoslot{111}{68}{@@LOGORIGHT@@}
   \node[brgreen,inner sep=0pt] at (0,78.5) {\adjustbox{max width=176mm}{\sansb\fontsize{30}{36}\selectfont\bfseries @@WORKSHOP@@}};
   \node[brgold!85!black,font=\sansb\fontsize{18}{22}\selectfont\bfseries] at (0,66.5) {@@ORGANIZATION@@};
   \node[brink!80,font=\fontsize{12}{14}\selectfont\itshape] at (0,58.5) {@@LINESUB@@};
@@ -161,14 +169,17 @@ PREAMBLE = r"""
   \draw[brgold,line width=0.8pt] (88mm,38mm) -- (70mm,38mm); \fill[brgold] (92mm,38mm) -- (90mm,40mm) -- (88mm,38mm) -- (90mm,36mm) -- cycle;
   \diamondrule{27.5}{40}{brgold}
   % ---------- body ----------
-  \node[brink,font=\chancery\fontsize{21}{35}\selectfont,anchor=north,inner sep=0pt] at (0,23) {%
+  \node[brink,font=\fontsize{15}{24}\selectfont,anchor=north,inner sep=0pt] at (0,23) {%
     % long names/institutes: scale the whole text down so it never reaches the footer
-    \adjustbox{max totalheight=84mm}{\begin{minipage}{236mm}\centering%
-    \hyphenpenalty=10000 \exhyphenpenalty=10000 \tolerance=3000 This certificate is proudly presented to {\rmfamily\bfseries\itshape #2}\FATHERPART\MOTHERPART\ROLLPART\REGPART, a student of #3\INSTPART, has successfully completed Industrial Training Programme in this workshop from @@TSTART@@ to @@TEND@@.\par
-    \vspace{6mm}We wish his/her every success in life.\par\end{minipage}}};
+    \adjustbox{max totalheight=82mm}{\begin{minipage}{228mm}\centering%
+    \hyphenpenalty=10000 \exhyphenpenalty=10000 \tolerance=3000 This certificate is proudly presented to\par
+    \vspace{3mm}{\adjustbox{max width=200mm}{\fontsize{28}{34}\selectfont\bfseries\color{brgreen}#2}}\par
+    \vspace{1mm}{\color{brgold}\rule{130mm}{0.7pt}}\par
+    \vspace{3mm}\DETAILS a student of #3\INSTPART, has successfully completed Industrial Training Programme in this workshop from @@TSTART@@ to @@TEND@@.\par
+    \vspace{5mm}We wish his/her every success in life.\par\end{minipage}}};
   % ---------- footer: certificate no. left, signature right ----------
-  \node[brink!80,font=\fontsize{11}{13}\selectfont] at (-88,-71) {Certificate No: \textbf{#1}};
-  \node[brink!80,font=\fontsize{11}{13}\selectfont] at (-88,-76.5) {Date of Issue: \textbf{#4}};
+  \node[brink!80,font=\fontsize{11}{13}\selectfont] at (-88,-76.5) {Certificate No: \textbf{#1}};
+  \node[brink!80,font=\fontsize{11}{13}\selectfont] at (-88,-81.5) {Date of Issue: \textbf{#4}};
   \draw[brink,line width=0.6pt] (58mm,-66mm) -- (118mm,-66mm);
   \node[brink,font=\sansb\fontsize{12}{15}\selectfont\bfseries] at (88,-71) {@@SIGRIGHTNAME@@};
   \node[brink,font=\fontsize{11.5}{14}\selectfont] at (88,-76.5) {@@SIGRIGHTTITLE@@};
@@ -196,12 +207,11 @@ def build_tex(rows, start_no, cfg, issued, logo_dir):
         no = "%s-%06d" % (cfg.get("serial_prefix", "BR"), start_no + i)
         roll, reg, inst = tex(r.get("roll", "")), tex(r.get("registration", "")), tex(r.get("institute", ""))
         father, mother = tex(r.get("father", "")), tex(r.get("mother", ""))
-        out.append(r"\def\FATHERPART{%s}" % ((r", Father's Name:~%s" % father) if father else ""))
-        out.append(r"\def\MOTHERPART{%s}" % ((r", Mother's Name:~%s" % mother) if mother else ""))
-        out.append(r"\def\ROLLPART{%s}" % (((", " if (father or mother) else " ") + "Board Roll:~%s" % roll) if roll else ""))
-        out.append(r"\def\REGPART{%s}" % ((r", Registration No:~%s" % reg) if reg else ""))
+        details = [t for t in (father and "Father's Name:~" + father, mother and "Mother's Name:~" + mother,
+                               roll and "Board Roll:~" + roll, reg and "Registration No:~" + reg) if t]
+        out.append(r"\def\DETAILS{%s}" % ((", ".join(details) + ", ") if details else ""))
         out.append(r"\def\INSTPART{%s}" % ((r", %s" % inst) if inst else ""))
-        out.append(r"\certpage{%s}{%s}{%s}{%s}" % (no, tex(r.get("nameEn") or r.get("nameBn")), tex(r.get("course")), tex(issued)))
+        out.append(r"\certpage{%s}{%s}{%s}{%s}" % (no, tex(r.get("nameEn") or r.get("nameBn")), tex(department(r.get("course"))), tex(issued)))
     out.append(r"\end{document}")
     return "\n".join(out)
 
