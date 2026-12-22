@@ -63,6 +63,12 @@ button.clr{background:none;border:0;color:#7B2FF7;font-size:15px;font-weight:600
     <div class="msg">This is a required question</div>
   </div>
 
+  <div class="card q" data-f="mother">
+    <label class="t" for="mother">Mother's Name<i>*</i></label>
+    <input type="text" id="mother" maxlength="80" placeholder="Your answer">
+    <div class="msg">This is a required question</div>
+  </div>
+
   <div class="card q" data-f="dob">
     <label class="t" for="dob">Date of Birth<i>*</i></label>
     <input type="date" id="dob" max="">
@@ -151,8 +157,8 @@ const COL = ['artifacts', 'rasel-mia-universal-sync', 'public', 'data', 'cert_fo
 const authReady = signInAnonymously(auth).catch(e => { console.error('Auth', e); });
 
 const $ = id => document.getElementById(id);
-const FIELDS = ['nameEn','father','dob','phone','email','course','institute','roll','registration','note'];
-const REQUIRED = ['nameEn','father','dob','phone','course','institute','roll','registration'];
+const FIELDS = ['nameEn','father','mother','dob','phone','email','course','institute','roll','registration','note'];
+const REQUIRED = ['nameEn','father','mother','dob','phone','course','institute','roll','registration'];
 const today = new Date().toISOString().slice(0, 10);
 $('dob').max = today;
 // Full name is always written in CAPITAL letters, even if typed in small letters (cursor position is kept)
