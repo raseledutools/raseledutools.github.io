@@ -124,9 +124,12 @@ PREAMBLE = r"""
 
 \newcommand{\certpage}[4]{% serial, name, course, issued
 \null
-\begin{tikzpicture}[remember picture,overlay,shift={(current page.center)},x=1mm,y=1mm]
+\begin{tikzpicture}[remember picture,overlay]
+% scale of the whole design: leaves about 9mm unprinted paper on every side
+\node[inner sep=0pt,outer sep=0pt,scale=0.958] at (current page.center) {%
+\begin{tikzpicture}[x=1mm,y=1mm]
   % ---------- lace border (cream band with flower lace), 6mm from every page edge ----------
-  \begin{scope}[xscale=0.98958,yscale=1.02062]
+  \begin{scope}[xscale=1.0025,yscale=1.02062]
   \fill[lacefill] (-144mm,-97mm) rectangle (144mm,97mm);
   \fill[white] (-135mm,-88mm) rectangle (135mm,88mm);
   \draw[lace,line width=0.9pt] (-144mm,-97mm) rectangle (144mm,97mm);
@@ -182,9 +185,10 @@ PREAMBLE = r"""
   \node[brink!80,font=\fontsize{11}{13}\selectfont] at (-88,-76.5) {Certificate No: \textbf{#1}};
   \node[brink!80,font=\fontsize{11}{13}\selectfont] at (-88,-81.5) {Date of Issue: \textbf{#4}};
   \draw[brink,line width=0.6pt] (58mm,-66mm) -- (118mm,-66mm);
-  \node[brink,font=\sansb\fontsize{12}{15}\selectfont\bfseries] at (88,-71) {@@SIGRIGHTNAME@@};
+  \node[brink,font=\sansb\fontsize{12}{15}\selectfont\bfseries] at (88,-71) {(@@SIGRIGHTNAME@@)};
   \node[brink,font=\fontsize{11.5}{14}\selectfont] at (88,-76.5) {@@SIGRIGHTTITLE@@};
   \node[brink!80,font=\fontsize{10}{12}\selectfont\itshape] at (88,-81.5) {@@SIGPLACE@@};
+\end{tikzpicture}};
 \end{tikzpicture}
 \newpage}
 """
