@@ -69,8 +69,8 @@ def department(course):
     return c
 
 def title_case(name):
-    # ALL-CAPS names stay as typed; the template prints them as given.
-    return name
+    """'FARIDA BEGUM' / 'jakir vuiyan' -> 'Farida Begum' / 'Jakir Vuiyan' (non-English text is left as is)."""
+    return re.sub(r"[A-Za-z]+(?:['\u2019][A-Za-z]+)*", lambda m: m.group(0).capitalize(), str(name or ""))
 
 PREAMBLE = r"""
 \documentclass[a4paper,landscape]{article}
@@ -207,7 +207,7 @@ def build_tex(rows, start_no, cfg, issued, logo_dir):
     for i, r in enumerate(rows):
         no = "%s-%06d" % (cfg.get("serial_prefix", "BR"), start_no + i)
         roll, reg, inst = tex(r.get("roll", "")), tex(r.get("registration", "")), tex(cfg.get("institute") or r.get("institute", ""))
-        father, mother = tex(r.get("father", "")), tex(r.get("mother", ""))
+        father, mother = tex(title_case(r.get("father", ""))), tex(title_case(r.get("mother", "")))
         details = [t for t in (father and "Father's Name:~" + father, mother and "Mother's Name:~" + mother,
                                roll and "Board Roll:~" + roll, reg and "Registration No:~" + reg) if t]
         out.append(r"\def\DETAILS{%s}" % ((", ".join(details) + ", ") if details else ""))
