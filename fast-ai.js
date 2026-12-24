@@ -1,5 +1,6 @@
 // Fast AI: নিজের Gemini key দিলে সরাসরি Gemini, না দিলে Firebase AI Logic।
-// কোনো secret key এই repo তে থাকে না। নিজের key শুধু ওই browser এ save হয়।
+// repo তে কোনো key থাকে না। deploy এর সময় GEMINI_API_KEY secret নিচের placeholder এ বসে
+// (তখন key টা live site এর JS এ সবাই দেখতে পারে)। নিজের key দিলে সেটাই আগে ব্যবহার হয়।
 const RECAPTCHA_SITE_KEY = ''; // App Check এর reCAPTCHA Enterprise site key এখানে বসবে
 const MODEL = 'gemini-3.5-flash-lite';
 const SDK = 'https://www.gstatic.com/firebasejs/13.4.0/';
@@ -10,7 +11,9 @@ let modelPromise, busy = false, files = [];
 const history = [];
 const KEY = 'fastAiKey';
 const MAX_BYTES = 10 * 1024 * 1024;
-const getKey = () => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } };
+const SITE_KEY = '__GEMINI_API_KEY__';
+const ownKey = () => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } };
+const getKey = () => ownKey() || (SITE_KEY.startsWith('__') ? '' : SITE_KEY);
 
 const toggle = open => {
   modal.classList.toggle('active', open);
@@ -122,7 +125,7 @@ async function ask() {
   log.scrollTop = log.scrollHeight;
 }
 
-const keyState = () => { $('fastAiKeyState').textContent = getKey() ? 'এই browser এ key save করা আছে।' : 'key save করা নেই।'; };
+const keyState = () => { $('fastAiKeyState').textContent = ownKey() ? 'এই browser এ key save করা আছে।' : getKey() ? 'site এর key ব্যবহার হচ্ছে।' : 'key save করা নেই।'; };
 $('fastAiKeySave').addEventListener('click', () => {
   const v = $('fastAiKey').value.trim();
   if (!v) return;
