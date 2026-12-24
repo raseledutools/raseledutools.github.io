@@ -161,6 +161,19 @@
         .server-link > i { font-size: 22px; width: 28px; text-align: center; }
         .server-link span { flex-grow: 1; display: flex; flex-direction: column; font-weight: 700; }
         .server-link small { font-size: 11px; font-weight: 500; color: #94a3b8; }
+
+        /* === Fast AI === */
+        .fast-ai-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; margin-bottom: 16px; border-radius: 50px; font-size: 13px; font-weight: 700; color: #1c1917; background: #facc15; }
+        .fast-ai-box { display: flex; flex-direction: column; height: min(560px, 80vh); max-width: 440px; padding: 20px; }
+        .fa-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .fa-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+        .fa-msg { padding: 10px 12px; border-radius: 12px; font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 90%; }
+        .fa-user { align-self: flex-end; background: #4f46e5; }
+        .fa-bot { align-self: flex-start; background: rgba(255,255,255,0.08); }
+        .fa-row { display: flex; gap: 8px; margin-top: 12px; }
+        .fa-row input { flex: 1; min-width: 0; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.4); color: white; font-size: 16px; }
+        .fa-row button { padding: 0 18px; border-radius: 12px; background: #facc15; color: #1c1917; font-weight: 700; }
+        .fa-row button:disabled { opacity: 0.5; }
     </style>
 </head>
 <body>
@@ -199,6 +212,20 @@
         </div>
     </div>
 
+    <div class="admin-modal" id="fastAiModal">
+        <div class="modal-box fast-ai-box" role="dialog" aria-modal="true" aria-labelledby="fastAiTitle">
+            <div class="fa-head">
+                <h3 id="fastAiTitle">Fast AI</h3>
+                <button type="button" class="close-btn" id="fastAiClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="fa-log" id="fastAiLog" aria-live="polite"></div>
+            <div class="fa-row">
+                <input type="text" id="fastAiInput" placeholder="কিছু জিজ্ঞেস করুন" autocomplete="off">
+                <button type="button" id="fastAiSend">Send</button>
+            </div>
+        </div>
+    </div>
+
     <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 
     <div class="sidebar" id="sidebar">
@@ -234,6 +261,10 @@
     <div class="container">
         <header class="hero-section">
             
+            <button type="button" class="fast-ai-btn" id="fastAiOpen">
+                <i class="fa-solid fa-bolt"></i> Fast AI
+            </button>
+
             <div class="top-buttons">
                 <button type="button" class="btn-action btn-server" onclick="toggleServerModal(true)">
                     <i class="fa-solid fa-server"></i> Rasel Server
@@ -468,5 +499,6 @@
         }
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggleServerModal(false); });
     </script>
+    <script type="module" src="fast-ai.js"></script>
 </body>
 </html>
