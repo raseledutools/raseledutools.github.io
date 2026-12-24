@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <title>Rasel Edu Tools | Professional Web Tools Suite</title>
     
     <meta name="title" content="Rasel Edu Tools | Professional Web Tools Suite by Rasel Mia">
@@ -164,23 +164,32 @@
 
         /* === Fast AI === */
         .fast-ai-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; margin-bottom: 16px; border-radius: 50px; font-size: 13px; font-weight: 700; color: #1c1917; background: #facc15; }
-        .fast-ai-box { display: flex; flex-direction: column; height: min(560px, 80vh); max-width: 440px; padding: 20px; }
-        .fa-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-        .fa-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; text-align: left; }
-        .fa-msg { padding: 10px 12px; border-radius: 12px; font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 90%; }
-        .fa-user { align-self: flex-end; background: #4f46e5; }
-        .fa-bot { align-self: flex-start; background: rgba(255,255,255,0.08); }
-        .fa-row { display: flex; gap: 8px; margin-top: 12px; }
-        .fa-row input { flex: 1; min-width: 0; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.4); color: white; font-size: 16px; }
-        .fa-row button { padding: 0 18px; border-radius: 12px; background: #facc15; color: #1c1917; font-weight: 700; }
-        .fa-row button:disabled { opacity: 0.5; }
-        .fa-key { text-align: left; font-size: 12px; color: #94a3b8; margin-bottom: 10px; }
+        /* Fast AI: পুরো page জুড়ে chat */
+        #fastAiModal { background: #020617; backdrop-filter: none; }
+        #fastAiModal .fast-ai-box { display: flex; flex-direction: column; width: 100%; max-width: none; height: 100vh; height: 100dvh; padding: 0; padding-bottom: env(safe-area-inset-bottom, 0px); border: 0; border-radius: 0; box-shadow: none; background: #020617; transform: none; }
+        .fast-ai-box > * { width: 100%; max-width: 800px; margin-left: auto; margin-right: auto; padding-left: 14px; padding-right: 14px; }
+        .fa-head { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .fa-head h3 { font-size: 18px; color: #facc15; }
+        .fa-head .close-btn { width: 40px; height: 40px; font-size: 18px; }
+        .fa-key { text-align: left; font-size: 12px; color: #94a3b8; padding-top: 8px; }
         .fa-key summary { cursor: pointer; }
-        .fa-key .fa-row { margin: 8px 0 4px; }
+        .fa-key .fa-row { padding: 8px 0 4px; }
         .fa-key button { padding: 0 12px; }
-        .fa-files { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .fa-log { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; text-align: left; padding-top: 16px; padding-bottom: 16px; }
+        .fa-log:empty::before { content: 'কিছু জিজ্ঞেস করুন, ফাইল বা ছবিও দিতে পারেন।'; margin: auto; text-align: center; color: #64748b; font-size: 15px; }
+        .fa-msg { flex-shrink: 0; padding: 11px 14px; border-radius: 18px; font-size: 15px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .fa-user { align-self: flex-end; max-width: 85%; background: #4f46e5; border-bottom-right-radius: 6px; }
+        .fa-bot { align-self: stretch; background: rgba(255,255,255,0.07); border-bottom-left-radius: 6px; }
+        .fa-row { display: flex; gap: 8px; }
+        .fast-ai-box > .fa-row { padding-top: 10px; padding-bottom: 12px; }
+        .fa-row input { flex: 1; min-width: 0; padding: 13px 16px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.06); color: white; font-size: 16px; }
+        .fa-row button { padding: 0 18px; border-radius: 24px; background: #facc15; color: #1c1917; font-weight: 700; }
+        .fa-row button:disabled { opacity: 0.5; }
+        .fa-files { display: flex; flex-wrap: wrap; gap: 6px; }
+        .fa-files:not(:empty) { padding-top: 8px; }
         .fa-files button { font-size: 12px; color: #e2e8f0; background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 50px; max-width: 100%; overflow-wrap: anywhere; }
-        #fastAiAttach { padding: 0 14px; min-height: 44px; }
+        #fastAiAttach { padding: 0; width: 48px; min-height: 48px; flex-shrink: 0; border-radius: 50%; }
+        body:has(#fastAiModal.active) { overflow: hidden; }
     </style>
 </head>
 <body>
