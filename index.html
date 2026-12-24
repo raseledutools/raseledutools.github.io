@@ -174,6 +174,13 @@
         .fa-row input { flex: 1; min-width: 0; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.4); color: white; font-size: 16px; }
         .fa-row button { padding: 0 18px; border-radius: 12px; background: #facc15; color: #1c1917; font-weight: 700; }
         .fa-row button:disabled { opacity: 0.5; }
+        .fa-key { text-align: left; font-size: 12px; color: #94a3b8; margin-bottom: 10px; }
+        .fa-key summary { cursor: pointer; }
+        .fa-key .fa-row { margin: 8px 0 4px; }
+        .fa-key button { padding: 0 12px; }
+        .fa-files { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .fa-files button { font-size: 12px; color: #e2e8f0; background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 50px; max-width: 100%; overflow-wrap: anywhere; }
+        #fastAiAttach { padding: 0 14px; min-height: 44px; }
     </style>
 </head>
 <body>
@@ -218,8 +225,20 @@
                 <h3 id="fastAiTitle">Fast AI</h3>
                 <button type="button" class="close-btn" id="fastAiClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
             </div>
+            <details class="fa-key" id="fastAiKeyBox">
+                <summary>নিজের Gemini API key দিন</summary>
+                <div class="fa-row">
+                    <input type="password" id="fastAiKey" placeholder="API key" autocomplete="off">
+                    <button type="button" id="fastAiKeySave">Save</button>
+                    <button type="button" id="fastAiKeyClear">মুছুন</button>
+                </div>
+                <small id="fastAiKeyState"></small>
+            </details>
             <div class="fa-log" id="fastAiLog" aria-live="polite"></div>
+            <div class="fa-files" id="fastAiFiles"></div>
             <div class="fa-row">
+                <input type="file" id="fastAiFile" multiple hidden accept="image/*,.pdf,.txt,.md,.csv,.json,.html,.css,.js,.py,.java,.kt,.c,.cpp,.tex,.log,.xml">
+                <button type="button" id="fastAiAttach" aria-label="ফাইল বা ছবি যোগ করুন"><i class="fa-solid fa-paperclip"></i></button>
                 <input type="text" id="fastAiInput" placeholder="কিছু জিজ্ঞেস করুন" autocomplete="off">
                 <button type="button" id="fastAiSend">Send</button>
             </div>

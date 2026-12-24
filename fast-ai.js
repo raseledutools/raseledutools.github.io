@@ -1,12 +1,16 @@
-// Fast AI: Firebase AI Logic দিয়ে Gemini। Gemini key এই repo তে থাকে না, Firebase এর কাছে থাকে।
-// নিচের দুইটা মান public, secret নয়।
+// Fast AI: নিজের Gemini key দিলে সরাসরি Gemini, না দিলে Firebase AI Logic।
+// কোনো secret key এই repo তে থাকে না। নিজের key শুধু ওই browser এ save হয়।
 const RECAPTCHA_SITE_KEY = ''; // App Check এর reCAPTCHA Enterprise site key এখানে বসবে
 const MODEL = 'gemini-3.5-flash-lite';
 const SDK = 'https://www.gstatic.com/firebasejs/13.4.0/';
 
 const $ = id => document.getElementById(id);
 const modal = $('fastAiModal'), log = $('fastAiLog'), input = $('fastAiInput'), send = $('fastAiSend');
-let chatPromise, busy = false;
+let modelPromise, busy = false, files = [];
+const history = [];
+const KEY = 'fastAiKey';
+const MAX_BYTES = 10 * 1024 * 1024;
+const getKey = () => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } };
 
 const toggle = open => {
   modal.classList.toggle('active', open);
@@ -21,7 +25,7 @@ const add = (cls, text) => {
   return el;
 };
 
-async function createChat() {
+async function createModel() {
   const [{ initializeApp }, check, ai] = await Promise.all(
     ['app', 'app-check', 'ai'].map(n => import(`${SDK}firebase-${n}.js`))
   );
@@ -36,32 +40,103 @@ async function createChat() {
     isTokenAutoRefreshEnabled: true
   });
   const service = ai.getAI(app, { backend: new ai.GoogleAIBackend() });
-  return ai.getGenerativeModel(service, { model: MODEL }).startChat();
+  return ai.getGenerativeModel(service, { model: MODEL });
+}
+
+async function generate(contents) {
+  const key = getKey();
+  if (!key) {
+    modelPromise ||= createModel();
+    const result = await (await modelPromise).generateContent({ contents });
+    return result.response.text();
+  }
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify({ contents })
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error?.message || res.status);
+  return (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+}
+
+const toPart = file => new Promise((resolve, reject) => {
+  const type = file.type.startsWith('image/') || file.type === 'application/pdf' ? file.type : 'text/plain';
+  const reader = new FileReader();
+  reader.onload = () => resolve({ inlineData: { mimeType: type, data: reader.result.split(',')[1] || '' } });
+  reader.onerror = () => reject(new Error(file.name + ' পড়া গেল না'));
+  reader.readAsDataURL(file);
+});
+
+function showFiles() {
+  $('fastAiFiles').replaceChildren(...files.map((f, i) => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.textContent = f.name + ' ✕';
+    chip.onclick = () => { files.splice(i, 1); showFiles(); };
+    return chip;
+  }));
+}
+
+function addFiles(list) {
+  for (const f of list) {
+    if (files.reduce((n, x) => n + x.size, f.size) > MAX_BYTES) {
+      add('fa-bot', f.name + ' যোগ হয়নি: মোট ১০ MB এর বেশি।');
+      continue;
+    }
+    files.push(f);
+  }
+  showFiles();
 }
 
 async function ask() {
   const q = input.value.trim();
-  if (!q || busy) return;
-  if (!RECAPTCHA_SITE_KEY) {
-    add('fa-bot', 'Fast AI এর setup এখনো বাকি আছে।');
+  if ((!q && !files.length) || busy) return;
+  if (!getKey() && !RECAPTCHA_SITE_KEY) {
+    add('fa-bot', 'উপরে নিজের Gemini API key দিন।');
+    $('fastAiKeyBox').open = true;
     return;
   }
   busy = true; send.disabled = true; input.value = '';
-  add('fa-user', q);
+  const sent = files;
+  files = []; showFiles();
+  add('fa-user', [q, ...sent.map(f => '📎 ' + f.name)].filter(Boolean).join('\n'));
   const reply = add('fa-bot', '...');
   try {
-    chatPromise ||= createChat();
-    const chat = await chatPromise;
-    const result = await chat.sendMessage(q);
-    reply.textContent = result.response.text() || 'কোনো উত্তর আসেনি';
+    const parts = await Promise.all(sent.map(toPart));
+    if (q) parts.push({ text: q });
+    const turn = { role: 'user', parts };
+    // পুরনো কথা বাদ দিয়ে request ছোট রাখা
+    while (history.length && JSON.stringify([...history, turn]).length > 15e6) history.splice(0, 2);
+    const text = await generate([...history, turn]);
+    if (!text) throw new Error('কোনো উত্তর আসেনি');
+    reply.textContent = text;
+    history.push(turn, { role: 'model', parts: [{ text }] });
   } catch (e) {
     console.error(e);
     reply.textContent = 'সমস্যা হয়েছে: ' + e.message;
     input.value = q;
+    files = sent.concat(files); showFiles();
   }
   busy = false; send.disabled = false;
   log.scrollTop = log.scrollHeight;
 }
+
+const keyState = () => { $('fastAiKeyState').textContent = getKey() ? 'এই browser এ key save করা আছে।' : 'key save করা নেই।'; };
+$('fastAiKeySave').addEventListener('click', () => {
+  const v = $('fastAiKey').value.trim();
+  if (!v) return;
+  try { localStorage.setItem(KEY, v); } catch { return add('fa-bot', 'এই browser key save করতে দিচ্ছে না।'); }
+  $('fastAiKey').value = '';
+  $('fastAiKeyBox').open = false;
+  keyState();
+});
+$('fastAiKeyClear').addEventListener('click', () => { try { localStorage.removeItem(KEY); } catch {} keyState(); });
+keyState();
+
+$('fastAiAttach').addEventListener('click', () => $('fastAiFile').click());
+$('fastAiFile').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+input.addEventListener('paste', e => { if (e.clipboardData.files.length) { e.preventDefault(); addFiles(e.clipboardData.files); } });
 
 $('fastAiOpen').addEventListener('click', () => toggle(true));
 $('fastAiClose').addEventListener('click', () => toggle(false));
