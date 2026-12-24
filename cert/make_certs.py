@@ -223,7 +223,7 @@ def build_tex(rows, start_no, cfg, issued, logo_dir):
 def sample(n):
     names = ["MD. RASEL MIA", "FATEMA KHATUN SULTANA AKTER", "ABDUR RAHMAN CHOWDHURY"]
     return [{"nameEn": names[i % 3], "father": "Md. Abdul Karim", "mother": "Mst. Rahima Begum", "dob": "2000-05-%02d" % (i % 27 + 1),
-             "course": "Diploma in Engineering (Electrical and Electronic) Department", "institute": "Dhaka Polytechnic Institute", "roll": str(168366 + i), "registration": str(1500978390 + i), "createdMs": str(1000 + i)} for i in range(n)]
+             "course": "Diploma in Engineering (Electrical and Electronic) Department", "institute": "Dhaka Government Polytechnic Institute", "roll": str(168366 + i), "registration": str(1500978390 + i), "createdMs": str(1000 + i)} for i in range(n)]
 
 def main():
     ap = argparse.ArgumentParser()
