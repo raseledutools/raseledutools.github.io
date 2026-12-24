@@ -145,5 +145,14 @@ $('fastAiOpen').addEventListener('click', () => toggle(true));
 $('fastAiClose').addEventListener('click', () => toggle(false));
 modal.addEventListener('click', e => { if (e.target === modal) toggle(false); });
 send.addEventListener('click', ask);
-input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) ask(); });
+const grow = () => { input.style.height = 'auto'; input.style.height = input.scrollHeight + 'px'; };
+input.addEventListener('input', grow);
+send.addEventListener('click', grow);
+// phone এ Enter নতুন লাইন, desktop এ Enter পাঠায় (Shift+Enter নতুন লাইন)
+input.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.shiftKey || e.isComposing || matchMedia('(pointer: coarse)').matches) return;
+  e.preventDefault();
+  ask();
+  grow();
+});
 document.addEventListener('keydown', e => { if (e.key === 'Escape') toggle(false); });

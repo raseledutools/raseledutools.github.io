@@ -190,6 +190,24 @@
         .fa-files button { font-size: 12px; color: #e2e8f0; background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 50px; max-width: 100%; overflow-wrap: anywhere; }
         #fastAiAttach { padding: 0; width: 48px; min-height: 48px; flex-shrink: 0; border-radius: 50%; }
         body:has(#fastAiModal.active) { overflow: hidden; }
+        /* Fast AI: হালকা থিম, system dark হলে গাঢ় */
+        #fastAiModal { --bg: #f4f8f7; --card: #ffffff; --ink: #12302c; --soft: #5f7a75; --line: #d5e4e1; --accent: #0f766e; --mine: #d9efeb; }
+        @media (prefers-color-scheme: dark) { #fastAiModal { --bg: #0d1716; --card: #14211f; --ink: #e4f1ee; --soft: #8fa9a4; --line: #243633; --accent: #14918a; --mine: #1b3733; } }
+        #fastAiModal, #fastAiModal .fast-ai-box { background: var(--bg); color: var(--ink); }
+        #fastAiModal .fa-head { border-color: var(--line); }
+        #fastAiModal .fa-head h3 { color: var(--accent); }
+        #fastAiModal .close-btn, #fastAiModal .fa-key, #fastAiModal .fa-log::before { color: var(--soft); }
+        #fastAiModal .fa-user { background: var(--mine); }
+        #fastAiModal .fa-bot { background: none; padding-left: 2px; padding-right: 2px; font-size: 16px; }
+        #fastAiModal .fa-key input { background: var(--card); border-color: var(--line); color: var(--ink); }
+        #fastAiModal .fa-key button { background: var(--accent); color: #fff; }
+        #fastAiModal .fa-files button { background: var(--mine); color: var(--ink); }
+        #fastAiModal .fa-composer { align-items: flex-end; width: calc(100% - 20px); max-width: 780px; margin-top: 8px; margin-bottom: 12px; padding: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; }
+        #fastAiModal .fa-composer:focus-within { border-color: var(--accent); }
+        .fa-composer textarea { flex: 1; min-width: 0; max-height: 160px; resize: none; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; font-size: 16px; line-height: 24px; padding: 8px 4px; }
+        #fastAiModal .fa-composer button { width: 40px; height: 40px; min-height: 40px; padding: 0; flex-shrink: 0; border-radius: 12px; }
+        #fastAiModal #fastAiAttach { background: none; color: var(--soft); font-size: 18px; }
+        #fastAiModal #fastAiSend { background: var(--accent); color: #fff; }
     </style>
 </head>
 <body>
@@ -245,11 +263,11 @@
             </details>
             <div class="fa-log" id="fastAiLog" aria-live="polite"></div>
             <div class="fa-files" id="fastAiFiles"></div>
-            <div class="fa-row">
+            <div class="fa-row fa-composer">
                 <input type="file" id="fastAiFile" multiple hidden accept="image/*,.pdf,.txt,.md,.csv,.json,.html,.css,.js,.py,.java,.kt,.c,.cpp,.tex,.log,.xml">
                 <button type="button" id="fastAiAttach" aria-label="ফাইল বা ছবি যোগ করুন"><i class="fa-solid fa-paperclip"></i></button>
-                <input type="text" id="fastAiInput" placeholder="কিছু জিজ্ঞেস করুন" autocomplete="off">
-                <button type="button" id="fastAiSend">Send</button>
+                <textarea id="fastAiInput" rows="1" placeholder="কিছু জিজ্ঞেস করুন" autocomplete="off"></textarea>
+                <button type="button" id="fastAiSend" aria-label="Send"><i class="fa-solid fa-paper-plane"></i></button>
             </div>
         </div>
     </div>
