@@ -209,7 +209,7 @@ def build_tex(rows, start_no, cfg, issued, logo_dir):
         put(k, v)
     out = [pre, r"\begin{document}"]
     for i, r in enumerate(rows):
-        no = "%s-%06d" % (cfg.get("serial_prefix", "BR"), start_no + i)
+        no = "%s/%s/%03d" % (cfg.get("serial_prefix", "BR/DLW/DA"), cfg["training_end"][2:4], start_no + i)
         roll, reg, inst = tex(r.get("roll", "")), tex(r.get("registration", "")), tex(cfg.get("institute") or r.get("institute", ""))
         father, mother = tex(title_case(r.get("father", ""))), tex(title_case(r.get("mother", "")))
         details = [t for t in (father and "Father's Name:~" + father, mother and "Mother's Name:~" + mother,
