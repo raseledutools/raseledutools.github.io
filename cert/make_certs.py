@@ -180,7 +180,7 @@ PREAMBLE = r"""
     \vspace{3mm}{\adjustbox{max width=200mm}{\rmfamily\fontsize{28}{34}\selectfont\bfseries\itshape\color{brgreen}#2}}\par
     \vspace{1mm}{\color{brgold}\rule{130mm}{0.7pt}}\par
     \vspace{3mm}\DETAILS a student of #3\INSTPART, has successfully completed Industrial Training Programme in this workshop from @@TSTART@@ to @@TEND@@.\par
-    \vspace{5mm}We wish his/her every success in life.\par\end{minipage}}};
+    \vspace{5mm}I wish his/her every success in life.\par\end{minipage}}};
   % ---------- footer: certificate no. left, signature right ----------
   \node[brink!80,font=\fontsize{11}{13}\selectfont] at (-88,-76.5) {Certificate No: \textbf{#1}};
   \node[brink!80,font=\fontsize{11}{13}\selectfont] at (-88,-81.5) {Date of Issue: \textbf{#4}};
